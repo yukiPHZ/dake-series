@@ -49,9 +49,10 @@ build.bat
   "launcher_description": "元PDFの好きなページ間に、別のPDFを差し込みます。",
   "site_title": "DakePDF差し込み",
   "site_description": "元PDFの好きなページ間に、別のPDFを1ファイル差し込んで保存するWindows向け単機能アプリです。",
-  "update_summary": "新規作成。元PDF、差し込みPDF、差し込み位置1か所を指定して保存できる初版。",
+  "update_summary": "v1.0.0: 描画エンジンをpypdfium2へ統一し、汎用500円設定・新共通フッター・品質検査・単体onefileビルドを整備。",
   "folder_name": "DAKE_PDF_Insert",
   "exe_name": "DakePDF_Insert.exe",
+  "version": "1.0.0",
   "release_url": "",
   "screenshot_path": "assets/screenshot.webp",
   "status": "draft",
@@ -59,6 +60,13 @@ build.bat
   "show_on_site": false,
   "app_type": "market",
   "completion_goal": "formal_release",
-  "payment_status": "unset"
+  "payment_status": "preparing"
 }
 ```
+
+## RELEASE_BODY
+
+- 元PDFの任意のページ間に別PDFを差し込み
+- サムネイルで差し込み位置を選択
+- 先頭 / 各ページの後 / 末尾に対応
+- 新しいPDFとして保存（pypdfium2 + pypdf、単体onefile exe）

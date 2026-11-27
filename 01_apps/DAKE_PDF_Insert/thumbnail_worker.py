@@ -79,7 +79,7 @@ class ThumbnailWorker:
                     request = self.request
                 # Heavy imports happen only after the first accepted PDF.
                 try:
-                    import fitz
+                    import pypdfium2 as pdfium
                     from PIL import Image
                 except Exception as exc:
                     for kind, (load_id, _path) in loads.items():
@@ -89,18 +89,28 @@ class ThumbnailWorker:
                             self.request = None
                     continue
                 for kind, (load_id, path) in loads.items():
+                    info_doc = None
                     try:
-                        with fitz.open(str(path)) as info:
-                            if info.needs_pass:
+                        try:
+                            info_doc = pdfium.PdfDocument(str(path))
+                        except pdfium.PdfiumError as exc:
+                            if "password" in str(exc).lower():
                                 self._publish(("pdf_rejected", kind, load_id, "error_pdf_protected"))
                                 continue
-                            count = info.page_count
-                            if count < 1:
-                                self._publish(("pdf_rejected", kind, load_id, "error_pdf_empty"))
-                                continue
+                            raise
+                        count = len(info_doc)
+                        if count < 1:
+                            self._publish(("pdf_rejected", kind, load_id, "error_pdf_empty"))
+                            continue
                         self._publish(("pdf_metadata", kind, load_id, path, count))
                     except Exception as exc:
                         self._publish(("pdf_load_failed", kind, load_id, exc))
+                    finally:
+                        if info_doc is not None:
+                            try:
+                                info_doc.close()
+                            except Exception:
+                                pass
                 if request is None or not self._current(request):
                     continue
                 load_id, request_id, path, pages, width, height = request
@@ -109,7 +119,7 @@ class ThumbnailWorker:
                     if key != document_key:
                         if document is not None:
                             document.close()
-                        document = fitz.open(str(path))
+                        document = pdfium.PdfDocument(str(path))
                         document_key = key
                         self.cache.clear()
                         self.cache_bytes = 0
@@ -118,11 +128,17 @@ class ThumbnailWorker:
                             break
                         image = self.cache.get(page_index)
                         if image is None:
-                            page = document.load_page(page_index)
-                            rect = page.rect
-                            zoom = min(RENDER_WIDTH/max(rect.width, 1), RENDER_HEIGHT/max(rect.height, 1))
-                            pixmap = page.get_pixmap(matrix=fitz.Matrix(zoom, zoom), alpha=False, colorspace=fitz.csRGB)
-                            image = Image.frombytes("RGB", (pixmap.width, pixmap.height), pixmap.samples)
+                            page = document[page_index]
+                            bitmap = None
+                            try:
+                                page_w, page_h = page.get_size()
+                                zoom = min(RENDER_WIDTH / max(page_w, 1), RENDER_HEIGHT / max(page_h, 1))
+                                bitmap = page.render(scale=zoom)
+                                image = bitmap.to_pil().convert("RGB").copy()
+                            finally:
+                                if bitmap is not None:
+                                    bitmap.close()
+                                page.close()
                             self.render_count += 1
                             self.cache[page_index] = image
                             self.cache_bytes += image.width * image.height * 3

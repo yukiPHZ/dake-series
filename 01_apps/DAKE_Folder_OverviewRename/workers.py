@@ -5,9 +5,33 @@ import os
 import threading
 import queue
 import types
-from PIL import Image, ImageOps
-import pypdfium2 as pdfium
 from rename_core import Snapshot, plain_path
+
+_PIL_IMAGE = None
+_PIL_IMAGE_OPS = None
+_PDFIUM = None
+_IMPORT_LOCK = threading.Lock()
+
+
+def _get_pdfium():
+    global _PDFIUM
+    if _PDFIUM is None:
+        with _IMPORT_LOCK:
+            if _PDFIUM is None:
+                import pypdfium2 as pdfium
+                _PDFIUM = pdfium
+    return _PDFIUM
+
+
+def _get_pil():
+    global _PIL_IMAGE, _PIL_IMAGE_OPS
+    if _PIL_IMAGE is None or _PIL_IMAGE_OPS is None:
+        with _IMPORT_LOCK:
+            if _PIL_IMAGE is None or _PIL_IMAGE_OPS is None:
+                from PIL import Image, ImageOps
+                _PIL_IMAGE = Image
+                _PIL_IMAGE_OPS = ImageOps
+    return _PIL_IMAGE, _PIL_IMAGE_OPS
 
 class LatestWorker:
     def __init__(self, function):
@@ -118,6 +142,7 @@ class Renderer:
         try:
             plain_path(item['path'])
             if suffix=='.pdf':
+                pdfium = _get_pdfium()
                 with pdfium.PdfDocument(str(item['path'])) as doc:
                     pages=len(doc)
                     page=doc[0]
@@ -129,6 +154,7 @@ class Renderer:
                     finally: page.close()
                 return im,pages,'pdf'
             if suffix in ('.jpg','.jpeg','.png','.webp','.bmp','.tif','.tiff'):
+                Image, ImageOps = _get_pil()
                 with Image.open(item['path']) as source:
                     source.thumbnail((300,220))
                     im=ImageOps.exif_transpose(source).convert('RGB').copy()

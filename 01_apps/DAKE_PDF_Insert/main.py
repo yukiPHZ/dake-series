@@ -19,20 +19,33 @@ from thumbnail_worker import ThumbnailWorker
 from tkinter import filedialog, font as tkfont, messagebox, ttk
 import tkinter as tk
 
-try:
-    from tkinterdnd2 import DND_FILES, TkinterDnD
+DND_FILES = None
+BASE_WINDOW = tk.Tk
+DND_READY = False
+_DND_LOADED = False
 
-    BASE_WINDOW = TkinterDnD.Tk
-    DND_READY = True
-except Exception:
-    DND_FILES = None
-    BASE_WINDOW = tk.Tk
-    DND_READY = False
+
+def _ensure_dnd() -> None:
+    global DND_FILES, BASE_WINDOW, DND_READY, _DND_LOADED
+    if _DND_LOADED:
+        return
+    _DND_LOADED = True
+    try:
+        from tkinterdnd2 import DND_FILES as dnd_files, TkinterDnD
+
+        DND_FILES = dnd_files
+        BASE_WINDOW = TkinterDnD.Tk
+        DND_READY = True
+    except Exception:
+        DND_FILES = None
+        BASE_WINDOW = tk.Tk
+        DND_READY = False
 
 
 APP_NAME = "DakePDF差し込み"
 WINDOW_TITLE = "DakePDF差し込み"
-COPYRIGHT = "© 2026 しまりす不動産 — Vibe-Coded by Yukihiko Kikuta"
+KAITORI_APP_ID = "dake_pdf_insert"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_pdf_insert"
 
 UI_TEXT = {
     "brand_series": "シンプルそれDAKEシリーズ",
@@ -131,19 +144,15 @@ UI_TEXT = {
     "error_detail": "{message}\n\n詳細：{detail}",
     "output_suffix": "_差し込み済み",
     "fallback_output_base": "差し込み済みPDF",
-    "footer_left": "シンプルそれDAKEシリーズ",
-    "footer_subtitle": "止まらない、迷わない、すぐ終わる。",
-    "footer_link_1": "戸建買取査定",
-    "footer_link_2": "Instagram",
-    "footer_separator": " ｜ ",
-    "footer_copyright": COPYRIGHT,
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
     "window_geometry": "1080x780",
     "window_min_size": "920x680",
 }
 
 LINKS = {
-    "assessment": "https://www.shimarisu-fudosan.com/",
-    "instagram": "https://www.instagram.com/shimarisu.fudosan/",
+    "assessment": KAITORI_URL,
 }
 
 THEME = {
@@ -268,13 +277,18 @@ def validate_pdf_path(path: Path) -> None:
 
 
 def read_pdf_info(path: Path) -> PdfInfo:
-    import fitz
+    import pypdfium2 as pdfium
+
     validate_pdf_path(path)
+    document = None
     try:
-        with fitz.open(str(path)) as document:
-            if document.needs_pass:
-                raise PdfInsertError(UI_TEXT["error_pdf_protected"])
-            count = document.page_count
+        try:
+            document = pdfium.PdfDocument(str(path))
+        except pdfium.PdfiumError as exc:
+            if "password" in str(exc).lower():
+                raise PdfInsertError(UI_TEXT["error_pdf_protected"]) from exc
+            raise
+        count = len(document)
         if count < 1:
             raise PdfInsertError(UI_TEXT["error_pdf_empty"])
         return PdfInfo(path=path, pages=count)
@@ -282,6 +296,12 @@ def read_pdf_info(path: Path) -> PdfInfo:
         raise
     except Exception as exc:
         raise PdfInsertError(UI_TEXT["error_pdf_open"]) from exc
+    finally:
+        if document is not None:
+            try:
+                document.close()
+            except Exception:
+                pass
 
 def make_output_path(source_pdf: Path, output_dir: Path) -> Path:
     base_name = sanitize_filename(source_pdf.stem)
@@ -736,40 +756,12 @@ class DakePdfInsertApp:
         self.footer = tk.Frame(self.root, bg=THEME["background"])
         self.footer.grid(row=1, column=0, sticky="ew", padx=24, pady=(0, 14))
         self.footer.grid_columnconfigure(0, weight=1)
-        self.footer.grid_columnconfigure(1, weight=1)
-
-        self.footer_left = tk.Frame(self.footer, bg=THEME["background"])
-        self.footer_left.grid(row=0, column=0, sticky="w")
-        tk.Label(
-            self.footer_left,
-            text=UI_TEXT["footer_left"],
-            bg=THEME["background"],
-            fg=THEME["muted"],
-            font=self.font(8),
-        ).pack(side="left")
-        tk.Label(
-            self.footer_left,
-            text=UI_TEXT["footer_separator"],
-            bg=THEME["background"],
-            fg=THEME["muted"],
-            font=self.font(8),
-        ).pack(side="left")
-        tk.Label(
-            self.footer_left,
-            text=UI_TEXT["footer_subtitle"],
-            bg=THEME["background"],
-            fg=THEME["muted"],
-            font=self.font(8),
-        ).pack(side="left")
 
         self.footer_right = tk.Frame(self.footer, bg=THEME["background"])
-        self.footer_right.grid(row=0, column=1, sticky="e")
-        self._make_footer_link(self.footer_right, UI_TEXT["footer_link_1"], LINKS["assessment"]).pack(side="left")
-        self._make_footer_text(self.footer_right, UI_TEXT["footer_separator"]).pack(side="left")
-        self._make_footer_link(self.footer_right, UI_TEXT["footer_link_2"], LINKS["instagram"]).pack(side="left")
-        self._make_footer_text(self.footer_right, UI_TEXT["footer_separator"]).pack(side="left")
-        self._make_footer_text(self.footer_right, UI_TEXT["footer_copyright"]).pack(side="left")
-        self.root.bind("<Configure>", self._on_root_configure, add="+")
+        self.footer_right.grid(row=0, column=0, sticky="e")
+        self._make_footer_link(self.footer_right, UI_TEXT["footer_kaitori"], LINKS["assessment"]).pack(side="left")
+        self._make_footer_text(self.footer_right, UI_TEXT["footer_divider"]).pack(side="left")
+        self._make_footer_text(self.footer_right, UI_TEXT["footer_author"]).pack(side="left")
 
     def _make_button(self, parent: tk.Misc, text: str, command: Any, primary: bool) -> tk.Button:
         return tk.Button(
@@ -814,17 +806,7 @@ class DakePdfInsertApp:
             self._update_footer_layout(event.width)
 
     def _update_footer_layout(self, width: int) -> None:
-        required = self.footer_left.winfo_reqwidth() + self.footer_right.winfo_reqwidth() + 80
-        compact = width < required
-        if compact == self.footer_compact:
-            return
-        self.footer_compact = compact
-        if compact:
-            self.footer_left.grid_configure(row=0, column=0, columnspan=2, sticky="")
-            self.footer_right.grid_configure(row=1, column=0, columnspan=2, sticky="", pady=(4, 0))
-        else:
-            self.footer_left.grid_configure(row=0, column=0, columnspan=1, sticky="w")
-            self.footer_right.grid_configure(row=0, column=1, columnspan=1, sticky="e", pady=0)
+        return
 
     def _setup_dnd(self) -> None:
         for card, command in self._bind_card_children:
@@ -1432,6 +1414,7 @@ class DakePdfInsertApp:
 
 def main() -> int:
     _probe("module_entry", _MAIN_ENTRY_AT)
+    _ensure_dnd()
     root = BASE_WINDOW()
     app = DakePdfInsertApp(root)
     mapped = [False]
@@ -1442,7 +1425,7 @@ def main() -> int:
             root.after_idle(lambda: _probe("interactive"))
     root.bind("<Map>", first_map, add="+")
     if "--launch-check" in sys.argv:
-        root.after(900, app._on_close)
+        root.after(100, app._on_close)
     root.mainloop()
     return 0
 

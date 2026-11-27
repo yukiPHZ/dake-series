@@ -4,12 +4,12 @@
 このファイルが製品の正本。README、DAKE_META、release_body、BOOTH、Storeは派生ビュー。
 
 ## 基本情報
-- app_id: DAKE_Folder_OverviewRename
+- app_id: `dake_folder_overviewrename`
 - version: 1.0.0
 - target_platform: Windows 10/11 デスクトップ
-- status: draft / Human Review HOLD
-- price: 未決定
-- distribution: 候補exeのみ。正式公開はHuman Review合格後。
+- status: draft / Human Review待ち
+- price: 500円
+- distribution: Store / BOOTH / dakeapp.com（Human Review合格後に公開反映）
 
 ## 目的・対象ユーザー
 新人営業がデスクトップに作った「新しいフォルダー」などを、中の資料を見て分かりやすく改名する。既存DakePDF俯瞰名前変更とは別アプリ。
@@ -94,7 +94,7 @@ GitHub Release・BOOTH・dakeapp.com・Store・Cloudflare反映はHOLD。価格�
 - Windows向け単一exe。Human Review待ち・公開HOLD。
 
 ## BOOTH・Store表示用情報
-商品名は表示名と同じ。説明は概要から派生。価格未定、掲載HOLD、payment_statusはpreparing想定（外部反映なし）。
+商品名は表示名と同じ。説明は概要から派生。汎用500円設定、掲載はHuman Review合格後（外部反映なし）。
 
 ## 検証記録
 候補検証を以下に記録。正式公開の完了記録ではない。

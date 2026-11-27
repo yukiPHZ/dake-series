@@ -17,10 +17,10 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - exe_name: DakePDF_Insert.exe
 - category: PDF
 - status: draft
-- version: 0.1.0
-- payment_status: 未設定
-- price: 未設定
-- distribution: 未設定
+- version: 1.0.0
+- payment_status: preparing
+- price: 500円
+- distribution: Store / BOOTH / dakeapp.com（Human Review合格後に公開反映）
 - target_platform: Windows
 
 ## 一言説明
@@ -124,7 +124,7 @@ PDF編集ソフトを開かずに、「このPDFの、このページとこの�
 ## PDF処理方針
 
 - ページ結合と書き出しは `pypdf` を使う
-- ページ数取得とサムネイル生成は `PyMuPDF` を使う
+- ページ数取得とサムネイル生成は `pypdfium2` を使う
 - サムネイル表示は `Pillow` と `ImageTk` を使う
 - ドラッグ＆ドロップは `tkinterdnd2` を使い、未導入環境ではファイル選択で動作する
 - 暗号化・パスワード保護PDFへの完全対応は行わない
@@ -188,9 +188,10 @@ PDF編集ソフトを開かずに、「このPDFの、このページとこの�
   "launcher_description": "元PDFの好きなページ間に、別のPDFを差し込みます。",
   "site_title": "DakePDF差し込み",
   "site_description": "元PDFの好きなページ間に、別のPDFを1ファイル差し込んで保存するWindows向け単機能アプリです。",
-  "update_summary": "新規作成。元PDF、差し込みPDF、差し込み位置1か所を指定して保存できる初版。",
+  "update_summary": "v1.0.0: 描画エンジンをpypdfium2へ統一し、汎用500円設定・新共通フッター・品質検査・単体onefileビルドを整備。",
   "folder_name": "DAKE_PDF_Insert",
   "exe_name": "DakePDF_Insert.exe",
+  "version": "1.0.0",
   "release_url": "",
   "screenshot_path": "assets/screenshot.webp",
   "status": "draft",

@@ -2,17 +2,17 @@ import os
 import sys
 import queue
 import threading
+import webbrowser
 from pathlib import Path
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox, font
-from tkinterdnd2 import TkinterDnD, DND_FILES
-from PIL import ImageTk
 from workers import LatestWorker, Renderer, scan
 from rename_core import Change, Journal, validate, execute
 
 APP_NAME = 'Dake名前フォルダ中身見ながら変更'
 WINDOW_TITLE = APP_NAME + ' v1.0.0'
-COPYRIGHT = '© 2026 しまりす不動産 / Vibe-Coded by Yukihiko Kikuta'
+KAITORI_APP_ID = 'dake_folder_overviewrename'
+KAITORI_URL = 'https://dakeapp.com/go/kaitori?app=dake_folder_overviewrename'
 UI_TEXT = {
  'title':APP_NAME,'description':'親フォルダを選ぶ → 中身を見る → 名前を入力 → まとめて変更',
  'parent':'親フォルダを選ぶ','drop_parent':'親フォルダをここへドロップ',
@@ -35,12 +35,9 @@ UI_TEXT = {
  'replace':'読み込み直すと未実行の入力が消えます。続けますか？',
  'close_busy':'名前変更処理の完了を待ってから閉じてください。',
  'validation':'名前・衝突・外部変更を確認できませんでした。再読み込みして確認してください。\n{error}',
- 'footer':'シンプルそれDAKEシリーズ　|　止まらない、迷わない、すぐ終わる。',
- 'copyright':COPYRIGHT,'success':'変更済み','failed':'失敗・要確認','skipped':'未実行',
+ 'success':'変更済み','failed':'失敗・要確認','skipped':'未実行',
  'checkbox_on':'✓ ','checkbox_off':'— ', 'files_count':'{files} / {dirs}', 'sample':'内容の手がかり', 'preview_names':'{names}',
- 'footer_link_1':'戸建買取査定','footer_link_2':'Instagram',
- 'footer_url_1':'https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74',
- 'footer_url_2':'https://instagram.com/kikuta.shimarisu_fudosan',
+ 'footer_kaitori':'戸建買取査定','footer_divider':' ｜ ','footer_author':'by Yukihiko Kikuta',
 }
 
 class App:
@@ -73,11 +70,18 @@ class App:
         self.apply_button=ttk.Button(bar,text=UI_TEXT['apply'],style='Accent.TButton',command=self.prepare); self.apply_button.pack(side='right')
         self.undo_button=ttk.Button(bar,text=UI_TEXT['undo'],command=self.prepare_undo); self.undo_button.pack(side='right',padx=8)
         drops=ttk.Frame(outer); drops.pack(fill='x',pady=10)
+        dnd_files=None
+        if hasattr(self.root,'TkdndVersion'):
+            try:
+                from tkinterdnd2 import DND_FILES as dnd_files
+            except Exception:
+                dnd_files=None
         for key,parent in (('drop_parent',True),('drop_direct',False)):
             label=tk.Label(drops,text=UI_TEXT[key],background='#e7edf5',foreground='#31567c',padx=12,pady=12)
             label.pack(side='left',fill='x',expand=True,padx=3)
-            label.drop_target_register(DND_FILES)
-            label.dnd_bind('<<Drop>>',lambda e,p=parent:self.load(self.root.tk.splitlist(e.data),p))
+            if dnd_files is not None and hasattr(label,'drop_target_register'):
+                label.drop_target_register(dnd_files)
+                label.dnd_bind('<<Drop>>',lambda e,p=parent:self.load(self.root.tk.splitlist(e.data),p))
         pane=ttk.Panedwindow(outer,orient='horizontal'); pane.pack(fill='both',expand=True)
         left=ttk.Frame(pane); right=ttk.Frame(pane); pane.add(left,weight=2); pane.add(right,weight=3)
         self.tree=ttk.Treeview(left,columns=('count','planned','sample'),show='tree headings',selectmode='browse',height=5)
@@ -103,12 +107,15 @@ class App:
         self.canvas.bind('<MouseWheel>',self.wheel)
         self.canvas_empty=self.canvas.create_text(25,40,text=UI_TEXT['no_files'],anchor='nw',fill='#64748b')
         self.status=tk.StringVar(value=UI_TEXT['empty']); ttk.Label(outer,textvariable=self.status).pack(anchor='w',pady=(10,6))
-        ttk.Label(outer,text=UI_TEXT['footer']).pack(anchor='center')
-        links=ttk.Frame(outer);links.pack()
-        import webbrowser
-        for key in (1,2):
-            ttk.Button(links,text=UI_TEXT[f'footer_link_{key}'],command=lambda k=key:webbrowser.open(UI_TEXT[f'footer_url_{k}'])).pack(side='left',padx=4)
-        ttk.Label(outer,text=UI_TEXT['copyright'],font=(chosen,8)).pack(anchor='center',pady=(4,0))
+        footer=tk.Frame(outer,bg='#f4f5f7'); footer.pack(fill='x',pady=(4,0))
+        footer_right=tk.Frame(footer,bg='#f4f5f7'); footer_right.pack(side='right')
+        kaitori=tk.Label(footer_right,text=UI_TEXT['footer_kaitori'],bg='#f4f5f7',fg='#667085',font=(chosen,8),cursor='hand2')
+        kaitori.pack(side='left')
+        kaitori.bind('<Button-1>',lambda _e:webbrowser.open_new_tab(KAITORI_URL))
+        kaitori.bind('<Enter>',lambda _e:kaitori.configure(fg='#245da8'))
+        kaitori.bind('<Leave>',lambda _e:kaitori.configure(fg='#667085'))
+        tk.Label(footer_right,text=UI_TEXT['footer_divider'],bg='#f4f5f7',fg='#667085',font=(chosen,8)).pack(side='left')
+        tk.Label(footer_right,text=UI_TEXT['footer_author'],bg='#f4f5f7',fg='#667085',font=(chosen,8)).pack(side='left')
         root.protocol('WM_DELETE_WINDOW',self.close)
         self.timer=root.after(40,self.poll)
     def save(self):
@@ -203,6 +210,7 @@ class App:
                     im,pages,kind=lookup[card['index']]
                     label=UI_TEXT[kind] if kind!='other' else UI_TEXT['other'].format(kind=self.files[card['index']]['path'].suffix.upper().lstrip('.') or 'FILE')
                     if im is not None:
+                        from PIL import ImageTk
                         photo=ImageTk.PhotoImage(im);card['image']=photo;card['picture'].configure(image=photo,text='')
                     else:card['picture'].configure(image='',text=label,wraplength=260)
                     meta=self.size_text(self.files[card['index']])
@@ -278,7 +286,12 @@ class App:
         self.root.destroy()
 
 def main():
-    root=TkinterDnD.Tk();app=App(root)
+    try:
+        from tkinterdnd2 import TkinterDnD
+        root=TkinterDnD.Tk()
+    except Exception:
+        root=tk.Tk()
+    app=App(root)
     if '--launch-check' in sys.argv:root.after(100,app.close)
     root.mainloop()
 if __name__=='__main__':main()
