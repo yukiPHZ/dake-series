@@ -18,31 +18,55 @@ from typing import Any
 import tkinter as tk
 from tkinter import filedialog, font as tkfont, messagebox, ttk
 
-try:
-    import fitz  # type: ignore
-except Exception:
-    fitz = None
+DND_FILES = None
+TkinterDnD = None
+DND_ENABLED = False
+_DND_LOADED = False
 
-try:
-    from PIL import Image, ImageTk  # type: ignore
-except Exception:
-    Image = None
-    ImageTk = None
 
-try:
-    from pypdf import PdfReader, PdfWriter  # type: ignore
-except Exception:
-    PdfReader = None
-    PdfWriter = None
+def _ensure_dnd() -> None:
+    global DND_FILES, TkinterDnD, DND_ENABLED, _DND_LOADED
+    if _DND_LOADED:
+        return
+    _DND_LOADED = True
+    try:
+        from tkinterdnd2 import DND_FILES as dnd_files, TkinterDnD as tkinter_dnd  # type: ignore
 
-try:
-    from tkinterdnd2 import DND_FILES, TkinterDnD  # type: ignore
+        DND_FILES = dnd_files
+        TkinterDnD = tkinter_dnd
+        DND_ENABLED = True
+    except Exception:
+        DND_FILES = None
+        TkinterDnD = None
+        DND_ENABLED = False
 
-    DND_ENABLED = True
-except Exception:
-    DND_FILES = None
-    TkinterDnD = None
-    DND_ENABLED = False
+
+def _render_page_ppm(document: Any, index: int, max_w: int, max_h: int) -> bytes:
+    import pypdfium2.raw as pdfium_c
+
+    page = document[index]
+    bitmap = None
+    try:
+        page_w, page_h = page.get_size()
+        if page_w <= 0 or page_h <= 0:
+            raise ValueError("Invalid PDF page size")
+        scale = min(max_w / page_w, max_h / page_h)
+        bitmap = page.render(
+            scale=scale,
+            force_bitmap_format=pdfium_c.FPDFBitmap_BGR,
+            rev_byteorder=True,
+        )
+        row_bytes = bitmap.width * 3
+        pixels = memoryview(bitmap.buffer).cast("B")
+        rgb = b"".join(
+            pixels[row * bitmap.stride : row * bitmap.stride + row_bytes]
+            for row in range(bitmap.height)
+        )
+        return f"P6\n{bitmap.width} {bitmap.height}\n255\n".encode("ascii") + rgb
+    finally:
+        if bitmap is not None:
+            bitmap.close()
+        page.close()
 
 
 APP_NAME = "DakePDFページ並べ替え"
@@ -50,7 +74,8 @@ WINDOW_TITLE = "PDFページ並べ替え"
 INTERNAL_FOLDER_NAME = "DAKE_PDF_Reorder"
 EXE_NAME = "DakePDF_Reorder.exe"
 CONFIG_FILE_NAME = "dake_pdf_reorder_config.json"
-COPYRIGHT = "© 2026 しまりす不動産 — Vibe-Coded by Yukihiko Kikuta"
+KAITORI_APP_ID = "dake_pdf_reorder"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_pdf_reorder"
 COMMON_ICON_RELATIVE = Path("..") / ".." / "02_assets" / "dake_icon.ico"
 COMMON_ICON_FILENAME = "dake_icon.ico"
 
@@ -113,11 +138,9 @@ UI_TEXT = {
     "message_unknown_error": "原因を特定できませんでした。",
     "message_detail": "詳細: {detail}",
     "output_suffix": "_reordered",
-    "footer_left": "シンプルそれDAKEシリーズ / 止まらない、迷わない、すぐ終わる。",
-    "footer_link_1": "戸建買取査定",
-    "footer_link_2": "Instagram",
-    "footer_separator": " ｜ ",
-    "footer_copyright": COPYRIGHT,
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
 }
 
 THEME = {
@@ -138,8 +161,7 @@ THEME = {
 }
 
 LINKS = {
-    "assessment": "https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74",
-    "instagram": "https://www.instagram.com/kikuta.shimarisu_fudosan",
+    "assessment": KAITORI_URL,
 }
 
 WINDOW_SIZE = "980x740"
@@ -186,6 +208,7 @@ class PageItem:
 
 
 def make_root() -> tk.Tk:
+    _ensure_dnd()
     if DND_ENABLED and TkinterDnD is not None:
         return TkinterDnD.Tk()
     return tk.Tk()
@@ -541,39 +564,25 @@ class PdfReorderApp:
         self.footer = tk.Frame(self.root, bg=THEME["background"])
         self.footer.grid(row=3, column=0, sticky="ew", padx=24, pady=(0, 18))
         self.footer.grid_columnconfigure(0, weight=1)
-        self.footer.grid_columnconfigure(1, weight=1)
-
-        self.footer_left_label = tk.Label(
-            self.footer,
-            text=UI_TEXT["footer_left"],
-            bg=THEME["background"],
-            fg=THEME["muted"],
-            font=(self.font_family, 8),
-            anchor="w",
-        )
-        self.footer_left_label.grid(row=0, column=0, sticky="w")
 
         self.footer_right = tk.Frame(self.footer, bg=THEME["background"])
-        self.footer_right.grid(row=0, column=1, sticky="e")
+        self.footer_right.grid(row=0, column=0, sticky="e")
 
-        self.make_footer_link(self.footer_right, UI_TEXT["footer_link_1"], LINKS["assessment"]).pack(side="left")
+        self.make_footer_link(self.footer_right, UI_TEXT["footer_kaitori"], LINKS["assessment"]).pack(side="left")
         tk.Label(
             self.footer_right,
-            text=UI_TEXT["footer_separator"],
+            text=UI_TEXT["footer_divider"],
             bg=THEME["background"],
             fg=THEME["muted"],
             font=(self.font_family, 8),
         ).pack(side="left")
-        self.make_footer_link(self.footer_right, UI_TEXT["footer_link_2"], LINKS["instagram"]).pack(side="left")
         tk.Label(
             self.footer_right,
-            text=f"{UI_TEXT['footer_separator']}{UI_TEXT['footer_copyright']}",
+            text=UI_TEXT["footer_author"],
             bg=THEME["background"],
             fg=THEME["muted"],
             font=(self.font_family, 8),
         ).pack(side="left")
-        self.root.bind("<Configure>", self.on_root_configure, add="+")
-        self.layout_footer(self.root.winfo_width())
 
     def make_button(self, parent: tk.Misc, text: str, command: Any, variant: str) -> tk.Button:
         is_primary = variant == "primary"
@@ -746,9 +755,6 @@ class PdfReorderApp:
         if not pdf_path.exists():
             self.show_error(UI_TEXT["message_pdf_not_found"])
             return
-        if fitz is None or Image is None or ImageTk is None:
-            self.show_error(UI_TEXT["message_dependency_missing"])
-            return
 
         self.load_id += 1
         current_load_id = self.load_id
@@ -773,32 +779,32 @@ class PdfReorderApp:
         thread.start()
 
     def load_pdf_worker(self, current_load_id: int, pdf_path: Path) -> None:
+        document = None
         try:
-            with fitz.open(str(pdf_path)) as document:  # type: ignore[union-attr]
-                page_count = document.page_count
-                if page_count < 1:
-                    raise ValueError(UI_TEXT["message_no_pages"])
-                self.queue.put(("load_ready", current_load_id, pdf_path, page_count))
-                for index in range(page_count):
-                    if current_load_id != self.load_id:
-                        return
-                    try:
-                        page = document.load_page(index)
-                        rect = page.rect
-                        zoom = min(THUMB_BOX_WIDTH / rect.width, THUMB_BOX_HEIGHT / rect.height, 0.55)
-                        zoom = max(zoom, 0.12)
-                        pixmap = page.get_pixmap(
-                            matrix=fitz.Matrix(zoom, zoom),  # type: ignore[union-attr]
-                            alpha=False,
-                            colorspace=fitz.csRGB,  # type: ignore[union-attr]
-                        )
-                        data = pixmap.tobytes("png")
-                        self.queue.put(("thumbnail", current_load_id, index, data))
-                    except Exception:
-                        self.queue.put(("thumbnail_error", current_load_id, index))
-                self.queue.put(("thumbnail_done", current_load_id))
+            import pypdfium2 as pdfium
+
+            document = pdfium.PdfDocument(str(pdf_path))
+            page_count = len(document)
+            if page_count < 1:
+                raise ValueError(UI_TEXT["message_no_pages"])
+            self.queue.put(("load_ready", current_load_id, pdf_path, page_count))
+            for index in range(page_count):
+                if current_load_id != self.load_id:
+                    return
+                try:
+                    data = _render_page_ppm(document, index, THUMB_BOX_WIDTH, THUMB_BOX_HEIGHT)
+                    self.queue.put(("thumbnail", current_load_id, index, data))
+                except Exception:
+                    self.queue.put(("thumbnail_error", current_load_id, index))
+            self.queue.put(("thumbnail_done", current_load_id))
         except Exception as exc:
             self.queue.put(("load_error", current_load_id, exc))
+        finally:
+            if document is not None:
+                try:
+                    document.close()
+                except Exception:
+                    pass
 
     def poll_queue(self) -> None:
         while True:
@@ -890,12 +896,10 @@ class PdfReorderApp:
 
     def apply_thumbnail(self, page_index: int, data: bytes) -> None:
         page = self.find_page_by_original_index(page_index)
-        if page is None or Image is None or ImageTk is None:
+        if page is None:
             return
         try:
-            image = Image.open(io.BytesIO(data))
-            image.thumbnail((THUMB_BOX_WIDTH, THUMB_BOX_HEIGHT))
-            page.photo = ImageTk.PhotoImage(image)
+            page.photo = tk.PhotoImage(master=self.root, data=data, format="PPM")
             page.thumbnail_error = False
         except Exception:
             page.thumbnail_error = True
@@ -1301,9 +1305,6 @@ class PdfReorderApp:
         if self.source_pdf is None or not self.pages:
             self.show_warning(UI_TEXT["message_no_pdf"])
             return
-        if PdfReader is None or PdfWriter is None:
-            self.show_error(UI_TEXT["message_dependency_missing"])
-            return
         if not self.output_dir.exists() or not self.output_dir.is_dir():
             self.show_warning(UI_TEXT["message_save_folder_invalid"])
             return
@@ -1341,7 +1342,9 @@ class PdfReorderApp:
     def save_pdf_worker(self, source_pdf: Path, output_path: Path, order: list[int]) -> None:
         temp_path: Path | None = None
         try:
-            reader = PdfReader(str(source_pdf))  # type: ignore[misc]
+            from pypdf import PdfReader, PdfWriter
+
+            reader = PdfReader(str(source_pdf))
             if getattr(reader, "is_encrypted", False):
                 try:
                     reader.decrypt("")
@@ -1388,6 +1391,8 @@ class PdfReorderApp:
 def main() -> None:
     root = make_root()
     PdfReorderApp(root)
+    if "--launch-check" in sys.argv[1:]:
+        root.after(100, root.destroy)
     root.mainloop()
 
 

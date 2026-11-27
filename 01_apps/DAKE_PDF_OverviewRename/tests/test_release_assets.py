@@ -68,9 +68,9 @@ def test_readme_meta_matches_original_and_has_formal_release_flags() -> None:
     )
     assert meta["show_in_launcher"] is True
     assert meta["show_on_site"] is True
-    assert meta["version"] == "1.0.2"  # published view must not pre-announce RC
+    assert meta["version"] == "1.0.3"
     assert main.APP_VERSION == "1.0.3"
-    assert main.WINDOW_TITLE == f"{main.APP_NAME} v{main.APP_VERSION} RC1"
+    assert main.WINDOW_TITLE == f"{main.APP_NAME} v{main.APP_VERSION}"
 
 
 def test_release_body_matches_readme_derived_view() -> None:

@@ -1,4 +1,4 @@
-pypdf
-PyMuPDF
-tkinterdnd2
-pyinstaller
+pypdfium2==5.13.0
+pypdf==6.10.2
+tkinterdnd2==0.4.3
+pyinstaller==6.19.0

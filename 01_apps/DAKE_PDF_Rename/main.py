@@ -18,20 +18,31 @@ try:
 except Exception:
     ctypes = None
 
-try:
-    from tkinterdnd2 import DND_FILES, TkinterDnD
+DND_FILES = None
+ROOT_CLASS = tk.Tk
+DND_ENABLED = False
 
-    ROOT_CLASS = TkinterDnD.Tk
-    DND_ENABLED = True
-except Exception:
-    DND_FILES = None
-    ROOT_CLASS = tk.Tk
-    DND_ENABLED = False
+
+def _ensure_dnd() -> None:
+    global DND_FILES, ROOT_CLASS, DND_ENABLED
+    if DND_ENABLED:
+        return
+    try:
+        from tkinterdnd2 import DND_FILES as dnd_files, TkinterDnD
+
+        DND_FILES = dnd_files
+        ROOT_CLASS = TkinterDnD.Tk
+        DND_ENABLED = True
+    except Exception:
+        DND_FILES = None
+        ROOT_CLASS = tk.Tk
+        DND_ENABLED = False
 
 
 APP_NAME = "DakePDFファイル名整理"
 WINDOW_TITLE = "DakePDFファイル名整理"
-COPYRIGHT = "© 2026 しまりす不動産 — Vibe-Coded by Yukihiko Kikuta"
+KAITORI_APP_ID = "dake_pdf_rename"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_pdf_rename"
 
 UI_TEXT = {
     "main_title": "PDFのファイル名に足す",
@@ -66,11 +77,9 @@ UI_TEXT = {
     "filetype_pdf": "PDFファイル",
     "filetype_all": "すべてのファイル",
     "list_empty": "PDFが追加されていません。",
-    "footer_left": "シンプルそれDAKEシリーズ / 止まらない、迷わない、すぐ終わる。",
-    "footer_link_1": "戸建買取査定",
-    "footer_link_2": "Instagram",
-    "footer_separator": " ｜ ",
-    "footer_copyright": COPYRIGHT,
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
     "position_prefix": "先頭に追加",
     "position_suffix": "末尾に追加",
     "add_positions": ["先頭に追加", "末尾に追加"],
@@ -93,8 +102,7 @@ COLORS = {
 }
 
 LINK_URLS = {
-    "footer_link_1": "https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74",
-    "footer_link_2": "https://www.instagram.com/kikuta.shimarisu_fudosan",
+    "footer_kaitori": KAITORI_URL,
 }
 
 COMMON_ICON_RELATIVE = Path("..") / ".." / "02_assets" / "dake_icon.ico"
@@ -166,13 +174,18 @@ def set_windows_app_id() -> None:
 
 def icon_candidates() -> list[Path]:
     base = app_base_dir()
-    candidates = [
-        Path(__file__).resolve().parent / COMMON_ICON_RELATIVE,
-        base / COMMON_ICON_RELATIVE,
-        base / ".." / ".." / "02_assets" / "dake_icon.ico",
-        base / ".." / ".." / ".." / "02_assets" / "dake_icon.ico",
-        Path.cwd() / COMMON_ICON_RELATIVE,
-    ]
+    candidates: list[Path] = []
+    if getattr(sys, "frozen", False):
+        candidates.append(Path(getattr(sys, "_MEIPASS", base)) / "dake_icon.ico")
+    candidates.extend(
+        [
+            Path(__file__).resolve().parent / COMMON_ICON_RELATIVE,
+            base / COMMON_ICON_RELATIVE,
+            base / ".." / ".." / "02_assets" / "dake_icon.ico",
+            base / ".." / ".." / ".." / "02_assets" / "dake_icon.ico",
+            Path.cwd() / COMMON_ICON_RELATIVE,
+        ]
+    )
     return [candidate.resolve() for candidate in candidates]
 
 
@@ -598,42 +611,26 @@ class PdfRenameApp:
         self.footer_container = tk.Frame(parent, bg=COLORS["base_bg"])
         self.footer_container.grid(row=2, column=0, sticky="ew", pady=(16, 0))
         self.footer_container.grid_columnconfigure(0, weight=1)
-        self.footer_container.grid_columnconfigure(1, weight=1)
 
-        self.footer_left_block = tk.Frame(self.footer_container, bg=COLORS["base_bg"])
         self.footer_right_block = tk.Frame(self.footer_container, bg=COLORS["base_bg"])
+        self.footer_right_block.grid(row=0, column=0, sticky="e")
 
-        left = tk.Label(
-            self.footer_left_block,
-            text=UI_TEXT["footer_left"],
-            bg=COLORS["base_bg"],
-            fg=COLORS["muted"],
-            font=(self.font_family, 8),
-        )
-        left.pack(side="left")
-
-        link_1 = self._create_footer_link(self.footer_right_block, "footer_link_1")
-        link_1.pack(side="left")
-        self._create_footer_separator(self.footer_right_block).pack(side="left")
-        link_2 = self._create_footer_link(self.footer_right_block, "footer_link_2")
-        link_2.pack(side="left")
-        self._create_footer_separator(self.footer_right_block).pack(side="left")
-        copyright_label = tk.Label(
+        kaitori_link = self._create_footer_link(self.footer_right_block, "footer_kaitori")
+        kaitori_link.pack(side="left")
+        self._create_footer_divider(self.footer_right_block).pack(side="left")
+        author_label = tk.Label(
             self.footer_right_block,
-            text=UI_TEXT["footer_copyright"],
+            text=UI_TEXT["footer_author"],
             bg=COLORS["base_bg"],
             fg=COLORS["muted"],
             font=(self.font_family, 8),
         )
-        copyright_label.pack(side="left")
+        author_label.pack(side="left")
 
-        self.root.bind("<Configure>", self._on_root_configure)
-        self._layout_footer(WINDOW_WIDTH)
-
-    def _create_footer_separator(self, parent: tk.Widget) -> tk.Label:
+    def _create_footer_divider(self, parent: tk.Widget) -> tk.Label:
         return tk.Label(
             parent,
-            text=UI_TEXT["footer_separator"],
+            text=UI_TEXT["footer_divider"],
             bg=COLORS["base_bg"],
             fg=COLORS["muted"],
             font=(self.font_family, 8),
@@ -963,8 +960,11 @@ class PdfRenameApp:
 
 
 def main() -> None:
+    _ensure_dnd()
     root = ROOT_CLASS()
     PdfRenameApp(root)
+    if "--launch-check" in sys.argv[1:]:
+        root.after(100, root.destroy)
     root.mainloop()
 
 

@@ -13,7 +13,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - short_title: PDF分割Select
 - category: PDF
 - status: available
-- version: 1.0.2
+- version: 1.0.3
 - price: 500円
 - distribution: GitHub Release / BOOTH / dakeapp.com / Store
 - target_platform: Windows
@@ -127,9 +127,10 @@ PDFの必要ページだけをサムネイルや範囲入力で選び、1つのP
   "launcher_description": "PDFから必要ページだけを選んで保存します。",
   "site_title": "DakePDF分割Select",
   "site_description": "PDFの必要ページだけをサムネイルや範囲入力で選び、1つのPDFとして保存できるWindows向けアプリです。",
-  "update_summary": "v1.0.2: onefile化によりEXE単体のコピー・移動・起動に対応。PDFium描画と選択・保存操作は維持。",
+  "update_summary": "v1.0.3: 小/標準/大/特大の4段階サムネイルと高解像度プレビューを統合し、新共通フッター・品質検査へ対応。",
   "folder_name": "DAKE_PDF_SplitSelect",
   "exe_name": "DakePDF_Split_Select.exe",
+  "version": "1.0.3",
   "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_SplitSelect_v1.0.2",
   "screenshot_path": "assets/screenshot.webp",
   "status": "available",

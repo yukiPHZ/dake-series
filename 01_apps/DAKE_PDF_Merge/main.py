@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import json
+import math
 import os
 import queue
 import subprocess
@@ -8,6 +9,7 @@ import tempfile
 import threading
 import webbrowser
 import tkinter as tk
+from collections import OrderedDict
 from dataclasses import dataclass
 from tkinter import filedialog, messagebox, ttk
 
@@ -16,22 +18,36 @@ try:
 except Exception:
     ctypes = None
 
-try:
-    from tkinterdnd2 import DND_FILES, TkinterDnD
-    HAS_DND = True
-except Exception:
-    DND_FILES = None
-    TkinterDnD = None
-    HAS_DND = False
+DND_FILES = None
+TkinterDnD = None
+HAS_DND = False
+_DND_LOADED = False
+
+
+def _ensure_dnd() -> None:
+    global DND_FILES, TkinterDnD, HAS_DND, _DND_LOADED
+    if _DND_LOADED:
+        return
+    _DND_LOADED = True
+    try:
+        from tkinterdnd2 import DND_FILES as dnd_files, TkinterDnD as tkinter_dnd
+
+        DND_FILES = dnd_files
+        TkinterDnD = tkinter_dnd
+        HAS_DND = True
+    except Exception:
+        DND_FILES = None
+        TkinterDnD = None
+        HAS_DND = False
 
 
 APP_NAME = "PDF結合"
 WINDOW_TITLE = "PDF結合"
 CONFIG_NAME = "dake_pdf_merge_config.json"
-COPYRIGHT = "© 2026 しまりす不動産 — Vibe-Coded by Yukihiko Kikuta"
+KAITORI_APP_ID = "dake_pdf_merge"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_pdf_merge"
 COMMON_ICON_RELATIVE = os.path.join("..", "..", "02_assets", "dake_icon.ico")
 COMMON_ICON_FILENAME = "dake_icon.ico"
-LAUNCHER_LP_URL = "https://dakeapp.com/launcher/"
 
 BG = "#F6F7F9"
 CARD = "#FFFFFF"
@@ -48,7 +64,16 @@ DISABLED_FG = "#98A2B3"
 ERROR = "#D92D20"
 FOOTER_TEXT = "#AAB2BD"
 FONT_CANDIDATES = ["BIZ UDPGothic", "Yu Gothic UI", "Meiryo"]
-THUMBNAIL_WORKER_COUNT = 3
+THUMBNAIL_WORKER_COUNT = 2
+THUMBNAIL_CACHE_LIMIT = 96
+THUMBNAIL_CACHE_BYTES = 64 * 1024 * 1024
+PREVIEW_PIXEL_LIMIT = 12_000_000
+THUMBNAIL_SIZES = {
+    "small": (108, 152),
+    "standard": (160, 220),
+    "large": (228, 321),
+    "extra": (304, 428),
+}
 DRAG_AUTOSCROLL_EDGE = 64
 DRAG_AUTOSCROLL_INTERVAL_MS = 60
 PREFERRED_WINDOW_WIDTH = 1180
@@ -62,8 +87,7 @@ TASK_SAVING = "saving"
 
 _PDF_READER = None
 _PDF_WRITER = None
-_FITZ = None
-_FITZ_LOAD_ATTEMPTED = False
+_PDFIUM_LOCK = threading.Lock()
 _PDF_IMPORT_LOCK = threading.Lock()
 
 UI_TEXT = {
@@ -115,12 +139,20 @@ UI_TEXT = {
     "dialog_close_processing": "処理を中止して閉じますか？",
     "dialog_close_saving": "保存中です。完了までお待ちください。",
     "filetype_pdf": "PDFファイル",
-    "footer_left": "シンプルそれDAKEシリーズ / 止まらない、迷わない、すぐ終わる。",
-    "footer_link_1": "戸建買取査定",
-    "footer_link_2": "Instagram",
-    "footer_separator": " ｜ ",
-    "footer_copyright": COPYRIGHT,
-    "link_other_tools": "他のDAKEツール",
+    "thumbnail_size": "表示サイズ",
+    "size_small": "小",
+    "size_standard": "標準",
+    "size_large": "大",
+    "size_extra": "特大",
+    "button_preview": "拡大",
+    "preview_title": "プレビュー — {name}",
+    "preview_loading": "プレビュー読み込み中",
+    "preview_error": "プレビューできません。{reason}",
+    "preview_hint": "ホイールで拡大・縮小 ｜ ドラッグで移動 ｜ Escで閉じる",
+    "preview_zoom": "プレビュー倍率 {percent}%",
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
     "cli_error_not_enough_inputs": "入力PDFが2つ未満です",
     "cli_error_file_not_found": "入力ファイルが見つかりません",
     "cli_error_not_pdf": "PDF以外のファイルが含まれています",
@@ -221,7 +253,8 @@ def resource_dir() -> str:
 
 
 def make_root():
-    if HAS_DND:
+    _ensure_dnd()
+    if HAS_DND and TkinterDnD is not None:
         return TkinterDnD.Tk()
     return tk.Tk()
 
@@ -256,18 +289,55 @@ def get_pdf_reader_writer():
     return _PDF_READER, _PDF_WRITER
 
 
-def get_fitz():
-    global _FITZ, _FITZ_LOAD_ATTEMPTED
-    if not _FITZ_LOAD_ATTEMPTED:
-        with _PDF_IMPORT_LOCK:
-            if not _FITZ_LOAD_ATTEMPTED:
+def render_first_page_ppm(path: str, target_w: int, target_h: int) -> tuple[bytes | None, int | None]:
+    import pypdfium2 as pdfium
+    import pypdfium2.raw as pdfium_c
+
+    with _PDFIUM_LOCK:
+        doc = None
+        page = None
+        bitmap = None
+        try:
+            doc = pdfium.PdfDocument(path)
+            page_count = len(doc)
+            if page_count < 1:
+                return None, 0
+            page = doc[0]
+            page_w, page_h = page.get_size()
+            if page_w <= 0 or page_h <= 0:
+                return None, page_count
+            scale = min(target_w / page_w, target_h / page_h)
+            bitmap = page.render(
+                scale=scale,
+                force_bitmap_format=pdfium_c.FPDFBitmap_BGR,
+                rev_byteorder=True,
+            )
+            row_bytes = bitmap.width * 3
+            if bitmap.stride < row_bytes:
+                return None, page_count
+            pixels = memoryview(bitmap.buffer).cast("B")
+            rgb = b"".join(
+                pixels[row * bitmap.stride : row * bitmap.stride + row_bytes]
+                for row in range(bitmap.height)
+            )
+            ppm = f"P6\n{bitmap.width} {bitmap.height}\n255\n".encode("ascii") + rgb
+            return ppm, page_count
+        finally:
+            if bitmap is not None:
                 try:
-                    import fitz  # PyMuPDF
+                    bitmap.close()
                 except Exception:
-                    fitz = None
-                _FITZ = fitz
-                _FITZ_LOAD_ATTEMPTED = True
-    return _FITZ
+                    pass
+            if page is not None:
+                try:
+                    page.close()
+                except Exception:
+                    pass
+            if doc is not None:
+                try:
+                    doc.close()
+                except Exception:
+                    pass
 
 
 def icon_ico_path() -> str:
@@ -628,6 +698,172 @@ class ModernButton(tk.Label):
             self.configure(bg=DISABLED_BG, fg=DISABLED_FG, cursor="arrow")
 
 
+class MergePagePreview:
+    """Reusable high-resolution read-only preview modal for a PDF's first page."""
+
+    def __init__(self, app):
+        self.app = app
+        self.window = tk.Toplevel(app.root)
+        self.window.configure(bg=BG)
+        width = min(900, max(320, app.root.winfo_screenwidth() - 80))
+        height = min(700, max(240, app.root.winfo_screenheight() - 100))
+        self.window.geometry(f"{width}x{height}")
+        self.window.maxsize(
+            min(1400, max(320, app.root.winfo_screenwidth() - 80)),
+            min(1000, max(240, app.root.winfo_screenheight() - 100)),
+        )
+        apply_window_icon(self.window)
+        bar = tk.Frame(self.window, bg=CARD, padx=12, pady=8)
+        bar.pack(fill="x")
+        self.zoom_var = tk.StringVar(self.window)
+        tk.Label(bar, textvariable=self.zoom_var, bg=CARD, fg=SUBTEXT, font=(FONT_NAME, 9)).pack(side="left")
+        tk.Label(bar, text=UI_TEXT["preview_hint"], bg=CARD, fg=SUBTEXT, font=(FONT_NAME, 9)).pack(side="right", padx=12)
+        self.canvas = tk.Canvas(self.window, bg=BG, highlightthickness=0, cursor="fleur")
+        self.canvas.pack(fill="both", expand=True, padx=12, pady=12)
+        self.canvas.bind("<MouseWheel>", self.on_wheel)
+        self.canvas.bind("<ButtonPress-1>", self.pan_start)
+        self.canvas.bind("<B1-Motion>", self.pan_move)
+        self.canvas.bind("<Configure>", self.on_resize)
+        self.window.bind("<Escape>", lambda _e: self.app.close_preview())
+        self.window.protocol("WM_DELETE_WINDOW", self.app.close_preview)
+        self.job = None
+        self.photo = None
+        self.item = None
+        self.path = None
+        self.zoom = 1.0
+        self.offset = (0, 0)
+        self.anchor = None
+        self.drag = None
+
+    def open(self, path: str):
+        self.cancel_callback()
+        self.app.preview_request_id += 1
+        self.path = path
+        self.zoom = 1.0
+        self.photo = None
+        self.item = None
+        self.anchor = None
+        self.canvas.delete("all")
+        self.window.title(UI_TEXT["preview_title"].format(name=os.path.basename(path)))
+        self.window.deiconify()
+        self.window.lift()
+        self.window.focus_set()
+        self.zoom_var.set(UI_TEXT["preview_zoom"].format(percent=100))
+        self.message(UI_TEXT["preview_loading"])
+        self.schedule(0)
+
+    def message(self, text: str):
+        self.canvas.delete("message")
+        self.canvas.create_text(
+            max(1, self.canvas.winfo_width()) / 2,
+            max(1, self.canvas.winfo_height()) / 2,
+            text=text,
+            fill=SUBTEXT,
+            tags="message",
+            width=max(160, self.canvas.winfo_width() - 32),
+            font=(FONT_NAME, 10),
+        )
+
+    def cancel_callback(self):
+        if self.job is not None:
+            try:
+                self.app.root.after_cancel(self.job)
+            except Exception:
+                pass
+            self.job = None
+
+    def schedule(self, delay: int = 100):
+        self.cancel_callback()
+        self.app.preview_request_id += 1
+        self.job = self.app.root.after(delay, self.request)
+
+    def request(self):
+        self.job = None
+        if not self.path:
+            return
+        w = max(1, self.canvas.winfo_width()) * self.zoom
+        h = max(1, self.canvas.winfo_height()) * self.zoom
+        factor = min(1.0, math.sqrt(PREVIEW_PIXEL_LIMIT / max(1, w * h)))
+        box = (max(1, int(w * factor)), max(1, int(h * factor)))
+        self.app.request_preview_render(self.app.preview_request_id, self.path, box)
+
+    def point_anchor(self, x: float, y: float):
+        if self.photo is None:
+            return None
+        return (
+            min(1, max(0, (x - self.offset[0]) / max(1, self.photo.width()))),
+            min(1, max(0, (y - self.offset[1]) / max(1, self.photo.height()))),
+            x,
+            y,
+        )
+
+    def position(self, x: float, y: float):
+        if self.photo is None:
+            return
+        w, h = self.canvas.winfo_width(), self.canvas.winfo_height()
+        iw, ih = self.photo.width(), self.photo.height()
+        x = (w - iw) / 2 if iw <= w else max(w - iw, min(0, x))
+        y = (h - ih) / 2 if ih <= h else max(h - ih, min(0, y))
+        self.offset = (x, y)
+        self.canvas.coords(self.item, x, y)
+
+    def accept(self, request_id: int, path: str, payload: bytes | None, error: str | None):
+        if request_id != self.app.preview_request_id or path != self.path:
+            return
+        if error or not payload:
+            self.message(UI_TEXT["preview_error"].format(reason=error or ""))
+            return
+        self.photo = tk.PhotoImage(master=self.window, data=payload, format="PPM")
+        if self.item is None:
+            self.item = self.canvas.create_image(0, 0, anchor="nw", image=self.photo)
+        else:
+            self.canvas.itemconfigure(self.item, image=self.photo)
+        self.canvas.delete("message")
+        if self.anchor is None:
+            self.position(0, 0)
+        else:
+            rx, ry, x, y = self.anchor
+            self.position(x - rx * self.photo.width(), y - ry * self.photo.height())
+        self.anchor = None
+
+    def on_wheel(self, event):
+        if self.photo is None or not event.delta:
+            return "break"
+        zoom = max(0.5, min(3.0, self.zoom * (1.2 if event.delta > 0 else 1 / 1.2)))
+        if zoom == self.zoom:
+            return "break"
+        self.anchor = self.point_anchor(event.x, event.y)
+        self.zoom = zoom
+        self.zoom_var.set(UI_TEXT["preview_zoom"].format(percent=round(self.zoom * 100)))
+        self.schedule()
+        return "break"
+
+    def pan_start(self, event):
+        self.drag = (event.x, event.y, *self.offset)
+        return "break"
+
+    def pan_move(self, event):
+        if self.drag is not None:
+            x, y, ox, oy = self.drag
+            self.position(ox + event.x - x, oy + event.y - y)
+            self.anchor = self.point_anchor(event.x, event.y)
+        return "break"
+
+    def on_resize(self, event):
+        if self.path is not None:
+            self.anchor = self.point_anchor(event.width / 2, event.height / 2)
+            self.schedule()
+
+    def close(self):
+        self.cancel_callback()
+        self.app.preview_request_id += 1
+        self.photo = None
+        try:
+            self.window.destroy()
+        except Exception:
+            pass
+
+
 class MergeFileCard(tk.Frame):
     def __init__(self, parent, app, path: str, index: int):
         super().__init__(parent, bg=CARD, highlightthickness=1, highlightbackground=BORDER)
@@ -635,6 +871,7 @@ class MergeFileCard(tk.Frame):
         self.path = path
         self.index = index
         self.thumb_image = None
+        self.thumb_size_key = None
         self.top = None
         self.number_label = None
         self.thumb_frame = None
@@ -646,8 +883,9 @@ class MergeFileCard(tk.Frame):
         self.bind_drag_handlers()
 
     def build_ui(self):
+        thumb_w, thumb_h = self.app.current_thumb_box()
         self.top = tk.Frame(self, bg=CARD)
-        self.top.pack(fill="x", padx=12, pady=(10, 6))
+        self.top.pack(fill="x", padx=10, pady=(10, 6))
 
         self.number_label = tk.Label(
             self.top,
@@ -656,12 +894,13 @@ class MergeFileCard(tk.Frame):
             bg=CARD,
             fg=ACCENT,
         )
-        self.number_label.pack(side="left", padx=(0, 8))
+        self.number_label.pack(side="left", padx=(0, 6))
 
         btns = tk.Frame(self.top, bg=CARD)
         btns.pack(side="right")
 
         actions = [
+            (UI_TEXT["button_preview"], lambda: self.app.open_preview(self.path)),
             (BUTTON_MOVE_UP, lambda: self.app.move_file(self.index, -1)),
             (BUTTON_MOVE_DOWN, lambda: self.app.move_file(self.index, 1)),
             (BUTTON_DELETE, lambda: self.app.remove_file(self.index)),
@@ -672,14 +911,14 @@ class MergeFileCard(tk.Frame):
                 text=label,
                 bg="#FFFFFF",
                 fg=TEXT,
-                padx=8,
-                pady=5,
+                padx=6,
+                pady=4,
                 cursor="hand2",
                 bd=1,
                 relief="solid",
-                font=(FONT_NAME, 9, "bold"),
+                font=(FONT_NAME, 8, "bold"),
             )
-            button.pack(side="left", padx=3)
+            button.pack(side="left", padx=2)
             button.bind("<Button-1>", lambda _e, c=cmd: c())
             button.bind("<Enter>", lambda _e, w=button: w.configure(bg="#F2F4F7"))
             button.bind("<Leave>", lambda _e, w=button: w.configure(bg="#FFFFFF"))
@@ -688,9 +927,12 @@ class MergeFileCard(tk.Frame):
         self.thumb_frame = tk.Frame(
             self,
             bg=PREVIEW_BG,
+            width=thumb_w + 2,
+            height=thumb_h + 2,
             highlightthickness=1,
             highlightbackground=PREVIEW_BORDER,
         )
+        self.thumb_frame.pack_propagate(False)
         self.thumb_frame.pack(padx=12, pady=(0, 8))
 
         self.thumb_label = tk.Label(
@@ -698,11 +940,12 @@ class MergeFileCard(tk.Frame):
             text=LABEL_LOADING_THUMBNAIL,
             bg="#FFFFFF",
             fg=SUBTEXT,
-            width=18,
-            height=14,
             font=(FONT_NAME, 9),
         )
-        self.thumb_label.pack(padx=1, pady=1)
+        self.thumb_label.pack(fill="both", expand=True, padx=1, pady=1)
+        self.thumb_label.bind("<Double-Button-1>", self._on_preview_trigger, add="+")
+        self.thumb_label.bind("<Button-3>", self._on_preview_trigger, add="+")
+        self.thumb_label.bind("<Control-Button-1>", self._on_preview_trigger, add="+")
 
         self.name_label = tk.Label(
             self,
@@ -710,7 +953,7 @@ class MergeFileCard(tk.Frame):
             bg=CARD,
             fg=TEXT,
             font=(FONT_NAME, 10, "bold"),
-            wraplength=156,
+            wraplength=max(110, thumb_w),
             justify="left",
             anchor="nw",
             height=2,
@@ -727,14 +970,30 @@ class MergeFileCard(tk.Frame):
         )
         self.meta.pack(fill="x", padx=12, pady=(3, 10))
 
+    def _on_preview_trigger(self, _event=None):
+        self.app.open_preview(self.path)
+        return "break"
+
+    def apply_size(self, thumb_w: int, thumb_h: int):
+        self.thumb_frame.configure(width=thumb_w + 2, height=thumb_h + 2)
+        self.name_label.configure(wraplength=max(110, thumb_w))
+        if self.thumb_size_key != self.app.thumb_size_key:
+            self.clear_thumbnail()
+
+    def clear_thumbnail(self):
+        self.thumb_image = None
+        self.thumb_size_key = None
+        self.thumb_label.configure(image="", text=LABEL_LOADING_THUMBNAIL, bg="#FFFFFF")
+
     def set_page_count(self, count: int | None):
         self.meta.configure(
             text=f"{count}{LABEL_PAGE_SUFFIX}" if count is not None else LABEL_PAGE_COUNT_UNKNOWN
         )
 
-    def set_thumbnail(self, img):
+    def set_thumbnail(self, img, size_key: str):
         self.thumb_image = img
-        self.thumb_label.configure(image=img, text="", width=160, height=220, bg="#FFFFFF")
+        self.thumb_size_key = size_key
+        self.thumb_label.configure(image=img, text="", bg="#FFFFFF")
 
     def update_index(self, index: int):
         self.index = index
@@ -802,11 +1061,18 @@ class DAKEPDFMergeApp:
         self.save_folder = self.cfg.get("last_folder", default_downloads())
         self.files: list[str] = []
         self.page_count_cache: dict[str, int | None] = {}
-        self.thumbnail_cache: dict[str, bytes | None] = {}
+        self.thumb_size_key = "standard"
+        self.thumbnail_cache: OrderedDict[tuple[str, str], bytes | None] = OrderedDict()
+        self.thumbnail_cache_bytes = 0
+        self.thumbnail_generation = 0
+        self.preview_request_id = 0
+        self.preview_window: MergePagePreview | None = None
+        self.size_buttons: dict[str, tk.Label] = {}
+        self._visible_refresh_job = None
         self.merge_card_by_path: dict[str, MergeFileCard] = {}
         self.thumbnail_job_queue: queue.Queue = queue.Queue()
         self.thumbnail_queue: queue.Queue = queue.Queue()
-        self.thumbnail_jobs_pending: set[str] = set()
+        self.thumbnail_jobs_pending: set[tuple[str, str]] = set()
         self._thumbnail_workers_started = False
         self.ui_queue: queue.Queue = queue.Queue()
         self.worker_running = False
@@ -941,6 +1207,35 @@ class DAKEPDFMergeApp:
         )
         self.action_buttons.extend([self.add_button, self.folder_button, self.refresh_button])
 
+        self.size_controls = tk.Frame(self.top_card, bg="#FFFFFF")
+        tk.Label(
+            self.size_controls,
+            text=UI_TEXT["thumbnail_size"],
+            font=(FONT_NAME, 9),
+            bg="#FFFFFF",
+            fg=SUBTEXT,
+        ).pack(side="left", padx=(0, 6))
+        for key, label_key in (
+            ("small", "size_small"),
+            ("standard", "size_standard"),
+            ("large", "size_large"),
+            ("extra", "size_extra"),
+        ):
+            btn = tk.Label(
+                self.size_controls,
+                text=UI_TEXT[label_key],
+                font=(FONT_NAME, 8, "bold"),
+                padx=8,
+                pady=4,
+                bd=1,
+                relief="solid",
+                cursor="hand2",
+            )
+            btn.pack(side="left", padx=2)
+            btn.bind("<Button-1>", lambda _e, k=key: self.set_thumbnail_size(k))
+            self.size_buttons[key] = btn
+        self._update_size_button_styles()
+
         self.folder_short_label = tk.Label(
             self.top_card,
             text=f"{LABEL_SAVE_FOLDER}: {shorten_path(self.save_folder)}",
@@ -962,7 +1257,7 @@ class DAKEPDFMergeApp:
         self.list_area = tk.Frame(body, bg=BG, highlightthickness=1, highlightbackground=BORDER)
         self.list_area.pack(fill="both", expand=True)
         self.canvas = tk.Canvas(self.list_area, bg=BG, highlightthickness=0)
-        self.scrollbar = tk.Scrollbar(self.list_area, orient="vertical", command=self.canvas.yview)
+        self.scrollbar = tk.Scrollbar(self.list_area, orient="vertical", command=self._on_canvas_yview)
         self.cards_wrap = tk.Frame(self.canvas, bg=BG)
         self.cards_wrap.bind("<Configure>", lambda _e: self.canvas.configure(scrollregion=self.canvas.bbox("all")))
         self.canvas_window = self.canvas.create_window((0, 0), window=self.cards_wrap, anchor="nw")
@@ -1008,69 +1303,33 @@ class DAKEPDFMergeApp:
         self.merge_button.pack(side="left")
         self.action_buttons.append(self.merge_button)
 
-        launcher_link_row = tk.Frame(main, bg=BG)
-        launcher_link_row.pack(fill="x", pady=(6, 0))
-        launcher_link = tk.Label(
-            launcher_link_row,
-            text=UI_TEXT["link_other_tools"],
-            font=(FONT_NAME, 9),
-            bg=BG,
-            fg=SUBTEXT,
-        )
-        launcher_link.pack(side="right")
-        bind_footer_link(launcher_link, LAUNCHER_LP_URL)
-
         self.footer = tk.Frame(shell, bg=BG)
         self.footer.pack(fill="x", padx=24, pady=(0, 10))
 
-        self.footer_left = tk.Frame(self.footer, bg=BG)
         self.footer_right = tk.Frame(self.footer, bg=BG)
-
-        tk.Label(
-            self.footer_left,
-            text=UI_TEXT["footer_left"],
-            font=(FONT_NAME, 9),
-            bg=BG,
-            fg=SUBTEXT,
-        ).pack(side="left")
+        self.footer_right.pack(side="right")
 
         footer_assessment = tk.Label(
             self.footer_right,
-            text=UI_TEXT["footer_link_1"],
+            text=UI_TEXT["footer_kaitori"],
             font=(FONT_NAME, 9),
             bg=BG,
             fg=SUBTEXT,
         )
         footer_assessment.pack(side="left")
-        bind_footer_link(
-            footer_assessment,
-            "https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74",
-        )
+        bind_footer_link(footer_assessment, KAITORI_URL)
 
         tk.Label(
             self.footer_right,
-            text=UI_TEXT["footer_separator"],
+            text=UI_TEXT["footer_divider"],
             font=(FONT_NAME, 9),
             bg=BG,
             fg=SUBTEXT,
         ).pack(side="left")
 
-        footer_instagram = tk.Label(
-            self.footer_right,
-            text=UI_TEXT["footer_link_2"],
-            font=(FONT_NAME, 9),
-            bg=BG,
-            fg=SUBTEXT,
-        )
-        footer_instagram.pack(side="left")
-        bind_footer_link(
-            footer_instagram,
-            "https://instagram.com/kikuta.shimarisu_fudosan",
-        )
-
         tk.Label(
             self.footer_right,
-            text=f"{UI_TEXT['footer_separator']}{UI_TEXT['footer_copyright']}",
+            text=UI_TEXT["footer_author"],
             font=(FONT_NAME, 9),
             bg=BG,
             fg=SUBTEXT,
@@ -1107,24 +1366,26 @@ class DAKEPDFMergeApp:
             self.folder_button,
             self.refresh_button,
             self.count_label,
+            self.size_controls,
             self.folder_short_label,
             self.drag_hint_label,
         )
         for widget in widgets:
             widget.grid_forget()
-        for column in range(5):
+        for column in range(6):
             self.top_card.grid_columnconfigure(column, weight=0)
-        self.top_card.grid_columnconfigure(4, weight=1)
+        self.top_card.grid_columnconfigure(5, weight=1)
 
         self.add_button.grid(row=0, column=0, padx=(14, 0), pady=(12, 8), sticky="w")
         self.folder_button.grid(row=0, column=1, padx=8, pady=(12, 8), sticky="w")
         self.refresh_button.grid(row=0, column=2, padx=(0, 8), pady=(12, 8), sticky="w")
         self.count_label.grid(row=0, column=3, padx=(8, 0), pady=(12, 8), sticky="w")
+        self.size_controls.grid(row=0, column=4, padx=(12, 0), pady=(12, 8), sticky="w")
 
         if mode == "wide":
             self.folder_short_label.grid(
                 row=0,
-                column=4,
+                column=5,
                 padx=(16, 14),
                 pady=(12, 8),
                 sticky="e",
@@ -1132,7 +1393,7 @@ class DAKEPDFMergeApp:
             self.drag_hint_label.grid(
                 row=1,
                 column=0,
-                columnspan=5,
+                columnspan=6,
                 padx=14,
                 pady=(0, 12),
                 sticky="w",
@@ -1141,7 +1402,7 @@ class DAKEPDFMergeApp:
             self.folder_short_label.grid(
                 row=1,
                 column=0,
-                columnspan=5,
+                columnspan=6,
                 padx=14,
                 pady=(0, 6),
                 sticky="w",
@@ -1149,30 +1410,82 @@ class DAKEPDFMergeApp:
             self.drag_hint_label.grid(
                 row=2,
                 column=0,
-                columnspan=5,
+                columnspan=6,
                 padx=14,
                 pady=(0, 12),
                 sticky="w",
             )
 
     def _layout_footer(self, mode: str):
-        self.footer_left.grid_forget()
-        self.footer_right.grid_forget()
-        self.footer.grid_columnconfigure(0, weight=1)
-        self.footer.grid_columnconfigure(1, weight=0)
-        if mode == "wide":
-            self.footer_left.grid(row=0, column=0, sticky="w")
-            self.footer_right.grid(row=0, column=1, sticky="e")
-        else:
-            self.footer.grid_columnconfigure(1, weight=0)
-            self.footer_left.grid(row=0, column=0, columnspan=2, pady=(0, 4))
-            self.footer_right.grid(row=1, column=0, columnspan=2)
+        return
+
+    def current_thumb_box(self) -> tuple[int, int]:
+        return THUMBNAIL_SIZES[self.thumb_size_key]
+
+    def _update_size_button_styles(self):
+        for key, btn in self.size_buttons.items():
+            active = key == self.thumb_size_key
+            btn.configure(
+                bg=ACCENT if active else "#FFFFFF",
+                fg="#FFFFFF" if active else TEXT,
+            )
+
+    def set_thumbnail_size(self, size_key: str):
+        if size_key not in THUMBNAIL_SIZES or size_key == self.thumb_size_key:
+            return
+        self.thumb_size_key = size_key
+        self.thumbnail_generation += 1
+        self.thumbnail_jobs_pending.clear()
+        self._update_size_button_styles()
+        thumb_w, thumb_h = self.current_thumb_box()
+        for card in self.merge_card_by_path.values():
+            card.apply_size(thumb_w, thumb_h)
+        self.reflow_cards()
+        self.schedule_visible_refresh()
+
+    def open_preview(self, path: str):
+        if not path or not os.path.isfile(path):
+            return
+        if self.preview_window is None or not self.preview_window.window.winfo_exists():
+            self.preview_window = MergePagePreview(self)
+        self.preview_window.open(path)
+
+    def close_preview(self):
+        if self.preview_window is not None:
+            self.preview_window.close()
+            self.preview_window = None
+
+    def request_preview_render(self, request_id: int, path: str, box: tuple[int, int]):
+        def _worker():
+            try:
+                ppm, _count = render_first_page_ppm(path, box[0], box[1])
+                if ppm is None:
+                    self.enqueue_ui_call(self._deliver_preview, request_id, path, None, "ページを表示できません")
+                else:
+                    self.enqueue_ui_call(self._deliver_preview, request_id, path, ppm, None)
+            except Exception as exc:
+                self.enqueue_ui_call(self._deliver_preview, request_id, path, None, str(exc))
+
+        threading.Thread(target=_worker, name="pdf-hi-preview", daemon=True).start()
+
+    def _deliver_preview(self, request_id: int, path: str, payload: bytes | None, error: str | None):
+        if self._destroying or self.preview_window is None:
+            return
+        if not self.preview_window.window.winfo_exists():
+            self.preview_window = None
+            return
+        self.preview_window.accept(request_id, path, payload, error)
+
+    def _on_canvas_yview(self, *args):
+        self.canvas.yview(*args)
+        self.schedule_visible_refresh()
 
     def bind_mousewheel(self, widget):
         def _on_mousewheel(event):
             delta = -1 * int(event.delta / 120) if event.delta else 0
             if delta:
                 self.canvas.yview_scroll(delta, "units")
+                self.schedule_visible_refresh()
 
         widget.bind("<Enter>", lambda _e: self.root.bind_all("<MouseWheel>", _on_mousewheel))
         widget.bind("<Leave>", lambda _e: self.root.unbind_all("<MouseWheel>"))
@@ -1429,12 +1742,16 @@ class DAKEPDFMergeApp:
             messagebox.showinfo(APP_NAME, MSG_REFRESH_BLOCKED)
             return
 
+        self.close_preview()
         self.cancel_complete_reset()
         self.stop_status_animation()
         self.clear_card_drag_state()
+        self.thumbnail_generation += 1
         self.files.clear()
         self.page_count_cache.clear()
         self.thumbnail_cache.clear()
+        self.thumbnail_cache_bytes = 0
+        self.thumbnail_jobs_pending.clear()
         self.pending_card_paths.clear()
         self.progress["value"] = 0
         self.refresh_merge_cards()
@@ -1445,7 +1762,7 @@ class DAKEPDFMergeApp:
         if 0 <= index < len(self.files):
             path = self.files.pop(index)
             self.page_count_cache.pop(path, None)
-            self.thumbnail_cache.pop(path, None)
+            self._evict_path_from_cache(path)
             self.pending_card_paths.discard(path)
             self.refresh_merge_cards()
 
@@ -1661,40 +1978,49 @@ class DAKEPDFMergeApp:
                 daemon=True,
             ).start()
 
+    def _evict_path_from_cache(self, path: str):
+        for key in list(self.thumbnail_cache):
+            if key[1] == path:
+                removed = self.thumbnail_cache.pop(key, None)
+                if removed:
+                    self.thumbnail_cache_bytes = max(0, self.thumbnail_cache_bytes - len(removed))
+
+    def _put_thumbnail_cache(self, size_key: str, path: str, payload: bytes | None):
+        key = (size_key, path)
+        previous = self.thumbnail_cache.pop(key, None)
+        if previous:
+            self.thumbnail_cache_bytes = max(0, self.thumbnail_cache_bytes - len(previous))
+        self.thumbnail_cache[key] = payload
+        if payload:
+            self.thumbnail_cache_bytes += len(payload)
+        while len(self.thumbnail_cache) > THUMBNAIL_CACHE_LIMIT or self.thumbnail_cache_bytes > THUMBNAIL_CACHE_BYTES:
+            _, evicted = self.thumbnail_cache.popitem(last=False)
+            if evicted:
+                self.thumbnail_cache_bytes = max(0, self.thumbnail_cache_bytes - len(evicted))
+
     def thumbnail_worker(self):
         while True:
-            path = self.thumbnail_job_queue.get()
+            generation, size_key, path, box = self.thumbnail_job_queue.get()
             try:
+                if generation != self.thumbnail_generation:
+                    continue
                 try:
-                    payload, page_count = self.load_pdf_preview(path)
+                    payload, page_count = self.load_pdf_preview(path, box)
                 except Exception:
                     payload, page_count = None, None
-                self.thumbnail_queue.put((path, payload, page_count))
+                self.thumbnail_queue.put((generation, size_key, path, payload, page_count))
             finally:
                 self.thumbnail_job_queue.task_done()
 
-    def load_pdf_preview(self, path: str) -> tuple[bytes | None, int | None]:
+    def load_pdf_preview(self, path: str, box: tuple[int, int] | None = None) -> tuple[bytes | None, int | None]:
+        target_w, target_h = box or self.current_thumb_box()
         payload = None
         page_count = None
-        fitz_module = get_fitz()
-
-        if fitz_module is not None:
-            try:
-                with fitz_module.open(path) as doc:
-                    page_count = len(doc)
-                    if page_count:
-                        page = doc.load_page(0)
-                        rect = page.rect
-                        target_w, target_h = 160, 220
-                        scale = min(target_w / rect.width, target_h / rect.height)
-                        pix = page.get_pixmap(
-                            matrix=fitz_module.Matrix(scale, scale),
-                            alpha=False,
-                        )
-                        payload = pix.tobytes("ppm")
-            except Exception:
-                payload = None
-                page_count = None
+        try:
+            payload, page_count = render_first_page_ppm(path, target_w, target_h)
+        except Exception:
+            payload = None
+            page_count = None
 
         if page_count is None:
             page_count = self.get_page_count(path)
@@ -1702,21 +2028,61 @@ class DAKEPDFMergeApp:
         return payload, page_count
 
     def queue_thumbnail_job(self, path: str):
-        if path in self.thumbnail_cache and path in self.page_count_cache:
+        key = (self.thumb_size_key, path)
+        if key in self.thumbnail_cache and path in self.page_count_cache:
             return
-        if path in self.thumbnail_jobs_pending:
+        if key in self.thumbnail_jobs_pending:
             return
 
         self.start_thumbnail_workers()
-        self.thumbnail_jobs_pending.add(path)
-        self.thumbnail_job_queue.put(path)
+        self.thumbnail_jobs_pending.add(key)
+        self.thumbnail_job_queue.put((self.thumbnail_generation, self.thumb_size_key, path, self.current_thumb_box()))
 
     def apply_cached_pdf_info(self, card: MergeFileCard, path: str):
         if path in self.page_count_cache:
             card.set_page_count(self.page_count_cache[path])
-        payload = self.thumbnail_cache.get(path)
-        if payload:
-            card.set_thumbnail(tk.PhotoImage(data=payload))
+        key = (self.thumb_size_key, path)
+        if key in self.thumbnail_cache:
+            self.thumbnail_cache.move_to_end(key)
+            payload = self.thumbnail_cache[key]
+            if payload and card.thumb_size_key != self.thumb_size_key:
+                card.set_thumbnail(tk.PhotoImage(master=self.root, data=payload, format="PPM"), self.thumb_size_key)
+
+    def schedule_visible_refresh(self):
+        if self._destroying or self._visible_refresh_job is not None:
+            return
+        self._visible_refresh_job = self.root.after(25, self.refresh_visible_thumbnails)
+
+    def refresh_visible_thumbnails(self):
+        self._visible_refresh_job = None
+        if self._destroying or not self.files:
+            return
+        top_y = self.canvas.canvasy(0)
+        view_h = max(self.canvas.winfo_height(), 400)
+        margin = view_h
+        visible_paths: set[str] = set()
+        for path in self.files:
+            card = self.merge_card_by_path.get(path)
+            if card is None:
+                continue
+            cy = card.winfo_y()
+            ch = max(card.winfo_height(), 1)
+            if (cy + ch >= top_y - margin) and (cy <= top_y + view_h + margin):
+                visible_paths.add(path)
+        if not visible_paths:
+            visible_paths = set(self.files[:16])
+
+        for path in self.files:
+            card = self.merge_card_by_path.get(path)
+            if card is None:
+                continue
+            if path in visible_paths:
+                self.apply_cached_pdf_info(card, path)
+                if card.thumb_size_key != self.thumb_size_key:
+                    self.queue_thumbnail_job(path)
+            else:
+                if card.thumb_image is not None:
+                    card.clear_thumbnail()
 
     def process_thumbnail_queue(self):
         self._thumbnail_poll_job = None
@@ -1724,22 +2090,22 @@ class DAKEPDFMergeApp:
             return
         try:
             while True:
-                path, payload, page_count = self.thumbnail_queue.get_nowait()
-                self.thumbnail_jobs_pending.discard(path)
+                generation, size_key, path, payload, page_count = self.thumbnail_queue.get_nowait()
+                self.thumbnail_jobs_pending.discard((size_key, path))
                 if path not in self.files:
                     self.pending_card_paths.discard(path)
                     continue
 
-                self.thumbnail_cache[path] = payload
+                self._put_thumbnail_cache(size_key, path, payload)
                 self.page_count_cache[path] = page_count
                 card = self.merge_card_by_path.get(path)
                 if card is None:
                     self.pending_card_paths.discard(path)
                     continue
                 card.set_page_count(page_count)
-                if payload:
-                    image = tk.PhotoImage(data=payload)
-                    card.set_thumbnail(image)
+                if generation == self.thumbnail_generation and size_key == self.thumb_size_key and payload:
+                    image = tk.PhotoImage(master=self.root, data=payload, format="PPM")
+                    card.set_thumbnail(image, size_key)
                 self.pending_card_paths.discard(path)
         except queue.Empty:
             pass
@@ -1785,7 +2151,7 @@ class DAKEPDFMergeApp:
             card = self.merge_card_by_path.pop(path)
             card.destroy()
             self.page_count_cache.pop(path, None)
-            self.thumbnail_cache.pop(path, None)
+            self._evict_path_from_cache(path)
             self.pending_card_paths.discard(path)
 
         self.refresh_status()
@@ -1809,11 +2175,11 @@ class DAKEPDFMergeApp:
             self.merge_card_by_path[path] = card
             card.update_visual()
             self.apply_cached_pdf_info(card, path)
-            if path in self.thumbnail_cache and path in self.page_count_cache:
+            if (self.thumb_size_key, path) in self.thumbnail_cache and path in self.page_count_cache:
                 self.pending_card_paths.discard(path)
-            self.queue_thumbnail_job(path)
 
         self.reflow_cards()
+        self.schedule_visible_refresh()
 
         if self.card_ui_loading and not self.pending_card_paths and not self._card_ui_finish_scheduled:
             self._card_ui_finish_scheduled = True
@@ -1828,13 +2194,15 @@ class DAKEPDFMergeApp:
         if self.empty_visible and self.empty_outer is not None:
             self.empty_outer.lift()
         self.reflow_cards()
+        self.schedule_visible_refresh()
 
     def reflow_cards(self):
         cards = [self.merge_card_by_path[path] for path in self.files if path in self.merge_card_by_path]
         if not cards:
             return
+        thumb_w, _thumb_h = self.current_thumb_box()
         width = max(self.canvas.winfo_width() - 24, 320)
-        card_outer = 210
+        card_outer = max(180, thumb_w + 50)
         cols = max(1, width // card_outer)
         while cols > 1 and ((cols * card_outer) + 12) > width:
             cols -= 1
@@ -2059,10 +2427,11 @@ class DAKEPDFMergeApp:
 
     def _destroy_root(self):
         self._destroying = True
+        self.close_preview()
         self.stop_drag_autoscroll()
         self.stop_status_animation()
         self.cancel_complete_reset()
-        for job_name in ("_thumbnail_poll_job", "_ui_poll_job"):
+        for job_name in ("_thumbnail_poll_job", "_ui_poll_job", "_visible_refresh_job"):
             job = getattr(self, job_name)
             if job is not None:
                 try:
@@ -2081,7 +2450,9 @@ def main():
     root = make_root()
     apply_window_icon(root)
     ensure_font_name(root)
-    DAKEPDFMergeApp(root)
+    app = DAKEPDFMergeApp(root)
+    if "--launch-check" in sys.argv[1:]:
+        root.after(100, app._destroy_root)
     root.mainloop()
 
 

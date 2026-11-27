@@ -13,7 +13,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - short_title: PDF並べ替え
 - category: PDF
 - status: available
-- version: 1.0.0
+- version: 1.1.0
 - price: 500円
 - distribution: Store / BOOTH / dakeapp.com（GitHub Releaseはタグ・履歴のみ）
 - target_platform: Windows
@@ -127,11 +127,11 @@ PDFのページサムネイルをドラッグ＆ドロップで並べ替え、�
   "launcher_description": "PDFページ順をドラッグで並べ替えます。",
   "site_title": "DakePDFページ並べ替え",
   "site_description": "PDFのページサムネイルをドラッグ＆ドロップで並べ替え、別名PDFとして保存できるWindows向けアプリです。",
-  "update_summary": "READMEメタ情報とRelease本文を整備。スクリーンショットをassets/screenshot.webpに作成。",
+  "update_summary": "v1.1.0: 描画エンジンをpypdfium2へ統一し、遅延import・excludes適用・新共通フッター対応で軽量高速化。",
   "folder_name": "DAKE_PDF_Reorder",
   "exe_name": "DakePDF_Reorder.exe",
   "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Reorder_v1.0.0",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "screenshot_path": "assets/screenshot.webp",
   "status": "available",
   "show_in_launcher": true,

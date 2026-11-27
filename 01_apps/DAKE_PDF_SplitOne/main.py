@@ -16,16 +16,33 @@ from datetime import datetime
 from pathlib import Path
 from tkinter import filedialog, messagebox
 
-try:
-    from tkinterdnd2 import DND_FILES, TkinterDnD
-
-    HAS_DND = True
-except Exception:
-    DND_FILES = None
-    TkinterDnD = None
-    HAS_DND = False
+DND_FILES = None
+TkinterDnD = None
+HAS_DND = False
+_DND_LOADED = False
 
 
+def _ensure_dnd() -> None:
+    global DND_FILES, TkinterDnD, HAS_DND, _DND_LOADED
+    if _DND_LOADED:
+        return
+    _DND_LOADED = True
+    try:
+        from tkinterdnd2 import DND_FILES as dnd_files, TkinterDnD as tkinter_dnd
+
+        DND_FILES = dnd_files
+        TkinterDnD = tkinter_dnd
+        HAS_DND = True
+    except Exception:
+        DND_FILES = None
+        TkinterDnD = None
+        HAS_DND = False
+
+
+APP_NAME = "DakePDF分割One"
+WINDOW_TITLE = "PDF分割One"
+KAITORI_APP_ID = "dake_pdf_splitone"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_pdf_splitone"
 CONFIG_NAME = "dake_pdf_split_one_config.json"
 FONT_NAME = "Yu Gothic UI"
 WINDOW_WIDTH = 860
@@ -36,10 +53,6 @@ OUTPUT_FOLDER_TEXT_MAX = 72
 RESULT_PATH_TEXT_MAX = 104
 PANEL_PATH_WRAP_LENGTH = 560
 TOOLTIP_WRAP_LENGTH = 520
-FOOTER_LINK_1_URL = (
-    "https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74"
-)
-FOOTER_LINK_2_URL = "https://instagram.com/kikuta.shimarisu_fudosan"
 
 THEME = {
     "bg": "#F5F6F8",
@@ -90,12 +103,9 @@ UI_TEXT = {
     "complete_detail": "保存フォルダを開きます。",
     "save_folder_prefix": "保存先",
     "output_folder_prefix": "出力フォルダ",
-    "footer_left": "シンプルそれDAKEシリーズ",
-    "footer_left_suffix": " / 止まらない、迷わない、すぐ終わる。",
-    "footer_link_1": "戸建買取査定",
-    "footer_link_2": "Instagram",
-    "footer_separator": " ｜ ",
-    "footer_copyright": "© 2026 しまりす不動産 — Vibe-Coded by Yukihiko Kikuta",
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
 }
 
 
@@ -775,9 +785,6 @@ class SplitOneApp:
         self._animate_busy_status()
 
     def _apply_icon(self) -> None:
-        if getattr(sys, "frozen", False):
-            return
-
         icon_ico = get_common_icon_path().resolve()
         if icon_ico.exists():
             try:
@@ -929,40 +936,16 @@ class SplitOneApp:
         footer = tk.Frame(shell, bg=THEME["bg"])
         footer.pack(fill="x", side="bottom", pady=(12, 0))
 
-        left_block = tk.Frame(footer, bg=THEME["bg"])
-        left_block.pack(side="left")
-
-        tk.Label(
-            left_block,
-            text=UI_TEXT["footer_left"],
-            bg=THEME["bg"],
-            fg=THEME["muted"],
-            font=(FONT_NAME, 8),
-        ).pack(side="left")
-        tk.Label(
-            left_block,
-            text=UI_TEXT["footer_left_suffix"],
-            bg=THEME["bg"],
-            fg=THEME["muted"],
-            font=(FONT_NAME, 8),
-        ).pack(side="left")
-
         right_block = tk.Frame(footer, bg=THEME["bg"])
         right_block.pack(side="right")
 
         self._create_footer_link(
             right_block,
-            UI_TEXT["footer_link_1"],
-            FOOTER_LINK_1_URL,
+            UI_TEXT["footer_kaitori"],
+            KAITORI_URL,
         ).pack(side="left")
-        self._create_footer_text(right_block, UI_TEXT["footer_separator"]).pack(side="left")
-        self._create_footer_link(
-            right_block,
-            UI_TEXT["footer_link_2"],
-            FOOTER_LINK_2_URL,
-        ).pack(side="left")
-        self._create_footer_text(right_block, UI_TEXT["footer_separator"]).pack(side="left")
-        self._create_footer_text(right_block, UI_TEXT["footer_copyright"]).pack(side="left")
+        self._create_footer_text(right_block, UI_TEXT["footer_divider"]).pack(side="left")
+        self._create_footer_text(right_block, UI_TEXT["footer_author"]).pack(side="left")
 
     def _create_footer_text(self, parent, text: str) -> tk.Label:
         return tk.Label(
@@ -1224,6 +1207,10 @@ def resource_base_dir() -> Path:
 
 
 def get_common_icon_path() -> Path:
+    if getattr(sys, "frozen", False):
+        bundled = Path(getattr(sys, "_MEIPASS", Path(sys.executable).resolve().parent)) / "dake_icon.ico"
+        if bundled.exists():
+            return bundled
     return Path(__file__).resolve().parent / ".." / ".." / "02_assets" / "dake_icon.ico"
 
 
@@ -1292,7 +1279,8 @@ def open_folder(path: Path) -> None:
 
 
 def create_root() -> tk.Tk:
-    if HAS_DND:
+    _ensure_dnd()
+    if HAS_DND and TkinterDnD is not None:
         return TkinterDnD.Tk()
     return tk.Tk()
 
@@ -1307,7 +1295,9 @@ def main(argv: list[str] | None = None) -> int:
     notifier = WorkerNotifier()
     service = PdfSplitService()
     controller = SplitController(config=config, notifier=notifier, service=service)
-    SplitOneApp(root=root, controller=controller)
+    app = SplitOneApp(root=root, controller=controller)
+    if "--launch-check" in argv:
+        root.after(100, app._on_close)
     root.mainloop()
     return 0
 

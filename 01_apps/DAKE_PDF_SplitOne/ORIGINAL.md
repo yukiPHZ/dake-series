@@ -13,7 +13,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - short_title: PDF分割One
 - category: PDF
 - status: available
-- version: 1.0.1
+- version: 1.0.2
 - price: 500円
 - distribution: Store / BOOTH / dakeapp.com（GitHub Releaseはタグ・履歴のみ）
 - target_platform: Windows
@@ -163,11 +163,11 @@ PDFを1ファイル追加すると、全ページを1枚ずつのPDFへ自動分
   "launcher_description": "PDFを全ページ1枚ずつに自動分割します。",
   "site_title": "DakePDF分割One",
   "site_description": "PDFを1ファイル追加すると、全ページを1枚ずつのPDFへ自動分割できるWindows向けアプリです。",
-  "update_summary": "READMEメタ情報とRelease本文を整備。スクリーンショットをassets/screenshot.webpに作成。",
+  "update_summary": "v1.0.2: --onefile単体exe化（dist/DakePDF_Split_One.exe）、新共通フッター・アイコン同梱・SHIMARISU CLI互換維持。",
   "folder_name": "DAKE_PDF_SplitOne",
   "exe_name": "DakePDF_Split_One.exe",
   "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_SplitOne_v1.0.1",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "screenshot_path": "assets/screenshot.webp",
   "status": "available",
   "show_in_launcher": true,

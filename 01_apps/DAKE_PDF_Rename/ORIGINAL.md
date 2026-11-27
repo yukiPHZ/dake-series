@@ -13,7 +13,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - short_title: PDF名整理
 - category: PDF
 - status: available
-- version: 1.0.0
+- version: 1.0.1
 - price: 500円
 - distribution: Store / BOOTH / dakeapp.com（GitHub Releaseはタグ・履歴のみ）
 - target_platform: Windows
@@ -107,11 +107,11 @@ PDFの中身を変えず、ファイル名の前または後ろに任意テキ�
   "launcher_description": "PDF名の前後に任意テキストを追加します。",
   "site_title": "DakePDFファイル名整理",
   "site_description": "PDFの中身を変えず、ファイル名の前または後ろに任意テキストを追加できるWindows向けアプリです。",
-  "update_summary": "READMEメタ情報とRelease本文を整備。スクリーンショットをassets/screenshot.webpに作成。",
+  "update_summary": "v1.0.1: 新共通フッター・アイコン同梱・onefileビルド最適化。",
   "folder_name": "DAKE_PDF_Rename",
   "exe_name": "DakePDF_Rename.exe",
   "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Rename_v1.0.0",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "screenshot_path": "assets/screenshot.webp",
   "status": "available",
   "show_in_launcher": true,

@@ -34,7 +34,8 @@ DND_IMPORT_ATTEMPTED = False
 
 APP_NAME = "DakePDF圧縮"
 WINDOW_TITLE = "DakePDF圧縮"
-COPYRIGHT = "© 2026 しまりす不動産 — Vibe-Coded by Yukihiko Kikuta"
+KAITORI_APP_ID = "dake_pdf_compress"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_pdf_compress"
 
 UI_TEXT = {
     "header_subtitle": "止まらない、迷わない、すぐ終わる。",
@@ -91,11 +92,9 @@ UI_TEXT = {
     "error_no_file": "先にPDFを追加してください。",
     "error_no_reduction": "このPDFは、すでにかなり軽いようです。元PDFをご利用ください。",
     "error_unknown": "処理中に問題が発生しました。",
-    "footer_left": "シンプルそれDAKEシリーズ",
-    "footer_link_1": "戸建買取査定",
-    "footer_link_2": "Instagram",
-    "footer_separator": " ｜ ",
-    "footer_copyright": COPYRIGHT,
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
 }
 
 COLORS = {
@@ -118,8 +117,7 @@ COLORS = {
 }
 
 LINK_URLS = {
-    "footer_link_1": "https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74",
-    "footer_link_2": "https://www.instagram.com/kikuta.shimarisu_fudosan",
+    "footer_kaitori": KAITORI_URL,
 }
 
 FONT_CANDIDATES = ["BIZ UDPGothic", "Yu Gothic UI", "Meiryo"]
@@ -861,9 +859,6 @@ class DakePdfCompressApp:
             justify=tk.LEFT,
         ).pack(anchor=tk.W, pady=(4, 0))
 
-    def footer_thought_text(self) -> str:
-        return f"{UI_TEXT['footer_left']}{UI_TEXT['footer_separator']}{UI_TEXT['header_subtitle']}"
-
     def clear_footer(self) -> None:
         for child in self.footer.winfo_children():
             child.destroy()
@@ -894,39 +889,18 @@ class DakePdfCompressApp:
         label.bind("<Leave>", lambda _event, widget=label: widget.configure(fg=COLORS["muted"]))
 
     def add_footer_link_line(self, parent: tk.Frame) -> None:
-        self.add_footer_link(parent, "footer_link_1")
-        self.add_footer_text(parent, UI_TEXT["footer_separator"])
-        self.add_footer_link(parent, "footer_link_2")
-        self.add_footer_text(parent, UI_TEXT["footer_separator"])
-        self.add_footer_text(parent, UI_TEXT["footer_copyright"])
+        self.add_footer_link(parent, "footer_kaitori")
+        self.add_footer_text(parent, UI_TEXT["footer_divider"])
+        self.add_footer_text(parent, UI_TEXT["footer_author"])
 
     def update_footer_layout(self, width: int | None = None) -> None:
-        if width is None:
-            width = self.root.winfo_width()
-        mode = "narrow" if width < FOOTER_NARROW_WIDTH else "wide"
-        if mode == self.footer_mode:
+        if self.footer_mode == "canonical":
             return
-
-        self.footer_mode = mode
+        self.footer_mode = "canonical"
         self.clear_footer()
-
-        if mode == "wide":
-            left = tk.Frame(self.footer, bg=COLORS["base_bg"])
-            left.pack(side=tk.LEFT)
-            self.add_footer_text(left, self.footer_thought_text())
-
-            right = tk.Frame(self.footer, bg=COLORS["base_bg"])
-            right.pack(side=tk.RIGHT)
-            self.add_footer_link_line(right)
-            return
-
-        thought_line = tk.Frame(self.footer, bg=COLORS["base_bg"])
-        thought_line.pack(anchor=tk.CENTER)
-        self.add_footer_text(thought_line, self.footer_thought_text())
-
-        link_line = tk.Frame(self.footer, bg=COLORS["base_bg"])
-        link_line.pack(anchor=tk.CENTER, pady=(4, 0))
-        self.add_footer_link_line(link_line)
+        right = tk.Frame(self.footer, bg=COLORS["base_bg"])
+        right.pack(side=tk.RIGHT)
+        self.add_footer_link_line(right)
 
     def handle_root_configure(self, event: tk.Event) -> None:
         if event.widget == self.root:

@@ -30,8 +30,9 @@ from rename_core import (
 
 APP_NAME = "DakePDF俯瞰名前変更"
 APP_VERSION = "1.0.3"
-WINDOW_TITLE = f"{APP_NAME} v{APP_VERSION} RC1"
-COPYRIGHT = "© 2026 しまりす不動産 — Vibe-Coded by Yukihiko Kikuta"
+WINDOW_TITLE = f"{APP_NAME} v{APP_VERSION}"
+KAITORI_APP_ID = "dake_pdf_overview_rename"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_pdf_overview_rename"
 APP_USER_MODEL_ID = "Shimarisu.DakePDFOverviewRename"
 
 UI_TEXT = {
@@ -105,16 +106,13 @@ UI_TEXT = {
     "preview_error": "プレビューできませんでした。",
     "preview_zoom": "{percent}%",
     "preview_zoom_hint": "ホイール: 拡大・縮小 / 左ドラッグ: 移動",
-    "footer_brand": "シンプルそれDAKEシリーズ / 止まらない、迷わない、すぐ終わる。",
-    "footer_link_1": "戸建買取査定",
-    "footer_link_2": "Instagram",
-    "footer_separator": " ｜ ",
-    "footer_copyright": COPYRIGHT,
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
 }
 
 LINK_URLS = {
-    "footer_link_1": "https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74",
-    "footer_link_2": "https://instagram.com/kikuta.shimarisu_fudosan",
+    "footer_kaitori": KAITORI_URL,
 }
 
 THEME = {
@@ -723,14 +721,11 @@ class OverviewRenameApp:
 
         self.footer = tk.Frame(shell, bg=THEME["card"], padx=24, pady=10, highlightthickness=1, highlightbackground=THEME["border"])
         self.footer.pack(fill="x", side="bottom")
-        self.footer_brand = tk.Label(self.footer, text=UI_TEXT["footer_brand"], bg=THEME["card"], fg=THEME["muted"], font=(self.font, 9), anchor="w")
-        self.footer_brand.pack(side="left")
         self.footer_right = tk.Frame(self.footer, bg=THEME["card"])
         self.footer_right.pack(side="right")
-        self._link(self.footer_right, "footer_link_1").pack(side="left")
-        tk.Label(self.footer_right, text=UI_TEXT["footer_separator"], bg=THEME["card"], fg=THEME["muted"], font=(self.font, 8)).pack(side="left")
-        self._link(self.footer_right, "footer_link_2").pack(side="left")
-        tk.Label(self.footer_right, text=UI_TEXT["footer_separator"] + UI_TEXT["footer_copyright"], bg=THEME["card"], fg=THEME["muted"], font=(self.font, 8)).pack(side="left")
+        self._link(self.footer_right, "footer_kaitori").pack(side="left")
+        tk.Label(self.footer_right, text=UI_TEXT["footer_divider"], bg=THEME["card"], fg=THEME["muted"], font=(self.font, 8)).pack(side="left")
+        tk.Label(self.footer_right, text=UI_TEXT["footer_author"], bg=THEME["card"], fg=THEME["muted"], font=(self.font, 8)).pack(side="left")
         self.root.bind("<Configure>", self._responsive_layout, add="+")
         self._sync_controls()
 
@@ -852,21 +847,7 @@ class OverviewRenameApp:
             self.success_label.grid(row=0, column=1, sticky="e", padx=(16, 0))
 
     def _responsive_footer(self) -> None:
-        available = max(self.root.winfo_width() - 48, 1)
-        stacked = self.footer_brand.winfo_reqwidth() + self.footer_right.winfo_reqwidth() > available
-        if stacked == self._footer_stacked:
-            return
-        self._footer_stacked = stacked
-        self.footer_brand.pack_forget()
-        self.footer_right.pack_forget()
-        if stacked:
-            self.footer_brand.configure(anchor="center")
-            self.footer_brand.pack(side="top", fill="x")
-            self.footer_right.pack(side="top", pady=(4, 0))
-        else:
-            self.footer_brand.configure(anchor="w")
-            self.footer_brand.pack(side="left")
-            self.footer_right.pack(side="right")
+        return
 
     def _route_mousewheel(self, event) -> str | None:
         try:
@@ -1941,7 +1922,9 @@ def main() -> None:
         root = TkinterDnD.Tk()
     except (ImportError, RuntimeError, tk.TclError):
         root = tk.Tk()
-    OverviewRenameApp(root)
+    app = OverviewRenameApp(root)
+    if "--launch-check" in sys.argv[1:]:
+        root.after(100, app.on_close)
     root.mainloop()
 
 

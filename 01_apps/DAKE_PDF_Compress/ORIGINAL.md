@@ -13,7 +13,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - short_title: PDF圧縮
 - category: PDF / 圧縮
 - status: available
-- version: 1.1.0
+- version: 1.1.1
 - app_type: market
 - completion_goal: formal_release
 - price: 500円
@@ -87,10 +87,10 @@ PDFを追加して、画質を保ちながらしっかり軽くします。
   "launcher_description": "PDFを追加して、画質を保ちながらしっかり軽くします。",
   "site_title": "DakePDF圧縮",
   "site_description": "PDFを追加するだけで、画質を保ちながら内容に合った方法で軽くした別名PDFを保存できるWindows向けアプリです。",
-  "update_summary": "v1.1.0。PDFごとに圧縮方法を自動選択し、品質確認と操作応答性を改善。",
+  "update_summary": "v1.1.1。新共通フッター・アイコン・品質検査対応（PyMuPDF圧縮エンジンおよびSHIMARISU CLI互換維持）。",
   "folder_name": "DAKE_PDF_Compress",
   "exe_name": "DakePDF_Compress.exe",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Compress_v1.1.0",
   "app_type": "market",
   "completion_goal": "formal_release",

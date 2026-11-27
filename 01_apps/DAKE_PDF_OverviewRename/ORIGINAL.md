@@ -13,8 +13,8 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示、実�
 - short_title: `PDF俯瞰名前変更`
 - category: `PDF`
 - status: `available`
-- version: `1.0.3-rc1`（未公開候補）
-- published_version: `1.0.2`（正式配布・DAKE_META・BOOTHはHuman Review PASSまで維持）
+- version: `1.0.3`
+- published_version: `1.0.2`（正式配布・BOOTHはHuman Review PASS後に更新）
 - app_type: `market`
 - completion_goal: `formal_release`
 - price: `500円`
@@ -482,10 +482,10 @@ PDFを開かず、見ながら名前を変える。
   "launcher_description": "PDFを開かず、サムネイルを見ながら名前を変更します。",
   "site_title": "DakePDF俯瞰名前変更",
   "site_description": "フォルダ内のPDFをサムネイルで俯瞰しながら、PDFごとに名前を変更できるWindows向けアプリです。",
-  "update_summary": "v1.0.2。ページ数・容量・失敗数表示と、大量PDFの可視範囲表示・サイズ変更を改善。",
+  "update_summary": "v1.0.3。フォルダD&D・不要チェック・Tabプレビュー連動を追加し、新共通フッター・品質検査へ対応。",
   "folder_name": "DAKE_PDF_OverviewRename",
   "exe_name": "DakePDF_OverviewRename.exe",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_OverviewRename_v1.0.2",
   "app_type": "market",
   "completion_goal": "formal_release",

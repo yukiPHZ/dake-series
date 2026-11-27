@@ -19,18 +19,16 @@ class VisualContractTests(unittest.TestCase):
                         self.assertIsNone(re.search(r"[\u3040-\u30ff\u3400-\u9fff]", node.value.value),
                                           f"{filename}:{node.lineno}")
 
-    def test_metadata_override_does_not_change_other_apps_default(self):
+    def test_metadata_matches_canonical_version_info(self):
         spec = importlib.util.spec_from_file_location("version_info", APP_DIR.parents[1] / "tools" / "generate_version_info.py")
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         meta = module.read_meta(APP_DIR)
-        default = module.build_version_info(meta)
-        self.assertIn(module.COMPANY_NAME, default)
-        self.assertIn(module.COPYRIGHT, default)
-        candidate = module.build_version_info(meta, "PEAKHEADZ", "Copyright Yukihiko Kikuta")
-        self.assertIn("StringStruct('CompanyName', 'PEAKHEADZ')", candidate)
-        self.assertIn("StringStruct('LegalCopyright', 'Copyright Yukihiko Kikuta')", candidate)
-        self.assertIn("StringStruct('FileVersion', '1.0.2')", candidate)
+        rendered = module.build_version_info(meta)
+        self.assertIn("StringStruct('CompanyName', 'PEAKHEADZ')", rendered)
+        self.assertIn("StringStruct('LegalCopyright', '© Yukihiko Kikuta / PEAKHEADZ')", rendered)
+        self.assertIn("StringStruct('ProductName', 'シンプルそれDAKE')", rendered)
+        self.assertIn("StringStruct('FileVersion', '1.0.3')", rendered)
 
 
 if __name__ == "__main__":

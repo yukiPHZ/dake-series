@@ -32,7 +32,8 @@ except ImportError:
 
 APP_NAME = "PDF分割Select"
 WINDOW_TITLE = "PDF分割Select"
-COPYRIGHT = "しまりす不動産 ｜ © Yukihiko Kikuta・PEAKHEADZ"
+KAITORI_APP_ID = "dake_pdf_splitselect"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_pdf_splitselect"
 
 UI_TEXT = {
     "button_add_pdf": "PDF追加",
@@ -91,12 +92,9 @@ UI_TEXT = {
     "reason_with_detail": "{reason} {detail}",
     "output_merged_suffix": "_selected",
     "output_single_suffix": "_page",
-    "footer_left": "シンプルそれDAKEシリーズ",
-    "footer_left_suffix": " / 止まらない、迷わない、すぐ終わる。",
-    "footer_right_prefix": "戸建買取査定",
-    "footer_right_separator": " ｜ ",
-    "footer_right_instagram": "Instagram",
-    "footer_copyright": COPYRIGHT,
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
     "thumbnail_size": "表示サイズ",
     "size_small": "小",
     "size_standard": "標準",
@@ -127,8 +125,7 @@ UI_TEXT = {
 }
 
 FOOTER_URLS = {
-    "assessment": "https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74",
-    "instagram": "https://www.instagram.com/kikuta.shimarisu_fudosan",
+    "assessment": KAITORI_URL,
 }
 
 COLORS = {
@@ -1211,38 +1208,17 @@ class DakePdfSplitSelectApp(BASE_WINDOW):
         footer_frame = ttk.Frame(self, style="Footer.TFrame", padding=(24, 10, 24, 14))
         footer_frame.grid(row=1, column=0, sticky="ew")
         footer_frame.columnconfigure(0, weight=1)
-        footer_frame.columnconfigure(1, weight=0)
-
-        left_footer_frame = ttk.Frame(footer_frame, style="Footer.TFrame")
-        left_footer_frame.grid(row=0, column=0, sticky="w")
-
-        tk.Label(
-            left_footer_frame,
-            text=UI_TEXT["footer_left"],
-            bg=COLORS["panel"],
-            fg=COLORS["muted"],
-            font=(self.font_family, 8),
-        ).grid(row=0, column=0, sticky="w")
-        tk.Label(
-            left_footer_frame,
-            text=UI_TEXT["footer_left_suffix"],
-            bg=COLORS["panel"],
-            fg=COLORS["muted"],
-            font=(self.font_family, 8),
-        ).grid(row=0, column=1, sticky="w")
 
         right_footer = ttk.Frame(footer_frame, style="Footer.TFrame")
-        right_footer.grid(row=0, column=1, sticky="e")
+        right_footer.grid(row=0, column=0, sticky="e")
 
         self._build_footer_links(right_footer)
 
     def _build_footer_links(self, parent) -> None:
         parts = [
-            ("assessment", UI_TEXT["footer_right_prefix"], True),
-            ("sep1", UI_TEXT["footer_right_separator"], False),
-            ("instagram", UI_TEXT["footer_right_instagram"], True),
-            ("sep2", UI_TEXT["footer_right_separator"], False),
-            ("copyright", UI_TEXT["footer_copyright"], False),
+            ("assessment", UI_TEXT["footer_kaitori"], True),
+            ("sep1", UI_TEXT["footer_divider"], False),
+            ("author", UI_TEXT["footer_author"], False),
         ]
 
         column = 0
@@ -1257,7 +1233,7 @@ class DakePdfSplitSelectApp(BASE_WINDOW):
             )
             label.grid(row=0, column=column, sticky="w")
             if is_link:
-                url = FOOTER_URLS["assessment"] if key == "assessment" else FOOTER_URLS["instagram"]
+                url = FOOTER_URLS["assessment"]
                 label.bind("<Button-1>", lambda _event, link=url: webbrowser.open_new_tab(link))
                 label.bind("<Enter>", lambda event: event.widget.configure(fg=COLORS["text"]))
                 label.bind("<Leave>", lambda event: event.widget.configure(fg=COLORS["muted"]))
@@ -1850,6 +1826,8 @@ def main() -> None:
         raise SystemExit(run_shimarisu_cli(sys.argv[1:]))
 
     app = DakePdfSplitSelectApp()
+    if "--launch-check" in sys.argv[1:]:
+        app.after(100, app._on_close)
     app.mainloop()
 
 
