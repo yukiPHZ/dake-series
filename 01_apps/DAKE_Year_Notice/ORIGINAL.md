@@ -199,7 +199,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - ダウンロード導線: 未確定
 - サポート方針: 未確定
 - Stripe Payment Link: https://buy.stripe.com/dRm5kDeIh2VVb0I4rv0gw1g
-- Store雋ｩ螢ｲ迥ｶ諷・ stripe_ready
+- Store販売状態: stripe_ready
 
 ## 価格・販売方針
 

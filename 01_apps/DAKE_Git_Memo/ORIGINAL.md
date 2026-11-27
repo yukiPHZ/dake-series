@@ -179,7 +179,7 @@ Windows
 - ダウンロード導線: 未確定
 - サポート方針: 既存ファイルに記載なし
 - Stripe Payment Link: https://buy.stripe.com/aFacN56bL3ZZ3yg7DH0gw07
-- Store雋ｩ螢ｲ迥ｶ諷・ stripe_ready
+- Store販売状態: stripe_ready
 
 ## 価格・販売方針
 

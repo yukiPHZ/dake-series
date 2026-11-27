@@ -195,7 +195,7 @@ PDFプレビュー上で残したい範囲をドラッグし、トリミング�
 - ダウンロード導線: 未確定
 - サポート方針: 未確定
 - Stripe Payment Link: https://buy.stripe.com/00w7sL43D6877Ow4rv0gw0t
-- Store雋ｩ螢ｲ迥ｶ諷・ stripe_ready
+- Store販売状態: stripe_ready
 
 ## 価格・販売方針
 

@@ -133,7 +133,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 
 Storeは未構築のため、Store専用の商品正本は作りません。
 - Stripe Payment Link: https://buy.stripe.com/28EfZh6bLbsrd8Q4rv0gw14
-- Store雋ｩ螢ｲ迥ｶ諷・ stripe_ready
+- Store販売状態: stripe_ready
 
 ## 価格・販売方針
 

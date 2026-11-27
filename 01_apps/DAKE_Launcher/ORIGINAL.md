@@ -199,7 +199,7 @@ DAKEシリーズ各アプリを迷わず1クリックで起動する入口アプ
 - ダウンロード導線: 未確定
 - サポート方針: 未確定
 - Stripe Payment Link: https://buy.stripe.com/8x228r8jTgML5GoaPT0gw0n
-- Store雋ｩ螢ｲ迥ｶ諷・ stripe_ready
+- Store販売状態: stripe_ready
 
 ## 価格・販売方針
 

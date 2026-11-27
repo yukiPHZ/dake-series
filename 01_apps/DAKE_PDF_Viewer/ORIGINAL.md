@@ -195,7 +195,7 @@ PDFを探してすぐ確認する軽量ビューワーです。
 - ダウンロード導線: 未確定
 - サポート方針: 未確定
 - Stripe Payment Link: https://buy.stripe.com/cNi8wPcA9dAzc4M0bf0gw0C
-- Store雋ｩ螢ｲ迥ｶ諷・ stripe_ready
+- Store販売状態: stripe_ready
 
 ## 価格・販売方針
 
