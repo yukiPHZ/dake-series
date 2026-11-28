@@ -1,7 +1,7 @@
 # Dake名前フォルダ中身見ながら変更
 
 PDF・画像を見ながら、フォルダ名をまとめて整理するWindowsアプリです。
-現在はv1.0.0候補。Human Review待ち・正式公開HOLD。
+v1.0.0 正式出荷版（Windows向け単一exe）。
 
 ## 使い方
 1. 親フォルダを選択するか、親フォルダ用領域へドロップします。
@@ -34,7 +34,7 @@ Python 3.12で `python -m pip install -r requirements.txt` 後、`python main.py
   "launcher_description": "PDF・画像を見ながらフォルダ名をまとめて変更。",
   "site_title": "Dake名前フォルダ中身見ながら変更",
   "site_description": "フォルダを一つずつ開かず、中身を見て名前を整理するWindowsアプリ。",
-  "update_summary": "v1.0.0 初期候補。Human Review待ち。",
+  "update_summary": "v1.0.0 正式出荷昇格（pypdfium2統一・新共通フッター・品質検査・単体onefileビルド）。",
   "folder_name": "DAKE_Folder_OverviewRename",
   "exe_name": "DakeFolder_OverviewRename.exe",
   "version": "1.0.0",
@@ -42,9 +42,9 @@ Python 3.12で `python -m pip install -r requirements.txt` 後、`python main.py
   "app_type": "market",
   "completion_goal": "formal_release",
   "screenshot_path": "assets/screenshot.webp",
-  "status": "draft",
-  "show_in_launcher": false,
-  "show_on_site": false
+  "status": "available",
+  "show_in_launcher": true,
+  "show_on_site": true
 }
 ```
 
@@ -53,7 +53,7 @@ Python 3.12で `python -m pip install -r requirements.txt` 後、`python main.py
 - PDF・画像の中身を見ながらフォルダ名を入力。
 - フォルダの一括名前変更と検証付きUndo。
 - フォルダ内ファイルは閲覧のみ。
-- Windows向け単一exe。Human Review待ち・公開HOLD。
+- Windows向け単一exe（pypdfium2対応）。
 
 ## 候補検証
 

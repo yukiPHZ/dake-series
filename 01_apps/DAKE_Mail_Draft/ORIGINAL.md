@@ -13,7 +13,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - short_title: Dakeメール下書き
 - category: メール
 - status: available
-- version: 1.0.0
+- version: 1.0.1
 - price: 500円
 - distribution: DAKE Store（Stripe private delivery） / BOOTH / dakeapp.com
 - target_platform: Windows
@@ -135,7 +135,8 @@ CSV名簿からOutlookの個別下書きを作る、送信しない実務補助�
   "launcher_description": "CSVからOutlookの個別下書きだけ作ります。",
   "site_title": "Dakeメール下書き",
   "site_description": "CSV名簿からOutlookの個別下書きを作る、送信しない実務補助ツールです。",
-  "update_summary": "CSV差し込み、添付、署名保持、生成レポートに対応。送信機能はありません。",
+  "version": "1.0.1",
+  "update_summary": "フッター導線を最新仕様へ更新し、ビルド構成と品質チェックを整備しました。",
   "folder_name": "DAKE_Mail_Draft",
   "exe_name": "DakeMail_Draft.exe",
   "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_Mail_Draft_v1.0.0",

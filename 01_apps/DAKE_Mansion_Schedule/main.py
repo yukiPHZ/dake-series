@@ -19,7 +19,8 @@ import jpholiday
 
 APP_NAME = "Dakeマンション工程表"
 WINDOW_TITLE = "Dakeマンション工程表"
-COPYRIGHT = "© 2026 しまりす不動産 / Vibe-Coded by Yukihiko Kikuta"
+KAITORI_APP_ID = "dake_mansion_schedule"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_mansion_schedule"
 
 UI_TEXT = {
     "main_title": "マンション工程表を作る",
@@ -84,12 +85,9 @@ UI_TEXT = {
     "launch_check_free_rows": "free_rows=OK",
     "launch_check_output_filename": "timestamped_output_filename=OK",
     "launch_check_checkbox_display": "checkbox_display=OK",
-    "footer_left": "シンプルそれDAKEシリーズ",
-    "footer_tagline": "止まらない、迷わない、すぐ終わる。",
-    "footer_link_1": "戸建買取査定",
-    "footer_link_2": "Instagram",
-    "footer_separator": " ｜ ",
-    "footer_copyright": COPYRIGHT,
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
 }
 
 THEME = {
@@ -123,8 +121,7 @@ CHECK_SYMBOL_ON = "✓"
 CHECK_SYMBOL_OFF = ""
 
 LINKS = {
-    "assessment": "https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74",
-    "instagram": "https://www.instagram.com/kikuta.shimarisu_fudosan",
+    "footer_kaitori": KAITORI_URL,
 }
 
 WORK_ITEMS: tuple[tuple[str, int], ...] = (
@@ -947,34 +944,25 @@ class MansionScheduleApp:
         self.footer = tk.Frame(parent, bg=THEME["background"])
         self.footer.pack(fill="x", pady=(12, 0))
 
-        self.footer_left = tk.Frame(self.footer, bg=THEME["background"])
-        self._make_footer_text(self.footer_left, UI_TEXT["footer_left"])
-        self._make_footer_text(self.footer_left, UI_TEXT["footer_separator"])
-        self._make_footer_text(self.footer_left, UI_TEXT["footer_tagline"])
-
         self.footer_right = tk.Frame(self.footer, bg=THEME["background"])
-        self._make_footer_link(self.footer_right, UI_TEXT["footer_link_1"], LINKS["assessment"])
-        self._make_footer_text(self.footer_right, UI_TEXT["footer_separator"])
-        self._make_footer_link(self.footer_right, UI_TEXT["footer_link_2"], LINKS["instagram"])
-        self._make_footer_text(self.footer_right, UI_TEXT["footer_separator"])
-        self._make_footer_text(self.footer_right, UI_TEXT["footer_copyright"])
-
-        self.root.bind("<Configure>", self._update_footer_layout, add="+")
-        self._update_footer_layout()
+        self.footer_right.pack(side="right")
+        self._make_footer_link(self.footer_right, UI_TEXT["footer_kaitori"], LINKS["footer_kaitori"])
+        self._make_footer_text(self.footer_right, UI_TEXT["footer_divider"])
+        self._make_footer_text(self.footer_right, UI_TEXT["footer_author"])
 
     def _make_footer_link(self, parent: tk.Frame, label: str, url: str) -> None:
         link = tk.Label(
             parent,
             text=label,
             bg=THEME["background"],
-            fg=THEME["link"],
-            font=(self.font_family, 8, "bold"),
+            fg=THEME["muted"],
+            font=(self.font_family, 9),
             cursor="hand2",
         )
         link.pack(side="left")
         link.bind("<Button-1>", lambda _event: webbrowser.open(url, new=2))
         link.bind("<Enter>", lambda _event: link.configure(fg=THEME["link_hover"]))
-        link.bind("<Leave>", lambda _event: link.configure(fg=THEME["link"]))
+        link.bind("<Leave>", lambda _event: link.configure(fg=THEME["muted"]))
 
     def _make_footer_text(self, parent: tk.Frame, label: str) -> None:
         text = tk.Label(
@@ -982,25 +970,9 @@ class MansionScheduleApp:
             text=label,
             bg=THEME["background"],
             fg=THEME["muted"],
-            font=(self.font_family, 8),
+            font=(self.font_family, 9),
         )
         text.pack(side="left")
-
-    def _update_footer_layout(self, _event=None) -> None:
-        compact = self.root.winfo_width() < FOOTER_COMPACT_WIDTH
-        if compact == self.footer_compact:
-            return
-
-        self.footer_compact = compact
-        self.footer_left.pack_forget()
-        self.footer_right.pack_forget()
-        if compact:
-            self.footer_left.pack(anchor="center", pady=(0, 2))
-            self.footer_right.pack(anchor="center")
-            return
-
-        self.footer_left.pack(side="left", fill="x", expand=True)
-        self.footer_right.pack(side="right")
 
     def _panel(self, parent: tk.Frame) -> tk.Frame:
         return tk.Frame(
@@ -1288,7 +1260,7 @@ def run_launch_check() -> int:
         draw_schedule_pdf(Path(temp_dir) / "selected_" / PDF_FILE_NAME, info, selected_rows)
         validate_pdf_a3_landscape_one_page(output_path)
         content = output_path.read_bytes()
-        for forbidden in (b"Vibe-Coded", b"Yukihiko", b"pdf_note"):
+        for forbidden in (b"PEAKHEADZ", b"Yukihiko", b"pdf_note"):
             if forbidden in content:
                 raise RuntimeError("submission footer fixture failed")
 

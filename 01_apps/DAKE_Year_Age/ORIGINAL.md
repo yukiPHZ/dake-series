@@ -13,7 +13,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - short_title: 築年数
 - category: 年数・日付
 - status: available
-- version: 未設定（既存ファイルに明示なし）
+- version: 1.0.1
 - price: 980円
 - distribution: GitHub Release / BOOTH / dakeapp.com / Store（Storeは未確定）
 - target_platform: Windows
@@ -132,9 +132,10 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
   "launcher_description": "西暦・和暦から築年数を確認します。",
   "site_title": "Dake築年数",
   "site_description": "築年を入力するだけで、現在年基準の築年数を西暦・和暦どちらからでも確認できるWindows向けアプリです。",
-  "update_summary": "READMEメタ情報とRelease本文を整備。スクリーンショットをassets/screenshot.webpに作成。",
+  "update_summary": "v1.0.1。新共通フッター・ビルド環境・品質検査に対応。",
   "folder_name": "DAKE_Year_Age",
   "exe_name": "DakeYear_Age.exe",
+  "version": "1.0.1",
   "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_Year_Age_v1.0.0",
   "screenshot_path": "assets/screenshot.webp",
   "status": "available",

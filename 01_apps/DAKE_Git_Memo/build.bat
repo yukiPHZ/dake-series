@@ -1,78 +1,73 @@
 @echo off
 chcp 65001 > nul
+setlocal
 cd /d "%~dp0"
-
-rmdir /s /q build 2>nul
-rmdir /s /q dist 2>nul
-del /q *.spec 2>nul
 del /q version_info.txt 2>nul
 
-set "PYTHON_EXE=python"
-where python >nul 2>nul
+if exist build rmdir /s /q build
+if exist dist rmdir /s /q dist
+for %%F in (*.spec) do del /q "%%~fF"
+
+set "PYTHON_CMD="
+
+if defined PYTHON_EXE (
+  if exist "%PYTHON_EXE%" set PYTHON_CMD="%PYTHON_EXE%"
+)
+
+if not defined PYTHON_CMD (
+  if exist "%~dp0.venv\Scripts\python.exe" set PYTHON_CMD="%~dp0.venv\Scripts\python.exe"
+)
+
+if not defined PYTHON_CMD (
+  where python > nul 2>&1
+  if %errorlevel%==0 set "PYTHON_CMD=python"
+)
+
+if not defined PYTHON_CMD (
+  where py > nul 2>&1
+  if %errorlevel%==0 set "PYTHON_CMD=py -3"
+)
+
+if not defined PYTHON_CMD (
+  echo Python executable was not found.
+  if not "%~1"=="--no-pause" pause
+  exit /b 1
+)
+
+%PYTHON_CMD% ..\..\tools\generate_version_info.py --app-dir . --out version_info.txt
 if errorlevel 1 (
-    if exist "%LocalAppData%\Programs\Python\Python312\python.exe" (
-        set "PYTHON_EXE=%LocalAppData%\Programs\Python\Python312\python.exe"
-    )
+  echo VersionInfo generation failed.
+  if not "%~1"=="--no-pause" pause
+  exit /b 1
 )
 
-set "PYINSTALLER_EXE="
-where pyinstaller >nul 2>nul
-if not errorlevel 1 (
-    set "PYINSTALLER_EXE=pyinstaller"
-)
-if not defined PYINSTALLER_EXE (
-    if exist "%LocalAppData%\Programs\Python\Python312\Scripts\pyinstaller.exe" (
-        set "PYINSTALLER_EXE=%LocalAppData%\Programs\Python\Python312\Scripts\pyinstaller.exe"
-    )
-)
+%PYTHON_CMD% -m PyInstaller ^
+  --noconfirm ^
+  --clean ^
+  --onefile ^
+  --windowed ^
+  --noconsole ^
+  --name=DakeGit_Memo ^
+  --paths=..\..\00_core ^
+  --icon=..\..\02_assets\dake_icon.ico ^
+  --add-data "..\..\02_assets\dake_icon.ico;." ^
+  --version-file version_info.txt ^
+  main.py
 
-if defined PYINSTALLER_EXE goto RUN_PYINSTALLER
-goto RUN_PYTHON_MODULE
-
-:RUN_PYINSTALLER
-python ..\..\tools\generate_version_info.py --app-dir . --out version_info.txt
-if errorlevel 1 (
-    echo VersionInfo generation failed.
-    pause
-    exit /b 1
+set "BUILD_RESULT=%ERRORLEVEL%"
+if not "%BUILD_RESULT%"=="0" (
+  echo Build failed.
+  if not "%~1"=="--no-pause" pause
+  exit /b %BUILD_RESULT%
 )
 
-"%PYINSTALLER_EXE%" ^
---onefile ^
---noconsole ^
---clean ^
---paths=..\..\00_core ^
---icon=..\..\02_assets\dake_icon.ico ^
---version-file version_info.txt ^
---name DakeGit_Memo ^
-main.py
-goto CHECK_BUILD
-
-:RUN_PYTHON_MODULE
-python ..\..\tools\generate_version_info.py --app-dir . --out version_info.txt
-if errorlevel 1 (
-    echo VersionInfo generation failed.
-    pause
-    exit /b 1
-)
-
-"%PYTHON_EXE%" -m PyInstaller ^
---onefile ^
---noconsole ^
---clean ^
---paths=..\..\00_core ^
---icon=..\..\02_assets\dake_icon.ico ^
---version-file version_info.txt ^
---name DakeGit_Memo ^
-main.py
-
-:CHECK_BUILD
-
-if errorlevel 1 (
-    echo.
-    echo build failed
-    exit /b 1
+if not exist "dist\DakeGit_Memo.exe" (
+  echo Expected output dist\DakeGit_Memo.exe was not found.
+  if not "%~1"=="--no-pause" pause
+  exit /b 1
 )
 
 echo.
-echo dist\DakeGit_Memo.exe created.
+echo Build complete: dist\DakeGit_Memo.exe
+if not "%~1"=="--no-pause" pause
+exit /b 0

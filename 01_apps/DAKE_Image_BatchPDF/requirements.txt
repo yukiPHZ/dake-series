@@ -1,5 +1,5 @@
-Pillow>=10.4.0
-pillow-heif>=0.18.0
-reportlab>=4.0.0
-tkinterdnd2>=0.4.2
-pyinstaller>=6.11.1
+pillow==12.3.0
+pillow-heif==1.4.0
+reportlab==4.2.2
+tkinterdnd2==0.4.3
+pyinstaller==6.19.0

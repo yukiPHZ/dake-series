@@ -13,7 +13,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - short_title: DakeGitメモ
 - category: メモ/開発記録
 - status: available
-- version: 1.0.0（Release URLより）
+- version: 1.0.1
 - price: 500円
 - distribution: GitHub Release / BOOTH / dakeapp.com（Storeは未確定）
 - target_platform: Windows
@@ -110,7 +110,8 @@ Gitを意識せず、変更履歴を残せるメモアプリです。
   "launcher_description": "書くたびに、変更が残るメモです。",
   "site_title": "DakeGitメモ",
   "site_description": "Gitを意識せず、変更履歴を残せるメモアプリです。",
-  "update_summary": "DakeGitメモ v1.0.0 を公開しました。",
+  "version": "1.0.1",
+  "update_summary": "フッター導線を最新仕様へ更新し、ビルド構成と品質チェックを整備しました。",
   "folder_name": "DAKE_Git_Memo",
   "exe_name": "DakeGit_Memo.exe",
   "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_Git_Memo_v1.0.0",

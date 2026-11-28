@@ -1,24 +1,22 @@
-# DakePDF差し込み
+# 商品名
+DakePDF差し込み
 
-## 価格
-
+# 価格案
 500円
 
-## 商品紹介文
+# 商品紹介文
+元PDFの好きなページ間に、別のPDFを差し込みます。
 
-元PDFの好きなページ間に、別のPDFを差し込んで保存します。
-
-・元PDFを1ファイル選択
-・差し込むPDFを1ファイル選択
+・元PDFの任意のページ間に別PDFを差し込み
 ・サムネイルで差し込み位置を選択
-・新しいPDFとして保存
-・Windows向けexe
+・先頭 / 各ページの後 / 末尾に対応
+・新しいPDFとして保存（pypdfium2 + pypdf、単体onefile exe）
+・Windows向け
 
 実務の流れを、
 少し静かにするための道具です。
 
-## タグ
-
+# タグ
 PDF
 Windows
 実務
@@ -27,22 +25,22 @@ Windows
 軽量
 シンプル
 
-## 商品画像
+# BOOTH商品画像
+assets/booth_thumbnail.jpg
 
-500円
+# 補助画像
+assets/screenshot.jpg
 
-## 補助画像
+# 作品ファイル
+booth_ready/DakePDF_Insert.zip
 
-500円
+# GitHub Release
 
-## 作品ファイル
 
-500円
+# 注意事項
+Windows向けアプリです。
+ご利用は自己責任でお願いいたします。
+大切なファイルは事前にバックアップを推奨します。
+本ソフトウェアの無断転載・再配布を禁止します。
 
-## GitHub Release
-
-500円
-
-## BOOTH URL
-
-500円
+# URL

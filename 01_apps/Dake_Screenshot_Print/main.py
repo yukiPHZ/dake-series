@@ -17,7 +17,8 @@ from PIL import Image, ImageGrab, ImageOps, ImageTk
 
 APP_NAME = "Dakeスクショ印刷"
 WINDOW_TITLE = "Dakeスクショ印刷"
-COPYRIGHT = "© 2026 しまりす不動産 — Vibe-Coded by Yukihiko Kikuta"
+KAITORI_APP_ID = "dake_screenshot_print"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_screenshot_print"
 
 UI_TEXT = {
     "main_title": "スクショをA4縦で印刷する",
@@ -50,13 +51,9 @@ UI_TEXT = {
     "error_start_page": "印刷ページを開始できません。",
     "error_end_page": "印刷ページを完了できません。",
     "error_end_doc": "印刷ジョブを完了できません。",
-    "footer_left": "シンプルそれDAKEシリーズ",
-    "footer_left_separator": " / ",
-    "footer_subtitle": "止まらない、迷わない、すぐ終わる。",
-    "footer_link_1": "戸建買取査定",
-    "footer_link_2": "Instagram",
-    "footer_separator": " ｜ ",
-    "footer_copyright": COPYRIGHT,
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
 }
 
 THEME = {
@@ -78,8 +75,7 @@ THEME = {
 }
 
 LINKS = {
-    "assessment": "https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74",
-    "instagram": "https://www.instagram.com/kikuta.shimarisu_fudosan",
+    "footer_kaitori": KAITORI_URL,
 }
 
 STATUS_THEME = {
@@ -565,21 +561,12 @@ class ScreenshotPrintApp:
         self.footer = tk.Frame(container, bg=THEME["background"])
         self.footer.pack(fill="x", pady=(12, 0))
 
-        self.footer_left = tk.Frame(self.footer, bg=THEME["background"])
-        self._make_footer_text(self.footer_left, UI_TEXT["footer_left"])
-        self._make_footer_text(self.footer_left, UI_TEXT["footer_left_separator"])
-        self._make_footer_text(self.footer_left, UI_TEXT["footer_subtitle"])
-
         self.footer_right = tk.Frame(self.footer, bg=THEME["background"])
+        self.footer_right.pack(side="right")
 
-        self._make_footer_link(self.footer_right, UI_TEXT["footer_link_1"], LINKS["assessment"])
-        self._make_footer_text(self.footer_right, UI_TEXT["footer_separator"])
-        self._make_footer_link(self.footer_right, UI_TEXT["footer_link_2"], LINKS["instagram"])
-        self._make_footer_text(self.footer_right, UI_TEXT["footer_separator"])
-        self._make_footer_text(self.footer_right, UI_TEXT["footer_copyright"])
-
-        self.root.bind("<Configure>", self._update_footer_layout, add="+")
-        self._update_footer_layout()
+        self._make_footer_link(self.footer_right, UI_TEXT["footer_kaitori"], LINKS["footer_kaitori"])
+        self._make_footer_text(self.footer_right, UI_TEXT["footer_divider"])
+        self._make_footer_text(self.footer_right, UI_TEXT["footer_author"])
 
     def _make_footer_link(self, parent: tk.Frame, label: str, url: str) -> None:
         link = tk.Label(
@@ -587,7 +574,7 @@ class ScreenshotPrintApp:
             text=label,
             bg=THEME["background"],
             fg=THEME["link"],
-            font=(self.font_family, 8, "bold"),
+            font=(self.font_family, 8),
             cursor="hand2",
         )
         link.pack(side="left")
@@ -604,22 +591,6 @@ class ScreenshotPrintApp:
             font=(self.font_family, 8),
         )
         text.pack(side="left")
-
-    def _update_footer_layout(self, _event=None) -> None:
-        compact = self.root.winfo_width() < 820
-        if compact == self.footer_compact:
-            return
-
-        self.footer_compact = compact
-        self.footer_left.pack_forget()
-        self.footer_right.pack_forget()
-        if compact:
-            self.footer_left.pack(anchor="center", pady=(0, 2))
-            self.footer_right.pack(anchor="center")
-            return
-
-        self.footer_left.pack(side="left", fill="x", expand=True)
-        self.footer_right.pack(side="right")
 
     def _apply_window_icon(self) -> None:
         for icon_path in get_common_icon_candidates():

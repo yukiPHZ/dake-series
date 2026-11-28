@@ -5,11 +5,14 @@
 
 ## 基本情報
 - app_id: `dake_folder_overviewrename`
+- title: Dake名前フォルダ中身見ながら変更
+- short_title: フォルダ中身見ながら変更
+- category: フォルダ / 整理
 - version: 1.0.0
 - target_platform: Windows 10/11 デスクトップ
-- status: draft / Human Review待ち
+- status: available
 - price: 500円
-- distribution: Store / BOOTH / dakeapp.com（Human Review合格後に公開反映）
+- distribution: Store / BOOTH / dakeapp.com（GitHub Releaseはタグ・履歴のみ）
 
 ## 目的・対象ユーザー
 新人営業がデスクトップに作った「新しいフォルダー」などを、中の資料を見て分かりやすく改名する。既存DakePDF俯瞰名前変更とは別アプリ。
@@ -56,12 +59,12 @@ Undoはセッション内の直前一括変更の成功分。再起動後は自�
 正式公開とHuman Reviewは別ゲート。現時点でHuman Reviewは未実施。
 
 ## 配布・販売
-GitHub Release・BOOTH・dakeapp.com・Store・Cloudflare反映はHOLD。価格、BOOTH URL、Release URLは未確定。
-合格後に正式出荷ラインに従う。Store生成物は手編集しない。
-同梱候補: 単一exe、説明、注意事項、依存ライセンス。exe/build/distはGitへ入れない。
+Store（Stripe Payment Link + Cloudflare R2 自動配信）および BOOTH 並行販売。GitHub Releaseはタグ・履歴管理のみ（有料バイナリは公開しない）。
+Store生成物は手編集しない。
+同梱物: 単一exe（`DakeFolder_OverviewRename.exe`）、`README.txt`、`注意事項.txt`、`THIRD_PARTY_NOTICES.txt`、`third_party_licenses/`。exe/build/distはGitへ入れない。
 
 ## README生成用情報
-親選択→内容確認→入力→確認→改名。python main.pyで起動、python build.pyでonefile候補作成。
+親選択→内容確認→入力→確認→改名。`python main.py` で起動、`build.bat` でonefileビルドを作成。
 
 ## DAKE_META生成用情報
 
@@ -73,7 +76,7 @@ GitHub Release・BOOTH・dakeapp.com・Store・Cloudflare反映はHOLD。価格�
   "launcher_description": "PDF・画像を見ながらフォルダ名をまとめて変更。",
   "site_title": "Dake名前フォルダ中身見ながら変更",
   "site_description": "フォルダを一つずつ開かず、中身を見て名前を整理するWindowsアプリ。",
-  "update_summary": "v1.0.0 初期候補。Human Review待ち。",
+  "update_summary": "v1.0.0 正式出荷昇格（pypdfium2統一・新共通フッター・品質検査・単体onefileビルド）。",
   "folder_name": "DAKE_Folder_OverviewRename",
   "exe_name": "DakeFolder_OverviewRename.exe",
   "version": "1.0.0",
@@ -81,9 +84,9 @@ GitHub Release・BOOTH・dakeapp.com・Store・Cloudflare反映はHOLD。価格�
   "app_type": "market",
   "completion_goal": "formal_release",
   "screenshot_path": "assets/screenshot.webp",
-  "status": "draft",
-  "show_in_launcher": false,
-  "show_on_site": false
+  "status": "available",
+  "show_in_launcher": true,
+  "show_on_site": true
 }
 ```
 
@@ -91,10 +94,47 @@ GitHub Release・BOOTH・dakeapp.com・Store・Cloudflare反映はHOLD。価格�
 - PDF・画像の中身を見ながらフォルダ名を入力。
 - フォルダの一括名前変更と検証付きUndo。
 - フォルダ内ファイルは閲覧のみ。
-- Windows向け単一exe。Human Review待ち・公開HOLD。
+- Windows向け単一exe（pypdfium2対応）。
 
-## BOOTH・Store表示用情報
-商品名は表示名と同じ。説明は概要から派生。汎用500円設定、掲載はHuman Review合格後（外部反映なし）。
+## booth_product生成用情報
+- 商品名: Dake名前フォルダ中身見ながら変更
+- 価格案: 500円
+- 商品紹介文: フォルダを一つずつ開かず、PDFや画像の中身を見ながらフォルダ名をまとめて整理できるWindows向け単機能アプリです。
+- タグ:
+  - フォルダ
+  - PDF
+  - 画像
+  - Windows
+  - 実務
+  - ツール
+  - 仕事効率化
+  - 軽量
+  - シンプル
+- 商品画像: assets/booth_thumbnail.jpg
+- 補助画像: assets/screenshot.jpg
+- 作品ファイル: booth_ready/DakeFolder_OverviewRename.zip
+- GitHub Release: 未設定
+- BOOTH URL: 未設定
+
+## Store表示用情報
+- 商品名: Dake名前フォルダ中身見ながら変更
+- キャッチ: フォルダを一つずつ開かず、PDFや画像の中身を見ながら名前をまとめて整理できるWindows向けアプリです。
+- 説明: デスクトップ等に溜まったフォルダを一つずつ開く手間を省き、PDF先頭ページや画像の中身を見ながら一括でフォルダ名を変更できます。ファイル自体は一切変更せず、検証付きUndoにも対応しています。
+- 価格: 500円
+- 画像: assets/booth_thumbnail.jpg
+- ダウンロード導線: Stripe Checkout Session検証後にprivate R2から自動ダウンロード
+- サポート方針: `DAKE_STORE_OPERATION_RULE.md` に準拠
+- Stripe Payment Link: https://buy.stripe.com/fZudR98jT1RR5Go3nr0gw1k
+- Store販売状態: stripe_ready
+
+## 免責・注意事項
+- 【注意事項】
+- Windows向けアプリです
+- ご利用は自己責任でお願いいたします
+- 大切なファイルは事前にバックアップを推奨します
+- 本ソフトウェアの無断転載・再配布を禁止します
+- 環境によっては起動時にWindowsの警告が表示される場合があります
+- PEAKHEADZ / https://peakheadz.com
 
 ## 検証記録
 候補検証を以下に記録。正式公開の完了記録ではない。

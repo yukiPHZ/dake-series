@@ -35,7 +35,8 @@ except Exception:
 
 APP_NAME = "Dake画像iPhoneToPC"
 WINDOW_TITLE = "iPhone画像をPCに送る"
-COPYRIGHT = "© 2026 しまりす不動産 — Vibe-Coded by Yukihiko Kikuta"
+KAITORI_APP_ID = "dake_image_iphonetopc"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_image_iphonetopc"
 
 UI_TEXT = {
     "brand_series": "シンプルそれDAKEシリーズ",
@@ -163,17 +164,13 @@ UI_TEXT = {
     "mobile_restart_required": "PC側で「受信を再開」を押してから、もう一度QRを読み取ってください。",
     "mobile_close_page": "画面を閉じる",
     "mobile_reload": "再読み込み",
-    "footer_left": "シンプルそれDAKEシリーズ",
-    "footer_left_separator": " / ",
-    "footer_link_1": "戸建買取査定",
-    "footer_link_2": "Instagram",
-    "footer_separator": " ｜ ",
-    "footer_copyright": COPYRIGHT,
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
 }
 
 LINK_URLS = {
-    "footer_link_1": "https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74",
-    "footer_link_2": "https://www.instagram.com/kikuta.shimarisu_fudosan",
+    "footer_kaitori": KAITORI_URL,
 }
 
 THEME = {
@@ -647,11 +644,17 @@ def get_base_dir() -> Path:
 def get_icon_candidates() -> list[Path]:
     base_dir = get_base_dir()
     source_dir = Path(__file__).resolve().parent
-    return [
+    candidates: list[Path] = []
+    bundle_dir = getattr(sys, "_MEIPASS", None)
+    if bundle_dir:
+        candidates.append(Path(bundle_dir) / "dake_icon.ico")
+    candidates.extend([
+        base_dir / "dake_icon.ico",
         source_dir / ".." / ".." / "02_assets" / "dake_icon.ico",
         base_dir / ".." / ".." / "02_assets" / "dake_icon.ico",
         base_dir / ".." / ".." / ".." / "02_assets" / "dake_icon.ico",
-    ]
+    ])
+    return candidates
 
 
 def choose_font_family(root: tk.Tk) -> str:
@@ -1376,26 +1379,14 @@ class DakeImageIPhoneToPCApp:
     def _build_footer(self) -> None:
         footer = tk.Frame(self.root, bg=THEME["background"])
         footer.pack(side="bottom", fill="x", padx=26, pady=(8, 14))
-        left = tk.Frame(footer, bg=THEME["background"])
-        left.pack(side="left", anchor="w")
-        tk.Label(
-            left,
-            text=UI_TEXT["footer_left"] + UI_TEXT["footer_left_separator"] + UI_TEXT["brand_phrase"],
-            font=self.fonts["footer"],
-            fg=THEME["muted"],
-            bg=THEME["background"],
-            anchor="w",
-        ).pack(anchor="w")
 
         right = tk.Frame(footer, bg=THEME["background"])
         right.pack(side="right", anchor="e")
-        self._footer_link(right, "footer_link_1").pack(side="left")
-        self._footer_separator(right).pack(side="left")
-        self._footer_link(right, "footer_link_2").pack(side="left")
-        self._footer_separator(right).pack(side="left")
+        self._footer_link(right, "footer_kaitori").pack(side="left")
+        self._footer_divider(right).pack(side="left")
         tk.Label(
             right,
-            text=UI_TEXT["footer_copyright"],
+            text=UI_TEXT["footer_author"],
             font=self.fonts["footer"],
             fg=THEME["muted"],
             bg=THEME["background"],
@@ -1415,10 +1406,10 @@ class DakeImageIPhoneToPCApp:
         label.bind("<Leave>", lambda _event: label.configure(fg=THEME["muted"]))
         return label
 
-    def _footer_separator(self, parent: tk.Misc) -> tk.Label:
+    def _footer_divider(self, parent: tk.Misc) -> tk.Label:
         return tk.Label(
             parent,
-            text=UI_TEXT["footer_separator"],
+            text=UI_TEXT["footer_divider"],
             font=self.fonts["footer"],
             fg=THEME["muted"],
             bg=THEME["background"],

@@ -91,11 +91,12 @@ dist\DakePDF_to_Images.exe --from-shimarisu --inputs "C:\path\sample.pdf" --outp
 {
   "app_key": "dake_pdf_toimages",
   "display_name": "DakePDFto画像",
+  "version": "1.0.1",
   "launcher_title": "PDF→画像",
   "launcher_description": "PDFの各ページをPNG画像に変換します。",
   "site_title": "DakePDFto画像",
   "site_description": "PDFを追加して保存先を選ぶだけで、各ページをPNG画像として書き出せるWindows向けアプリです。",
-  "update_summary": "READMEメタ情報とRelease本文を整備。スクリーンショットをassets/screenshot.webpに作成。",
+  "update_summary": "フッター表記を新仕様に統一し、ビルド構成を整理しました。",
   "folder_name": "DAKE_PDF_ToImages",
   "exe_name": "DakePDF_to_Images.exe",
   "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_ToImages_v1.0.0",

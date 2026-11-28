@@ -2,3 +2,9 @@ DAKE_PDF_Merge
 DAKE_Image_ToPDF
 DAKE_Image_Resize
 DAKE_Image_PasteA4
+DAKE_PDF_SplitSelect
+DAKE_PDF_Compress
+DAKE_PDF_Reorder
+DAKE_PDF_Insert
+DAKE_PDF_OverviewRename
+DAKE_Folder_OverviewRename

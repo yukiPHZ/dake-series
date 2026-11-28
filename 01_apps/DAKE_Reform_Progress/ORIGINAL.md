@@ -13,7 +13,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - short_title: リフォーム進捗管理
 - category: 進捗管理
 - status: available
-- version: 未設定（既存ファイルに明示なし）
+- version: 1.0.1
 - price: 980円
 - distribution: GitHub Release / BOOTH / dakeapp.com / Store（Storeは未確定）
 - target_platform: Windows
@@ -125,9 +125,10 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
   "launcher_description": "工程の進捗に合わせて、A4縦の最新版カレンダーPDFを作成します。",
   "site_title": "Dakeリフォーム進捗管理",
   "site_description": "リフォーム工程を進捗に合わせて更新し、A4縦のカレンダー風PDFとして出力するDAKEアプリです。",
-  "update_summary": "工程状態保存、PDF帯表示、左右端ドラッグ、45日目参考表示、56日上限、DAKE共通アイコン反映を追加しました。",
+  "update_summary": "v1.0.1。新共通フッター・ビルド環境・品質検査に対応。",
   "folder_name": "DAKE_Reform_Progress",
   "exe_name": "DakeReform_Progress.exe",
+  "version": "1.0.1",
   "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_Reform_Progress_v1.0.0",
   "screenshot_path": "assets/screenshot.webp",
   "status": "available",

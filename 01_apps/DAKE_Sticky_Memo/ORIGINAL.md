@@ -13,7 +13,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - short_title: 付箋メモ
 - category: メモ / 付箋
 - status: available
-- version: 1.0.0
+- version: 1.0.1
 - price: 500円
 - distribution: GitHub ReleaseとBOOTHで配布する。
 - target_platform: Windows
@@ -78,7 +78,8 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
   "launcher_description": "付箋を書いて、動かして、捨てられる軽量メモです。",
   "site_title": "Dake付箋メモ",
   "site_description": "アプリ内に付箋を作成し、自由に動かし、不要になったら消せるWindows向け軽量メモアプリです。",
-  "update_summary": "フッター表示とUI文言をDAKE共通仕様に合わせて調整しました。",
+  "version": "1.0.1",
+  "update_summary": "フッター導線を最新仕様へ更新し、ビルド構成と品質チェックを整備しました。",
   "folder_name": "DAKE_Sticky_Memo",
   "exe_name": "DakeSticky_Memo.exe",
   "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_Sticky_Memo_v1.0.0",

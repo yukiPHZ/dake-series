@@ -1,41 +1,74 @@
 @echo off
+chcp 65001 > nul
 setlocal
-
-rmdir /s /q build
-rmdir /s /q dist
-del *.spec
+cd /d "%~dp0"
 del /q version_info.txt 2>nul
 
-set "PYINSTALLER_CMD=pyinstaller"
-where pyinstaller > nul 2>&1
-if errorlevel 1 (
-  if defined PYTHON_EXE (
-    set "PYINSTALLER_CMD=%PYTHON_EXE% -m PyInstaller"
-  ) else (
-    where py > nul 2>&1
-    if not errorlevel 1 (
-      set "PYINSTALLER_CMD=py -m PyInstaller"
-    ) else (
-      set "PYINSTALLER_CMD=python -m PyInstaller"
-    )
-  )
+if exist build rmdir /s /q build
+if exist dist rmdir /s /q dist
+for %%F in (*.spec) do del /q "%%~fF"
+
+set "PYTHON_CMD="
+
+if defined PYTHON_EXE (
+  if exist "%PYTHON_EXE%" set PYTHON_CMD="%PYTHON_EXE%"
 )
 
-python ..\..\tools\generate_version_info.py --app-dir . --out version_info.txt
-if errorlevel 1 (
-    echo VersionInfo generation failed.
-    pause
-    exit /b 1
+if not defined PYTHON_CMD (
+  if exist "%~dp0.venv\Scripts\python.exe" set PYTHON_CMD="%~dp0.venv\Scripts\python.exe"
 )
 
-%PYINSTALLER_CMD% ^
---onefile ^
---noconsole ^
---clean ^
---paths=..\..\00_core ^
---icon=..\..\02_assets\dake_icon.ico ^
---version-file version_info.txt ^
---name DakePDF_LookHere ^
-main.py
+if not defined PYTHON_CMD (
+  where python > nul 2>&1
+  if %errorlevel%==0 set "PYTHON_CMD=python"
+)
 
-pause
+if not defined PYTHON_CMD (
+  where py > nul 2>&1
+  if %errorlevel%==0 set "PYTHON_CMD=py -3"
+)
+
+if not defined PYTHON_CMD (
+  echo Python executable was not found.
+  if not "%~1"=="--no-pause" pause
+  exit /b 1
+)
+
+%PYTHON_CMD% ..\..\tools\generate_version_info.py --app-dir . --out version_info.txt
+if errorlevel 1 (
+  echo VersionInfo generation failed.
+  if not "%~1"=="--no-pause" pause
+  exit /b 1
+)
+
+%PYTHON_CMD% -m PyInstaller ^
+  --noconfirm ^
+  --clean ^
+  --onefile ^
+  --windowed ^
+  --noconsole ^
+  --name=DakePDF_LookHere ^
+  --paths=..\..\00_core ^
+  --icon=..\..\02_assets\dake_icon.ico ^
+  --add-data "..\..\02_assets\dake_icon.ico;." ^
+  --version-file version_info.txt ^
+  --collect-all=tkinterdnd2 ^
+  main.py
+
+set "BUILD_RESULT=%ERRORLEVEL%"
+if not "%BUILD_RESULT%"=="0" (
+  echo Build failed.
+  if not "%~1"=="--no-pause" pause
+  exit /b %BUILD_RESULT%
+)
+
+if not exist "dist\DakePDF_LookHere.exe" (
+  echo Expected output dist\DakePDF_LookHere.exe was not found.
+  if not "%~1"=="--no-pause" pause
+  exit /b 1
+)
+
+echo.
+echo Build complete: dist\DakePDF_LookHere.exe
+if not "%~1"=="--no-pause" pause
+exit /b 0

@@ -26,10 +26,10 @@ except Exception:
 
 APP_NAME = "Dake貼る"
 WINDOW_TITLE = "Dake貼る"
-COPYRIGHT = "© 2026 しまりす不動産 / Vibe-Coded by Yukihiko Kikuta"
+KAITORI_APP_ID = "dake_image_pastea4"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_image_pastea4"
 
 UI_TEXT = {
-    "brand_series": "シンプルそれDAKEシリーズ",
     "main_title": "ウインドウを貼る",
     "main_description": "見えているウインドウを貼って、A4画像にします。",
     "button_refresh_windows": "更新",
@@ -50,11 +50,9 @@ UI_TEXT = {
     "status_exporting": "画像を出力中",
     "status_complete": "完了しました",
     "status_error": "処理できませんでした",
-    "footer_left": "シンプルそれDAKEシリーズ / 止まらない、迷わない、すぐ終わる。",
-    "footer_link_1": "戸建買取査定",
-    "footer_link_2": "Instagram",
-    "footer_separator": " ｜ ",
-    "footer_copyright": COPYRIGHT,
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
     "window_list_title": "起動中のウインドウ",
     "window_list_hint": "タイトルがある、表示中のウインドウだけを表示します。",
     "selection_label": "選択画像",
@@ -101,8 +99,7 @@ THEME = {
 }
 
 LINK_URLS = {
-    "footer_link_1": "https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74",
-    "footer_link_2": "https://www.instagram.com/kikuta.shimarisu_fudosan",
+    "footer_kaitori": KAITORI_URL,
 }
 
 STATUS_THEME = {
@@ -204,12 +201,16 @@ def get_base_dir() -> Path:
 def get_common_icon_candidates() -> list[Path]:
     source_dir = Path(__file__).resolve().parent
     base_dir = get_base_dir()
-    return [
+    candidates = [
         source_dir / ".." / ".." / "02_assets" / "dake_icon.ico",
         base_dir / ".." / ".." / "02_assets" / "dake_icon.ico",
         base_dir / ".." / ".." / ".." / "02_assets" / "dake_icon.ico",
         base_dir / "dake_icon.ico",
     ]
+    bundle_dir = getattr(sys, "_MEIPASS", None)
+    if bundle_dir:
+        candidates.insert(0, Path(bundle_dir) / "dake_icon.ico")
+    return candidates
 
 
 def choose_font_family(root: tk.Tk) -> str:
@@ -816,23 +817,10 @@ class DakePasteA4App:
         self.footer.pack(fill="x", pady=(12, 0))
         self.footer.grid_columnconfigure(0, weight=1)
 
-        self.footer_left = tk.Frame(self.footer, bg=THEME["background"])
-        footer_left_label = tk.Label(
-            self.footer_left,
-            text=UI_TEXT["footer_left"],
-            bg=THEME["background"],
-            fg=THEME["muted"],
-            font=(self.font_family, 8),
-            anchor="w",
-        )
-        footer_left_label.pack(anchor="w")
-
         self.footer_right = tk.Frame(self.footer, bg=THEME["background"])
-        self._make_footer_link(self.footer_right, UI_TEXT["footer_link_1"], LINK_URLS["footer_link_1"])
-        self._make_footer_text(self.footer_right, UI_TEXT["footer_separator"])
-        self._make_footer_link(self.footer_right, UI_TEXT["footer_link_2"], LINK_URLS["footer_link_2"])
-        self._make_footer_text(self.footer_right, UI_TEXT["footer_separator"])
-        self._make_footer_text(self.footer_right, UI_TEXT["footer_copyright"])
+        self._make_footer_link(self.footer_right, UI_TEXT["footer_kaitori"], LINK_URLS["footer_kaitori"])
+        self._make_footer_text(self.footer_right, UI_TEXT["footer_divider"])
+        self._make_footer_text(self.footer_right, UI_TEXT["footer_author"])
 
         self.footer.bind("<Configure>", lambda event: self._layout_footer(event.width))
         self._layout_footer(WINDOW_MIN_SIZE[0])
@@ -867,16 +855,13 @@ class DakePasteA4App:
             return
 
         self.footer_stacked = stacked
-        self.footer_left.grid_forget()
         self.footer_right.grid_forget()
 
         if stacked:
-            self.footer_left.grid(row=0, column=0, sticky="", pady=(0, 3))
-            self.footer_right.grid(row=1, column=0, sticky="")
+            self.footer_right.grid(row=0, column=0, sticky="")
             return
 
-        self.footer_left.grid(row=0, column=0, sticky="w")
-        self.footer_right.grid(row=0, column=1, sticky="e")
+        self.footer_right.grid(row=0, column=0, sticky="e")
 
     def _apply_window_icon(self) -> None:
         for icon_path in get_common_icon_candidates():

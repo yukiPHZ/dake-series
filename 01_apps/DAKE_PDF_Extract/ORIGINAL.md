@@ -13,7 +13,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt などの派生フ�
 - short_title: PDF抽出
 - category: PDF
 - status: available
-- version: 1.0.0
+- version: 1.0.1
 - price: 500円
 - distribution: GitHub Release / BOOTH / dakeapp.com / store.dakeapp.com
 - target_platform: Windows
@@ -151,7 +151,7 @@ Instagram
   "launcher_description": "1つのPDFから、必要なページを何度でも連続して抽出します。",
   "site_title": "DakePDF抽出",
   "site_description": "PDFを開いたまま、選択、抽出、自動選択解除、次の選択を繰り返せるWindows向けアプリです。",
-  "update_summary": "DakePDF抽出 v1.0.0を正式公開しました。",
+  "update_summary": "フッター表記を新仕様に統一し、ビルド構成を整理しました。",
   "folder_name": "DAKE_PDF_Extract",
   "exe_name": "DakePDF_Extract.exe",
   "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Extract_v1.0.0",
@@ -159,7 +159,7 @@ Instagram
   "store_url": "https://store.dakeapp.com/product/?id=dake_pdf_extract",
   "screenshot_path": "assets/screenshot.webp",
   "status": "available",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "show_in_launcher": true,
   "show_on_site": true,
   "app_type": "market",

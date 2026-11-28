@@ -13,7 +13,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - short_title: DakeImageToPDF
 - category: 画像/PDF
 - status: available
-- version: 1.0.0（Release URLより）
+- version: 1.0.1
 - price: 500円
 - distribution: GitHub Release / BOOTH / dakeapp.com（Storeは未確定）
 - target_platform: Windows
@@ -108,7 +108,8 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
   "launcher_description": "画像1枚をA4のPDFに変換します。",
   "site_title": "DakeImageToPDF",
   "site_description": "画像を1枚追加するだけで、A4縦または横のPDFへ変換できるWindows向けアプリです。",
-  "update_summary": "READMEメタ情報とRelease本文を整備。スクリーンショットをassets/screenshot.webpに作成。",
+  "version": "1.0.1",
+  "update_summary": "フッター表記・ビルド設定・品質チェックを最新DAKE共通仕様へ更新しました。",
   "folder_name": "DAKE_Image_ToPDF",
   "exe_name": "DakeImageToPDF.exe",
   "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_Image_ToPDF_v1.0.0",

@@ -2,17 +2,20 @@
 chcp 65001 > nul
 setlocal
 cd /d "%~dp0"
+del /q version_info.txt 2>nul
 
-set "APP_EXE=DakeImage_BatchPDF.exe"
+if exist build rmdir /s /q build
+if exist dist rmdir /s /q dist
+for %%F in (*.spec) do del /q "%%~fF"
+
 set "PYTHON_CMD="
 
 if defined PYTHON_EXE (
-  if exist "%PYTHON_EXE%" set "PYTHON_CMD=%PYTHON_EXE%"
+  if exist "%PYTHON_EXE%" set PYTHON_CMD="%PYTHON_EXE%"
 )
 
 if not defined PYTHON_CMD (
-  where py > nul 2>&1
-  if %errorlevel%==0 set "PYTHON_CMD=py"
+  if exist "%~dp0.venv\Scripts\python.exe" set PYTHON_CMD="%~dp0.venv\Scripts\python.exe"
 )
 
 if not defined PYTHON_CMD (
@@ -21,44 +24,23 @@ if not defined PYTHON_CMD (
 )
 
 if not defined PYTHON_CMD (
-  echo [ERROR] Python was not found.
-  echo Example: set PYTHON_EXE=C:\Path\To\python.exe
-  goto :error
+  where py > nul 2>&1
+  if %errorlevel%==0 set "PYTHON_CMD=py -3"
 )
 
-echo.
-echo ========================================
-echo Cleanup
-echo ========================================
-if exist build (
-  rmdir /s /q build
-  if errorlevel 1 goto :error
+if not defined PYTHON_CMD (
+  echo Python executable was not found.
+  if not "%~1"=="--no-pause" pause
+  exit /b 1
 )
-if exist dist (
-  rmdir /s /q dist
-  if errorlevel 1 goto :error
-)
-for %%F in (*.spec) do del /q "%%~fF"
-del /q version_info.txt 2>nul
 
-echo.
-echo ========================================
-echo Install requirements
-echo ========================================
-%PYTHON_CMD% -m pip install -r requirements.txt
-if errorlevel 1 goto :error
-
-echo.
-echo ========================================
-echo Generate version info
-echo ========================================
 %PYTHON_CMD% ..\..\tools\generate_version_info.py --app-dir . --out version_info.txt
-if errorlevel 1 goto :error
+if errorlevel 1 (
+  echo VersionInfo generation failed.
+  if not "%~1"=="--no-pause" pause
+  exit /b 1
+)
 
-echo.
-echo ========================================
-echo Run PyInstaller
-echo ========================================
 %PYTHON_CMD% -m PyInstaller ^
   --noconfirm ^
   --clean ^
@@ -68,29 +50,27 @@ echo ========================================
   --name=DakeImage_BatchPDF ^
   --paths=..\..\00_core ^
   --icon=..\..\02_assets\dake_icon.ico ^
+  --add-data "..\..\02_assets\dake_icon.ico;." ^
   --version-file version_info.txt ^
   --hidden-import tkinterdnd2 ^
   --collect-all tkinterdnd2 ^
   --collect-all=pillow_heif ^
   main.py
-if errorlevel 1 goto :error
 
-echo.
-echo ========================================
-echo Verify output
-echo ========================================
-if not exist "dist\%APP_EXE%" (
-  echo [ERROR] dist\%APP_EXE% was not found.
-  goto :error
+set "BUILD_RESULT=%ERRORLEVEL%"
+if not "%BUILD_RESULT%"=="0" (
+  echo Build failed.
+  if not "%~1"=="--no-pause" pause
+  exit /b %BUILD_RESULT%
+)
+
+if not exist "dist\DakeImage_BatchPDF.exe" (
+  echo Expected output dist\DakeImage_BatchPDF.exe was not found.
+  if not "%~1"=="--no-pause" pause
+  exit /b 1
 )
 
 echo.
-echo Build complete: dist\%APP_EXE%
-pause
+echo Build complete: dist\DakeImage_BatchPDF.exe
+if not "%~1"=="--no-pause" pause
 exit /b 0
-
-:error
-echo.
-echo Build failed.
-pause
-exit /b 1

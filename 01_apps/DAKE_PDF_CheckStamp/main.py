@@ -30,7 +30,8 @@ except Exception:
 
 APP_NAME = "Dake確認印"
 WINDOW_TITLE = "Dake確認印"
-COPYRIGHT = "© Yukihiko Kikuta / PEAKHEADZ"
+KAITORI_APP_ID = "dake_pdf_checkstamp"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_pdf_checkstamp"
 
 UI_TEXT = {
     "brand_series": "シンプルそれDAKEシリーズ",
@@ -78,11 +79,9 @@ UI_TEXT = {
     "page_format": "{current} / {total}",
     "file_none": "未選択",
     "file_name_template": "{name}",
-    "footer_left": "シンプルそれDAKEシリーズ",
-    "footer_link_1": "戸建買取査定",
-    "footer_link_2": "Instagram",
-    "footer_separator": " ｜ ",
-    "footer_copyright": COPYRIGHT,
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
 }
 
 THEME = {
@@ -104,8 +103,7 @@ THEME = {
 }
 
 LINKS = {
-    "footer_link_1": "https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74",
-    "footer_link_2": "https://www.instagram.com/kikuta.shimarisu_fudosan",
+    "footer_kaitori": KAITORI_URL,
 }
 
 STATUS_COLORS = {
@@ -607,61 +605,21 @@ class CheckStampApp:
         if event.widget is self.root and hasattr(self, "footer_container"):
             self.update_footer_layout(event.width)
 
-    def get_footer_thought_text(self) -> str:
-        return f'{UI_TEXT["footer_left"]}{UI_TEXT["footer_separator"]}{UI_TEXT["header_subtitle"]}'
-
     def update_footer_layout(self, width: int) -> None:
-        mode = "wide" if width >= FOOTER_BREAKPOINT else "narrow"
-        if getattr(self, "footer_mode", "") == mode:
+        if getattr(self, "footer_mode", "") == "canonical":
             return
-        self.footer_mode = mode
+        self.footer_mode = "canonical"
         for child in self.footer_container.winfo_children():
             child.destroy()
-        self.footer_container.grid_columnconfigure(0, weight=0)
-        self.footer_container.grid_columnconfigure(1, weight=0)
-
-        if mode == "wide":
-            self.build_footer_wide()
-        else:
-            self.build_footer_narrow()
-
-    def build_footer_wide(self) -> None:
         self.footer_container.grid_columnconfigure(0, weight=1)
-        self.footer_container.grid_columnconfigure(1, weight=1)
-
-        tk.Label(
-            self.footer_container,
-            text=self.get_footer_thought_text(),
-            bg=THEME["background"],
-            fg=THEME["muted"],
-            font=(self.font_family, 9, "bold"),
-        ).grid(row=0, column=0, sticky="w")
-
         right = tk.Frame(self.footer_container, bg=THEME["background"])
-        right.grid(row=0, column=1, sticky="e")
+        right.grid(row=0, column=0, sticky="e")
         self.create_footer_link_row(right)
 
-    def build_footer_narrow(self) -> None:
-        self.footer_container.grid_columnconfigure(0, weight=1)
-
-        tk.Label(
-            self.footer_container,
-            text=self.get_footer_thought_text(),
-            bg=THEME["background"],
-            fg=THEME["muted"],
-            font=(self.font_family, 9, "bold"),
-        ).grid(row=0, column=0, sticky="", pady=(0, 3))
-
-        link_row = tk.Frame(self.footer_container, bg=THEME["background"])
-        link_row.grid(row=1, column=0, sticky="")
-        self.create_footer_link_row(link_row)
-
     def create_footer_link_row(self, parent: tk.Widget) -> None:
-        self.create_footer_link(parent, "footer_link_1")
-        self.create_footer_text(parent, "footer_separator")
-        self.create_footer_link(parent, "footer_link_2")
-        self.create_footer_text(parent, "footer_separator")
-        self.create_footer_text(parent, "footer_copyright")
+        self.create_footer_link(parent, "footer_kaitori")
+        self.create_footer_text(parent, "footer_divider")
+        self.create_footer_text(parent, "footer_author")
 
     def create_card(self, parent: tk.Widget) -> tk.Frame:
         return tk.Frame(parent, bg=THEME["card"], highlightthickness=1, highlightbackground=THEME["border"], bd=0)

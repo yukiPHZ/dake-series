@@ -13,7 +13,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - short_title: PDF確認印
 - category: PDF
 - status: available
-- version: 1.0.0
+- version: 1.0.1
 - price: 500円
 - distribution: Store / BOOTH / dakeapp.com（GitHub Releaseはタグ・履歴のみ）
 - target_platform: Windows
@@ -142,11 +142,11 @@ PDFプレビュー上で位置を選び、名字と日付入りの確認印を1�
   "launcher_description": "PDFに名字と日付入りの確認印を押します。",
   "site_title": "Dake確認印",
   "site_description": "PDFプレビュー上で位置を選び、名字と日付入りの確認印を1か所押せるWindows向けアプリです。",
-  "update_summary": "READMEメタ情報とRelease本文を整備。スクリーンショットをassets/screenshot.webpに作成。",
+  "update_summary": "フッター表記を新仕様に統一し、ビルド構成を整理しました。",
   "folder_name": "DAKE_PDF_CheckStamp",
   "exe_name": "Dake_Check_Stamp.exe",
   "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_CheckStamp_v1.0.0",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "screenshot_path": "assets/screenshot.webp",
   "status": "available",
   "show_in_launcher": true,

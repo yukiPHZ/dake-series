@@ -1,2 +1,2 @@
-Pillow
-mss
+pillow==12.3.0
+pyinstaller==6.19.0

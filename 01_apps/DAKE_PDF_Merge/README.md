@@ -69,7 +69,7 @@ build.bat
   "update_summary": "v1.1.0: 描画エンジンをpypdfium2へ統一し、サムネ4段階・高解像度プレビュー・LRUキャッシュ上限＆仮想化補強・新共通フッター対応（SHIMARISU CLI互換維持）。",
   "folder_name": "DAKE_PDF_Merge",
   "exe_name": "DakePDF_Merge.exe",
-  "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Merge_v1.0.1",
+  "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Merge_v1.1.0",
   "screenshot_path": "assets/screenshot.webp",
   "status": "available",
   "show_in_launcher": true,

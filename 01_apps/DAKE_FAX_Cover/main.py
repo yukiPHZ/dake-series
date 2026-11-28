@@ -40,7 +40,8 @@ except Exception as exc:
 
 APP_NAME = "DakeFAX送付状"
 WINDOW_TITLE = "FAX送付状"
-COPYRIGHT = "© 2026 しまりす不動産 — Vibe-Coded by Yukihiko Kikuta"
+KAITORI_APP_ID = "dake_fax_cover"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_fax_cover"
 
 UI_TEXT = {
     "brand_series": "シンプルそれDAKEシリーズ",
@@ -88,11 +89,9 @@ UI_TEXT = {
     "message_busy_title": "処理中",
     "message_busy_body": "PDF作成が終わるまでお待ちください。",
     "message_open_folder_body": "OK後に保存先フォルダを開きます。",
-    "footer_left": "シンプルそれDAKEシリーズ / 止まらない、迷わない、すぐ終わる。",
-    "footer_link_1": "戸建買取査定",
-    "footer_link_2": "Instagram",
-    "footer_separator": " ｜ ",
-    "footer_copyright": COPYRIGHT,
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
     "honorific_company": "御中",
     "honorific_person": "様",
     "default_message": "下記のとおりFAXを送信いたします。\nご確認のほどよろしくお願いいたします。",
@@ -148,8 +147,7 @@ COLORS = {
 }
 
 LINK_URLS = {
-    "footer_link_1": "https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74",
-    "footer_link_2": "https://www.instagram.com/kikuta.shimarisu_fudosan",
+    "footer_kaitori": KAITORI_URL,
 }
 
 CONFIG_NAME = "fax_cover_config.json"
@@ -689,13 +687,22 @@ class FaxCoverApp:
         )
 
     def apply_window_icon(self) -> None:
-        icon_path = (Path(__file__).resolve().parent / ".." / ".." / "02_assets" / "dake_icon.ico").resolve()
-        if not icon_path.exists():
-            return
-        try:
-            self.root.iconbitmap(str(icon_path))
-        except tk.TclError:
-            pass
+        candidates = []
+        bundle_dir = getattr(sys, "_MEIPASS", None)
+        if bundle_dir:
+            candidates.append(Path(bundle_dir) / "dake_icon.ico")
+        candidates.extend([
+            app_dir() / "dake_icon.ico",
+            (Path(__file__).resolve().parent / ".." / ".." / "02_assets" / "dake_icon.ico").resolve(),
+        ])
+        for icon_path in candidates:
+            if not icon_path.exists():
+                continue
+            try:
+                self.root.iconbitmap(str(icon_path))
+                return
+            except tk.TclError:
+                continue
 
     def initial_save_folder(self) -> str:
         saved = self.config.get("last_save_folder")
@@ -770,14 +777,10 @@ class FaxCoverApp:
         self.footer_container = tk.Frame(outer, bg=COLORS["background"])
         self.footer_container.grid(row=3, column=0, sticky="ew")
         self.footer_container.grid_columnconfigure(0, weight=1)
-        self.footer_left_block = tk.Frame(self.footer_container, bg=COLORS["background"])
         self.footer_right_block = tk.Frame(self.footer_container, bg=COLORS["background"])
-        self.add_footer_label(self.footer_left_block, UI_TEXT["footer_left"])
-        self.add_footer_link(self.footer_right_block, "footer_link_1")
-        self.add_footer_label(self.footer_right_block, UI_TEXT["footer_separator"])
-        self.add_footer_link(self.footer_right_block, "footer_link_2")
-        self.add_footer_label(self.footer_right_block, UI_TEXT["footer_separator"])
-        self.add_footer_label(self.footer_right_block, UI_TEXT["footer_copyright"])
+        self.add_footer_link(self.footer_right_block, "footer_kaitori")
+        self.add_footer_label(self.footer_right_block, UI_TEXT["footer_divider"])
+        self.add_footer_label(self.footer_right_block, UI_TEXT["footer_author"])
         self.update_footer_layout(self.root.winfo_width())
 
     def card(self, parent: tk.Widget, title: str) -> tk.Frame:
@@ -1062,20 +1065,13 @@ class FaxCoverApp:
             self.update_footer_layout(event.width)
 
     def update_footer_layout(self, width: int) -> None:
-        if self.footer_container is None or self.footer_left_block is None or self.footer_right_block is None:
+        if self.footer_container is None or self.footer_right_block is None:
             return
-        mode = "wide" if width >= 900 else "narrow"
-        if mode == self.footer_mode:
+        if self.footer_mode == "canonical":
             return
-        self.footer_mode = mode
-        self.footer_left_block.pack_forget()
+        self.footer_mode = "canonical"
         self.footer_right_block.pack_forget()
-        if mode == "wide":
-            self.footer_left_block.pack(side="left", anchor="w")
-            self.footer_right_block.pack(side="right", anchor="e")
-        else:
-            self.footer_left_block.pack(side="top", anchor="center")
-            self.footer_right_block.pack(side="top", anchor="center", pady=(3, 0))
+        self.footer_right_block.pack(side="right", anchor="e")
 
     def select_save_folder(self) -> None:
         selected = filedialog.askdirectory(

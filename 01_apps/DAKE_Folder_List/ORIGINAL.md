@@ -13,7 +13,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - short_title: フォルダ一覧
 - category: ファイル / 一覧
 - status: available
-- version: 1.0.0
+- version: 1.0.1
 - price: 500円
 - distribution: GitHub ReleaseとBOOTHで配布する。
 - target_platform: Windows
@@ -78,7 +78,8 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
   "launcher_description": "フォルダ構成とファイル一覧を表示・コピー・保存します。",
   "site_title": "Dakeフォルダ一覧",
   "site_description": "指定フォルダの構成、ファイル名、拡張子、サイズ、更新日時を一覧化できるWindows向けアプリです。",
-  "update_summary": "READMEメタ情報とRelease本文を整備。スクリーンショットをassets/screenshot.webpに作成。",
+  "version": "1.0.1",
+  "update_summary": "フッター表記・ビルド設定・品質チェックを最新DAKE共通仕様へ更新しました。",
   "folder_name": "DAKE_Folder_List",
   "exe_name": "DakeFolder_List.exe",
   "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_Folder_List_v1.0.0",

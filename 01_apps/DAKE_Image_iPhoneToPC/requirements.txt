@@ -1,5 +1,5 @@
-Flask
-qrcode[pil]
-Pillow
-pillow-heif
-pyinstaller
+Flask==3.0.3
+qrcode==8.2
+pillow==12.3.0
+pillow-heif==1.4.0
+pyinstaller==6.19.0

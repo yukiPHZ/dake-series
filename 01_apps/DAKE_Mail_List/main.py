@@ -10,6 +10,7 @@ import queue
 import re
 import sys
 import threading
+import webbrowser
 from dataclasses import dataclass
 from datetime import datetime
 from email.header import decode_header, make_header
@@ -26,7 +27,8 @@ from native_ole_drop import APP_DATA_DIR, NativeOleDropRegistration, OleDropPayl
 
 APP_NAME = "Dakeメールリスト"
 WINDOW_TITLE = APP_NAME
-COPYRIGHT = "by Yukihiko Kikuta"
+KAITORI_APP_ID = "dake_mail_list"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_mail_list"
 
 UI_TEXT = {
     "main_title": "メールをCSVにする",
@@ -43,12 +45,9 @@ UI_TEXT = {
     "dialog_drop_error": ".msg ファイルをドロップしてください。",
     "dialog_dependency_error": "Windowsのドラッグ＆ドロップを初期化できませんでした。",
     "dialog_open_error": "保存フォルダを開けませんでした。",
-    "footer_left": "シンプルそれDAKEシリーズ",
-    "footer_caption": "止まらない、迷わない、すぐ終わる。",
-    "footer_link_1": "戸建買取査定",
-    "footer_link_2": "Instagram",
-    "footer_separator": "｜",
-    "footer_copyright": COPYRIGHT,
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
 }
 
 COLORS = {
@@ -921,67 +920,39 @@ class MailListApp:
     def build_footer(self, parent: tk.Frame) -> None:
         footer = tk.Frame(parent, bg=COLORS["base_bg"])
         footer.grid(row=4, column=0, sticky="ew", pady=(16, 0))
-        footer.grid_columnconfigure(0, weight=1)
-        footer.grid_columnconfigure(1, weight=1)
-
         self.footer_frame = footer
-        self.footer_left_text = (
-            f"{UI_TEXT['footer_left']} {UI_TEXT['footer_separator']} "
-            f"{UI_TEXT['footer_caption']}"
-        )
-        self.footer_right_text = (
-            f"{UI_TEXT['footer_link_1']} {UI_TEXT['footer_separator']} "
-            f"{UI_TEXT['footer_link_2']} {UI_TEXT['footer_separator']} "
-            f"{UI_TEXT['footer_copyright']}"
-        )
-        self.footer_left_label = tk.Label(
-            footer,
-            text=self.footer_left_text,
+
+        right = tk.Frame(footer, bg=COLORS["base_bg"])
+        right.pack(side="right")
+
+        kaitori_label = tk.Label(
+            right,
+            text=UI_TEXT["footer_kaitori"],
             font=self.fonts["footer"],
             fg=COLORS["muted"],
             bg=COLORS["base_bg"],
-            anchor="center",
+            cursor="hand2",
         )
-        self.footer_right_label = tk.Label(
-            footer,
-            text=self.footer_right_text,
+        kaitori_label.pack(side="left")
+        kaitori_label.bind("<Button-1>", lambda _event: webbrowser.open(KAITORI_URL))
+        kaitori_label.bind("<Enter>", lambda _event: kaitori_label.configure(fg=COLORS["accent"]))
+        kaitori_label.bind("<Leave>", lambda _event: kaitori_label.configure(fg=COLORS["muted"]))
+
+        tk.Label(
+            right,
+            text=UI_TEXT["footer_divider"],
             font=self.fonts["footer"],
             fg=COLORS["muted"],
             bg=COLORS["base_bg"],
-            anchor="center",
-        )
-        self.footer_mode = ""
-        self.root.bind("<Configure>", self.handle_footer_resize, add="+")
-        self.root.after_idle(lambda: self.apply_footer_layout(self.root.winfo_width()))
+        ).pack(side="left")
 
-    def handle_footer_resize(self, event: tk.Event) -> None:
-        if event.widget is self.root:
-            self.apply_footer_layout(event.width)
-
-    def apply_footer_layout(self, width: int) -> None:
-        required_width = (
-            self.footer_left_label.winfo_reqwidth()
-            + self.footer_right_label.winfo_reqwidth()
-            + 48
-        )
-        threshold = max(FOOTER_WIDE_THRESHOLD, required_width)
-        mode = "wide" if width >= threshold else "narrow"
-        if self.footer_mode == mode:
-            return
-        self.footer_mode = mode
-        self.footer_left_label.grid_forget()
-        self.footer_right_label.grid_forget()
-        if mode == "wide":
-            self.footer_left_label.configure(anchor="w", justify="left")
-            self.footer_right_label.configure(anchor="e", justify="right")
-            self.footer_left_label.grid(row=0, column=0, sticky="ew")
-            self.footer_right_label.grid(row=0, column=1, sticky="ew")
-            return
-
-        self.footer_left_label.configure(anchor="center", justify="center")
-        self.footer_right_label.configure(anchor="center", justify="center")
-        self.footer_left_label.grid(row=0, column=0, columnspan=2, sticky="ew")
-        self.footer_right_label.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(2, 0))
+        tk.Label(
+            right,
+            text=UI_TEXT["footer_author"],
+            font=self.fonts["footer"],
+            fg=COLORS["muted"],
+            bg=COLORS["base_bg"],
+        ).pack(side="left")
 
     def create_button(self, parent: tk.Widget, label: str, command, primary: bool) -> tk.Button:
         normal_bg = COLORS["accent"] if primary else COLORS["card_bg"]

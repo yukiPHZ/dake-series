@@ -43,11 +43,12 @@
 {
   "app_key": "dake_mansion_schedule",
   "display_name": "マンション工程表",
+  "version": "1.0.2",
   "launcher_title": "マンション工程表",
   "launcher_description": "管理会社提出用のA3横工程表を作成します。",
   "site_title": "マンション工程表",
   "site_description": "リフォーム許可申請用の工程表を、A3横PDFで作成します。",
-  "update_summary": "日本の祝日対応と手動休日工事の確認を追加",
+  "update_summary": "フッター表記を新仕様に統一し、ビルド構成を整理しました。",
   "folder_name": "DAKE_Mansion_Schedule",
   "exe_name": "DakeMansion_Schedule.exe",
   "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_Mansion_Schedule_v1.0.1",

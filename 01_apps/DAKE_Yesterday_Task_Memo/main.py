@@ -13,7 +13,8 @@ from tkinter import font as tkfont, messagebox
 
 APP_NAME = "Dake昨日タスクメモ"
 WINDOW_TITLE = "昨日タスクメモ"
-COPYRIGHT = "© 2026 しまりす不動産 / Vibe-Coded by Yukihiko Kikuta"
+KAITORI_APP_ID = "dake_yesterday_task_memo"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_yesterday_task_memo"
 
 UI_TEXT = {
     "main_title": "昨日を見る。今日を書く。",
@@ -36,17 +37,13 @@ UI_TEXT = {
     "dialog_clear_title": "確認",
     "dialog_clear_body": "今日のメモを空にします。よろしいですか？",
     "dialog_error_title": "確認してください",
-    "footer_left": "シンプルそれDAKEシリーズ",
-    "footer_catchcopy": "止まらない、迷わない、すぐ終わる。",
-    "footer_link_1": "戸建買取査定",
-    "footer_link_2": "Instagram",
-    "footer_separator": " ｜ ",
-    "footer_copyright": COPYRIGHT,
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
 }
 
 LINK_URLS = {
-    "footer_link_1": "https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74",
-    "footer_link_2": "https://www.instagram.com/kikuta.shimarisu_fudosan",
+    "footer_kaitori": KAITORI_URL,
 }
 
 COLORS = {
@@ -142,6 +139,9 @@ def find_icon_path() -> Path | None:
         base.parent.parent / "02_assets" / "dake_icon.ico",
         base.parent.parent.parent / "02_assets" / "dake_icon.ico",
     ]
+    bundle_dir = getattr(sys, "_MEIPASS", None)
+    if bundle_dir:
+        candidates.insert(0, Path(bundle_dir) / "dake_icon.ico")
     for candidate in candidates:
         try:
             resolved = candidate.resolve()
@@ -452,34 +452,19 @@ class YesterdayTaskMemoApp:
             child.destroy()
 
         if mode == "wide":
-            left = tk.Frame(self.footer, bg=COLORS["base_bg"])
-            left.pack(side="left")
-            self._footer_thought_line(left)
-
             right = tk.Frame(self.footer, bg=COLORS["base_bg"])
             right.pack(side="right")
             self._footer_link_line(right)
             return
 
-        thought = tk.Frame(self.footer, bg=COLORS["base_bg"])
-        thought.pack(anchor="center")
-        self._footer_thought_line(thought)
-
         links = tk.Frame(self.footer, bg=COLORS["base_bg"])
-        links.pack(anchor="center", pady=(4, 0))
+        links.pack(anchor="center")
         self._footer_link_line(links)
 
-    def _footer_thought_line(self, parent: tk.Widget) -> None:
-        self._footer_label(parent, UI_TEXT["footer_left"])
-        self._footer_label(parent, UI_TEXT["footer_separator"])
-        self._footer_label(parent, UI_TEXT["footer_catchcopy"])
-
     def _footer_link_line(self, parent: tk.Widget) -> None:
-        self._footer_link(parent, UI_TEXT["footer_link_1"], LINK_URLS["footer_link_1"])
-        self._footer_label(parent, UI_TEXT["footer_separator"])
-        self._footer_link(parent, UI_TEXT["footer_link_2"], LINK_URLS["footer_link_2"])
-        self._footer_label(parent, UI_TEXT["footer_separator"])
-        self._footer_label(parent, UI_TEXT["footer_copyright"])
+        self._footer_link(parent, UI_TEXT["footer_kaitori"], LINK_URLS["footer_kaitori"])
+        self._footer_label(parent, UI_TEXT["footer_divider"])
+        self._footer_label(parent, UI_TEXT["footer_author"])
 
     def _footer_label(self, parent: tk.Widget, text: str) -> None:
         tk.Label(

@@ -26,7 +26,8 @@ except Exception:
 
 APP_NAME = "PDFマーカー"
 WINDOW_TITLE = "PDFマーカー"
-COPYRIGHT = "© 2026 しまりす不動産 — Vibe-Coded by Yukihiko Kikuta"
+KAITORI_APP_ID = "dake_pdf_marker"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_pdf_marker"
 
 UI_TEXT = {
     "brand_series": "シンプルそれDAKEシリーズ",
@@ -46,12 +47,9 @@ UI_TEXT = {
     "status_error": "エラー",
     "empty_title": "PDFを追加してください",
     "empty_subtitle": "表示されたページ上をドラッグします。",
-    "footer_left": "シンプルそれDAKEシリーズ",
-    "footer_tagline": "止まらない、迷わない、すぐ終わる。",
-    "footer_link_1": "戸建買取査定",
-    "footer_link_2": "Instagram",
-    "footer_separator": " ｜ ",
-    "footer_copyright": COPYRIGHT,
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
     "dialog_open_title": "PDFを選択",
     "dialog_error_title": "エラー",
     "dialog_complete_title": "保存完了",
@@ -92,8 +90,7 @@ THEME = {
 }
 
 LINKS = {
-    "footer_link_1": "https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74",
-    "footer_link_2": "https://www.instagram.com/kikuta.shimarisu_fudosan",
+    "footer_kaitori": KAITORI_URL,
 }
 
 FONT_CANDIDATES = ("BIZ UDPGothic", "Yu Gothic UI", "Meiryo")
@@ -484,37 +481,21 @@ class PDFMarkerApp:
 
         self.footer = tk.Frame(bottom, bg=THEME["background"])
         self.footer.grid(row=1, column=0, sticky="ew", pady=(8, 0))
-        self.footer.grid_columnconfigure(0, weight=0)
-        self.footer.grid_columnconfigure(1, weight=1)
-        self.footer.grid_columnconfigure(2, weight=0)
-
-        footer_left_text = UI_TEXT["footer_left"] + UI_TEXT["footer_separator"] + UI_TEXT["footer_tagline"]
-        self.footer_left_label = tk.Label(
-            self.footer,
-            text=footer_left_text,
-            bg=THEME["background"],
-            fg=THEME["muted"],
-            font=self.small_font,
-            justify="left",
-            anchor="w",
-        )
-        self.footer_left_label.grid(row=0, column=0, sticky="w")
+        self.footer.grid_columnconfigure(0, weight=1)
 
         self.right_footer = tk.Frame(self.footer, bg=THEME["background"])
-        self.right_footer.grid(row=0, column=2, sticky="e")
-        self._make_footer_link(self.right_footer, "footer_link_1").grid(row=0, column=0, sticky="e")
-        self._make_footer_separator(self.right_footer).grid(row=0, column=1, sticky="e")
-        self._make_footer_link(self.right_footer, "footer_link_2").grid(row=0, column=2, sticky="e")
-        self._make_footer_separator(self.right_footer).grid(row=0, column=3, sticky="e")
-        self.footer_copyright_label = tk.Label(
+        self.right_footer.grid(row=0, column=0, sticky="e")
+        self._make_footer_link(self.right_footer, "footer_kaitori").grid(row=0, column=0, sticky="e")
+        self._make_footer_divider(self.right_footer).grid(row=0, column=1, sticky="e")
+        self.footer_author_label = tk.Label(
             self.right_footer,
-            text=UI_TEXT["footer_copyright"],
+            text=UI_TEXT["footer_author"],
             bg=THEME["background"],
             fg=THEME["muted"],
             font=self.small_font,
             anchor="e",
         )
-        self.footer_copyright_label.grid(row=0, column=4, sticky="e")
+        self.footer_author_label.grid(row=0, column=2, sticky="e")
         self._update_responsive_layout()
 
     def _make_button(self, parent: tk.Misc, text_key: str, command: object, primary: bool = False) -> tk.Button:
@@ -546,19 +527,19 @@ class PDFMarkerApp:
             parent,
             text=UI_TEXT[key],
             bg=THEME["background"],
-            fg=THEME["accent"],
+            fg=THEME["muted"],
             font=self.small_font,
             cursor="hand2",
         )
         label.bind("<Button-1>", lambda _event, link_key=key: self._open_link(link_key))
-        label.bind("<Enter>", lambda _event, item=label: item.configure(fg=THEME["accent_hover"]))
-        label.bind("<Leave>", lambda _event, item=label: item.configure(fg=THEME["accent"]))
+        label.bind("<Enter>", lambda _event, item=label: item.configure(fg=THEME["accent"]))
+        label.bind("<Leave>", lambda _event, item=label: item.configure(fg=THEME["muted"]))
         return label
 
-    def _make_footer_separator(self, parent: tk.Misc) -> tk.Label:
+    def _make_footer_divider(self, parent: tk.Misc) -> tk.Label:
         return tk.Label(
             parent,
-            text=UI_TEXT["footer_separator"],
+            text=UI_TEXT["footer_divider"],
             bg=THEME["background"],
             fg=THEME["muted"],
             font=self.small_font,
@@ -597,19 +578,9 @@ class PDFMarkerApp:
 
         self.footer_mode = next_footer_mode
         if next_footer_mode == "narrow":
-            self.footer.grid_columnconfigure(0, weight=1)
-            self.footer.grid_columnconfigure(1, weight=0)
-            self.footer.grid_columnconfigure(2, weight=1)
-            self.footer_left_label.configure(anchor="center", justify="center")
-            self.footer_left_label.grid_configure(row=0, column=0, columnspan=3, sticky="")
-            self.right_footer.grid_configure(row=1, column=0, columnspan=3, sticky="", pady=(2, 0))
+            self.right_footer.grid_configure(row=0, column=0, sticky="")
         else:
-            self.footer.grid_columnconfigure(0, weight=0)
-            self.footer.grid_columnconfigure(1, weight=1)
-            self.footer.grid_columnconfigure(2, weight=0)
-            self.footer_left_label.configure(anchor="w", justify="left")
-            self.footer_left_label.grid_configure(row=0, column=0, columnspan=1, sticky="w")
-            self.right_footer.grid_configure(row=0, column=2, columnspan=1, sticky="e", pady=(0, 0))
+            self.right_footer.grid_configure(row=0, column=0, sticky="e")
 
     def _setup_bindings(self) -> None:
         self.canvas.bind("<ButtonPress-1>", self._on_press)

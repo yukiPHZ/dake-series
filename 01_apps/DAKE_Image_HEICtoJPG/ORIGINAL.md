@@ -13,7 +13,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - short_title: HEIC→JPG変換
 - category: 画像
 - status: available
-- version: 1.0.0（Release URLより）
+- version: 1.0.1
 - price: 500円
 - distribution: GitHub Release / BOOTH / dakeapp.com（Storeは未確定）
 - target_platform: Windows
@@ -111,7 +111,8 @@ HEIC画像やフォルダを追加して、元画像と同じ場所へJPGを書�
   "launcher_description": "HEIC画像をJPGへ変換します。",
   "site_title": "HEIC→JPG変換",
   "site_description": "HEIC画像やフォルダを追加して、元画像と同じ場所へJPGを書き出せるWindows向けアプリです。",
-  "update_summary": "READMEメタ情報とRelease本文を整備。スクリーンショットをassets/screenshot.webpに作成。",
+  "version": "1.0.1",
+  "update_summary": "フッター表記・ビルド設定・品質チェックを最新DAKE共通仕様へ更新しました。",
   "folder_name": "DAKE_Image_HEICtoJPG",
   "exe_name": "DakeHEIC_JPG.exe",
   "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_Image_HEICtoJPG_v1.0.0",

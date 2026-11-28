@@ -13,7 +13,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - short_title: バックアップ
 - category: バックアップ / 保全
 - status: available
-- version: 1.0.0
+- version: 1.0.1
 - price: 500円
 - distribution: GitHub ReleaseとBOOTHで配布する。
 - target_platform: Windows
@@ -78,7 +78,8 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
   "launcher_description": "正本フォルダを、指定した避難先へ静かに残します。",
   "site_title": "Dakeバックアップ",
   "site_description": "ローカル正本フォルダを、指定した避難先フォルダへ一方向にコピー保存するWindows向けアプリです。",
-  "update_summary": "ローカル正本を削除伝播させずに残すバックアップアプリを追加しました。",
+  "version": "1.0.1",
+  "update_summary": "フッター導線を最新仕様へ更新し、ビルド構成と品質チェックを整備しました。",
   "folder_name": "DAKE_Backup",
   "exe_name": "DakeBackup.exe",
   "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_Backup_v1.0.0",

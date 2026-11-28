@@ -4,64 +4,70 @@ setlocal
 cd /d "%~dp0"
 del /q version_info.txt 2>nul
 
-set "APP_NAME=DakeSticky_Memo"
-set "DIST_DIR=dist"
-set "BUILD_DIR=build"
-set "SPEC_FILE=%APP_NAME%.spec"
-set "OUTPUT_EXE=%DIST_DIR%\%APP_NAME%.exe"
-set "DAKE_ICON=..\..\02_assets\dake_icon.ico"
+if exist build rmdir /s /q build
+if exist dist rmdir /s /q dist
+for %%F in (*.spec) do del /q "%%~fF"
 
-echo [1/3] Cleaning previous build artifacts...
-if exist "%BUILD_DIR%" rmdir /s /q "%BUILD_DIR%"
-if exist "%DIST_DIR%" rmdir /s /q "%DIST_DIR%"
-if exist "%SPEC_FILE%" del /q "%SPEC_FILE%"
-if exist "main.spec" del /q "main.spec"
+set "PYTHON_CMD="
 
-if exist "%BUILD_DIR%" goto :clean_error
-if exist "%DIST_DIR%" goto :clean_error
-
-echo [2/3] Building %APP_NAME%.exe...
-python ..\..\tools\generate_version_info.py --app-dir . --out version_info.txt
-if errorlevel 1 (
-    echo VersionInfo generation failed.
-    pause
-    exit /b 1
+if defined PYTHON_EXE (
+  if exist "%PYTHON_EXE%" set PYTHON_CMD="%PYTHON_EXE%"
 )
 
-pyinstaller --clean --noconfirm ^
- main.py ^
- --onefile ^
- --noconsole ^
- --name=%APP_NAME% ^
---paths=..\..\00_core ^
- --icon=..\..\02_assets\dake_icon.ico ^
---version-file version_info.txt ^
- --add-data "%DAKE_ICON%;."
-if errorlevel 1 goto :build_error
+if not defined PYTHON_CMD (
+  if exist "%~dp0.venv\Scripts\python.exe" set PYTHON_CMD="%~dp0.venv\Scripts\python.exe"
+)
 
-echo [3/3] Verifying output...
-if exist "%OUTPUT_EXE%" goto :success
+if not defined PYTHON_CMD (
+  where python > nul 2>&1
+  if %errorlevel%==0 set "PYTHON_CMD=python"
+)
+
+if not defined PYTHON_CMD (
+  where py > nul 2>&1
+  if %errorlevel%==0 set "PYTHON_CMD=py -3"
+)
+
+if not defined PYTHON_CMD (
+  echo Python executable was not found.
+  if not "%~1"=="--no-pause" pause
+  exit /b 1
+)
+
+%PYTHON_CMD% ..\..\tools\generate_version_info.py --app-dir . --out version_info.txt
+if errorlevel 1 (
+  echo VersionInfo generation failed.
+  if not "%~1"=="--no-pause" pause
+  exit /b 1
+)
+
+%PYTHON_CMD% -m PyInstaller ^
+  --noconfirm ^
+  --clean ^
+  --onefile ^
+  --windowed ^
+  --noconsole ^
+  --name=DakeSticky_Memo ^
+  --paths=..\..\00_core ^
+  --icon=..\..\02_assets\dake_icon.ico ^
+  --add-data "..\..\02_assets\dake_icon.ico;." ^
+  --version-file version_info.txt ^
+  main.py
+
+set "BUILD_RESULT=%ERRORLEVEL%"
+if not "%BUILD_RESULT%"=="0" (
+  echo Build failed.
+  if not "%~1"=="--no-pause" pause
+  exit /b %BUILD_RESULT%
+)
+
+if not exist "dist\DakeSticky_Memo.exe" (
+  echo Expected output dist\DakeSticky_Memo.exe was not found.
+  if not "%~1"=="--no-pause" pause
+  exit /b 1
+)
 
 echo.
-echo Build finished but %OUTPUT_EXE% was not found.
-goto :build_error
-
-:clean_error
-echo.
-echo Cleanup failed. A previous build folder or exe may still be in use.
-pause
-exit /b 1
-
-:build_error
-echo.
-echo Build failed.
-echo Expected output: %OUTPUT_EXE%
-pause
-exit /b 1
-
-:success
-echo.
-echo Build success.
-echo Output: %OUTPUT_EXE%
-pause
+echo Build complete: dist\DakeSticky_Memo.exe
+if not "%~1"=="--no-pause" pause
 exit /b 0

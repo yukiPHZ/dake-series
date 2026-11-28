@@ -1,74 +1,73 @@
 @echo off
-setlocal EnableExtensions
-
+chcp 65001 > nul
+setlocal
 cd /d "%~dp0"
 del /q version_info.txt 2>nul
 
 if exist build rmdir /s /q build
 if exist dist rmdir /s /q dist
-if exist *.spec del *.spec
+for %%F in (*.spec) do del /q "%%~fF"
 
-set "PYINSTALLER_CMD="
-set "PYINSTALLER_ARGS="
+set "PYTHON_CMD="
 
-where pyinstaller >nul 2>nul
-if %errorlevel%==0 (
-    set "PYINSTALLER_CMD=pyinstaller"
+if defined PYTHON_EXE (
+  if exist "%PYTHON_EXE%" set PYTHON_CMD="%PYTHON_EXE%"
 )
 
-if not defined PYINSTALLER_CMD (
-    where py >nul 2>nul
-    if %errorlevel%==0 (
-        py -3 -m PyInstaller --version >nul 2>nul
-        if %errorlevel%==0 (
-            set "PYINSTALLER_CMD=py"
-            set "PYINSTALLER_ARGS=-3 -m PyInstaller"
-        )
-    )
+if not defined PYTHON_CMD (
+  if exist "%~dp0.venv\Scripts\python.exe" set PYTHON_CMD="%~dp0.venv\Scripts\python.exe"
 )
 
-if not defined PYINSTALLER_CMD (
-    where python >nul 2>nul
-    if %errorlevel%==0 (
-        python -m PyInstaller --version >nul 2>nul
-        if %errorlevel%==0 (
-            set "PYINSTALLER_CMD=python"
-            set "PYINSTALLER_ARGS=-m PyInstaller"
-        )
-    )
+if not defined PYTHON_CMD (
+  where python > nul 2>&1
+  if %errorlevel%==0 set "PYTHON_CMD=python"
 )
 
-if not defined PYINSTALLER_CMD (
-    if exist "%USERPROFILE%\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe" (
-        "%USERPROFILE%\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe" -m PyInstaller --version >nul 2>nul
-        if %errorlevel%==0 (
-            set "PYINSTALLER_CMD=%USERPROFILE%\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe"
-            set "PYINSTALLER_ARGS=-m PyInstaller"
-        )
-    )
+if not defined PYTHON_CMD (
+  where py > nul 2>&1
+  if %errorlevel%==0 set "PYTHON_CMD=py -3"
 )
 
-if not defined PYINSTALLER_CMD (
-    echo PyInstaller was not found.
-    echo Install PyInstaller, then run build.bat again.
-    pause
-    exit /b 1
-)
-python ..\..\tools\generate_version_info.py --app-dir . --out version_info.txt
-if %errorlevel% neq 0 (
-    echo VersionInfo generation failed.
-    pause
-    exit /b 1
+if not defined PYTHON_CMD (
+  echo Python executable was not found.
+  if not "%~1"=="--no-pause" pause
+  exit /b 1
 )
 
-"%PYINSTALLER_CMD%" %PYINSTALLER_ARGS% ^
---onefile ^
---noconsole ^
---clean ^
---name DakeWork_Calendar ^
---paths=..\..\00_core ^
---icon=..\..\02_assets\dake_icon.ico ^
---version-file version_info.txt ^
-main.py
+%PYTHON_CMD% ..\..\tools\generate_version_info.py --app-dir . --out version_info.txt
+if errorlevel 1 (
+  echo VersionInfo generation failed.
+  if not "%~1"=="--no-pause" pause
+  exit /b 1
+)
 
-pause
+%PYTHON_CMD% -m PyInstaller ^
+  --noconfirm ^
+  --clean ^
+  --onefile ^
+  --windowed ^
+  --noconsole ^
+  --name=DakeWork_Calendar ^
+  --paths=..\..\00_core ^
+  --icon=..\..\02_assets\dake_icon.ico ^
+  --add-data "..\..\02_assets\dake_icon.ico;." ^
+  --version-file version_info.txt ^
+  main.py
+
+set "BUILD_RESULT=%ERRORLEVEL%"
+if not "%BUILD_RESULT%"=="0" (
+  echo Build failed.
+  if not "%~1"=="--no-pause" pause
+  exit /b %BUILD_RESULT%
+)
+
+if not exist "dist\DakeWork_Calendar.exe" (
+  echo Expected output dist\DakeWork_Calendar.exe was not found.
+  if not "%~1"=="--no-pause" pause
+  exit /b 1
+)
+
+echo.
+echo Build complete: dist\DakeWork_Calendar.exe
+if not "%~1"=="--no-pause" pause
+exit /b 0

@@ -13,7 +13,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - short_title: PDFここ見て
 - category: PDF
 - status: available
-- version: 未設定（既存ファイルに明示なし）
+- version: 1.0.1
 - price: 500円
 - distribution: GitHub Release / BOOTH / dakeapp.com / Store（Storeは未確定）
 - target_platform: Windows
@@ -123,11 +123,12 @@ PDFに赤い丸や矢印を付けて、確認してほしい箇所を伝えら�
 {
   "app_key": "dake_pdf_lookhere",
   "display_name": "DakePDFここ見て",
+  "version": "1.0.1",
   "launcher_title": "PDFここ見て",
   "launcher_description": "PDFに赤い丸と矢印を付けます。",
   "site_title": "DakePDFここ見て",
   "site_description": "PDFに赤い丸や矢印を付けて、確認してほしい箇所を伝えられるWindows向けアプリです。",
-  "update_summary": "READMEメタ情報とRelease本文を整備。スクリーンショットをassets/screenshot.webpに作成。",
+  "update_summary": "フッター表記を新仕様に統一し、ビルド構成を整理しました。",
   "folder_name": "DAKE_PDF_LookHere",
   "exe_name": "DakePDF_LookHere.exe",
   "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_LookHere_v1.0.0",

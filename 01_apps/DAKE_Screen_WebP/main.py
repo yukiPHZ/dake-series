@@ -25,7 +25,8 @@ except ImportError:
 
 APP_NAME = "DakeScreen_WebP"
 WINDOW_TITLE = "スクショ→WebP"
-COPYRIGHT = "© 2026 しまりす不動産 — Vibe-Coded by Yukihiko Kikuta"
+KAITORI_APP_ID = "dake_screen_webp"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_screen_webp"
 
 UI_TEXT = {
     "main_title": "スクショしてWebP保存",
@@ -53,12 +54,9 @@ UI_TEXT = {
     "error_invalid_size": "撮影できる大きさのウインドウが見つかりませんでした。前面に出してから、もう一度実行してください。",
     "error_capture_failed": "ウインドウを撮影できませんでした。前面に出してから、もう一度実行してください。",
     "error_save_failed": "画像を保存できませんでした。保存先フォルダを確認してください。",
-    "footer_series": "シンプルそれDAKEシリーズ",
-    "footer_phrase": "止まらない、迷わない、すぐ終わる。",
-    "footer_link_assessment": "戸建買取査定",
-    "footer_link_instagram": "Instagram",
-    "footer_separator": " ｜ ",
-    "footer_copyright": COPYRIGHT,
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
 }
 
 THEME = {
@@ -78,8 +76,7 @@ THEME = {
 }
 
 LINK_URLS = {
-    "assessment": "https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74",
-    "instagram": "https://www.instagram.com/kikuta.shimarisu_fudosan",
+    "footer_kaitori": KAITORI_URL,
 }
 
 STATUS_THEME = {
@@ -595,72 +592,27 @@ class ScreenWebPApp:
     def _build_footer(self, container: tk.Frame) -> None:
         self.footer = tk.Frame(container, bg=THEME["background"])
         self.footer.pack(fill="x", pady=(4, 0))
-        self.footer.grid_columnconfigure(0, weight=1)
-
-        self.footer_left = tk.Frame(self.footer, bg=THEME["background"])
-
-        footer_series = tk.Label(
-            self.footer_left,
-            text=UI_TEXT["footer_series"],
-            bg=THEME["background"],
-            fg=THEME["muted"],
-            font=(self.font_family, 8, "bold"),
-            anchor="w",
-        )
-        footer_series.pack(anchor="w")
-
-        footer_phrase = tk.Label(
-            self.footer_left,
-            text=UI_TEXT["footer_phrase"],
-            bg=THEME["background"],
-            fg=THEME["muted"],
-            font=(self.font_family, 8),
-            anchor="w",
-        )
-        footer_phrase.pack(anchor="w", pady=(2, 0))
 
         self.footer_right = tk.Frame(self.footer, bg=THEME["background"])
+        self.footer_right.pack(side="right", pady=(2, 2))
 
-        self._make_footer_link(self.footer_right, UI_TEXT["footer_link_assessment"], LINK_URLS["assessment"])
-        self._make_footer_text(self.footer_right, UI_TEXT["footer_separator"])
-        self._make_footer_link(self.footer_right, UI_TEXT["footer_link_instagram"], LINK_URLS["instagram"])
-        self._make_footer_text(self.footer_right, UI_TEXT["footer_separator"])
-        self._make_footer_text(self.footer_right, UI_TEXT["footer_copyright"])
-        self.footer.bind("<Configure>", lambda event: self._layout_footer(event.width))
-        self._layout_footer(WINDOW_MIN_SIZE[0])
-
-    def _layout_footer(self, width: int) -> None:
-        should_stack = width < 720
-        if self.footer_layout_stacked == should_stack:
-            return
-
-        self.footer_layout_stacked = should_stack
-        self.footer_left.grid_forget()
-        self.footer_right.grid_forget()
-
-        if should_stack:
-            self.footer.grid_columnconfigure(0, weight=1)
-            self.footer.grid_columnconfigure(1, weight=0)
-            self.footer_left.grid(row=0, column=0, sticky="", pady=(2, 4))
-            self.footer_right.grid(row=1, column=0, sticky="", pady=(0, 2))
-            return
-
-        self.footer.grid_columnconfigure(0, weight=1)
-        self.footer.grid_columnconfigure(1, weight=0)
-        self.footer_left.grid(row=0, column=0, sticky="w", pady=(2, 2))
-        self.footer_right.grid(row=0, column=1, sticky="e", pady=(2, 2))
+        self._make_footer_link(self.footer_right, UI_TEXT["footer_kaitori"], LINK_URLS["footer_kaitori"])
+        self._make_footer_text(self.footer_right, UI_TEXT["footer_divider"])
+        self._make_footer_text(self.footer_right, UI_TEXT["footer_author"])
 
     def _make_footer_link(self, parent: tk.Frame, label: str, url: str) -> None:
         link = tk.Label(
             parent,
             text=label,
             bg=THEME["background"],
-            fg=THEME["accent"],
-            font=(self.font_family, 8, "bold"),
+            fg=THEME["muted"],
+            font=(self.font_family, 8),
             cursor="hand2",
         )
         link.pack(side="left")
         link.bind("<Button-1>", lambda _event: webbrowser.open(url, new=2))
+        link.bind("<Enter>", lambda _event: link.configure(fg=THEME["accent"]))
+        link.bind("<Leave>", lambda _event: link.configure(fg=THEME["muted"]))
 
     def _make_footer_text(self, parent: tk.Frame, label: str) -> None:
         text = tk.Label(

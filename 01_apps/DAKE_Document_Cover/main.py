@@ -38,7 +38,8 @@ except Exception as exc:
 
 APP_NAME = "Dake書類送付状"
 WINDOW_TITLE = "書類送付状"
-COPYRIGHT = "© 2026 しまりす不動産 — Vibe-Coded by Yukihiko Kikuta"
+KAITORI_APP_ID = "dake_document_cover"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_document_cover"
 
 UI_TEXT = {
     "brand_series": "シンプルそれDAKEシリーズ",
@@ -80,12 +81,9 @@ UI_TEXT = {
     "message_busy_title": "処理中",
     "message_busy_body": "PDF作成が終わるまでお待ちください。",
     "message_open_folder_body": "OK後に保存先フォルダを開きます。",
-    "footer_left": "シンプルそれDAKEシリーズ",
-    "footer_subtitle": "止まらない、迷わない、すぐ終わる。",
-    "footer_link_1": "戸建買取査定",
-    "footer_link_2": "Instagram",
-    "footer_separator": " ｜ ",
-    "footer_copyright": COPYRIGHT,
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
     "honorific_company": "御中",
     "honorific_person": "様",
     "date_format": "{year}年{month}月{day}日",
@@ -143,8 +141,7 @@ COLORS = {
 }
 
 LINK_URLS = {
-    "footer_link_1": "https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74",
-    "footer_link_2": "https://www.instagram.com/kikuta.shimarisu_fudosan",
+    "footer_kaitori": KAITORI_URL,
 }
 
 CONFIG_NAME = "document_cover_config.json"
@@ -271,11 +268,16 @@ def set_windows_app_id() -> None:
 
 def find_icon_path() -> Path | None:
     base = app_dir()
-    candidates = [
+    candidates = []
+    bundle_dir = getattr(sys, "_MEIPASS", None)
+    if bundle_dir:
+        candidates.append(Path(bundle_dir) / "dake_icon.ico")
+    candidates.extend([
+        base / "dake_icon.ico",
         base / ".." / ".." / "02_assets" / "dake_icon.ico",
         base / ".." / ".." / ".." / "02_assets" / "dake_icon.ico",
         Path(__file__).resolve().parent / ".." / ".." / "02_assets" / "dake_icon.ico",
-    ]
+    ])
     for candidate in candidates:
         resolved = candidate.resolve()
         if resolved.exists():
@@ -401,7 +403,7 @@ def build_sender_lines(sender: dict[str, str]) -> list[str]:
     if sender["tel"]:
         contact_parts.append(f"{UI_TEXT['pdf_sender_tel']} {sender['tel']}")
     if contact_parts:
-        lines.append(UI_TEXT["footer_separator"].join(contact_parts))
+        lines.append(UI_TEXT["footer_divider"].join(contact_parts))
     if sender["email"]:
         lines.append(f"{UI_TEXT['pdf_sender_email']} {sender['email']}")
     return lines
@@ -895,17 +897,10 @@ class DocumentCoverApp:
         )
         self.status_label.grid(row=0, column=0, sticky="w")
 
-        self.footer_copy_frame = tk.Frame(lower, bg=COLORS["background"])
-        self.add_footer_label(self.footer_copy_frame, UI_TEXT["footer_left"])
-        self.add_footer_label(self.footer_copy_frame, UI_TEXT["footer_separator"])
-        self.add_footer_label(self.footer_copy_frame, UI_TEXT["footer_subtitle"])
-
         self.footer_links_frame = tk.Frame(lower, bg=COLORS["background"])
-        self.add_footer_link(self.footer_links_frame, "footer_link_1")
-        self.add_footer_label(self.footer_links_frame, UI_TEXT["footer_separator"])
-        self.add_footer_link(self.footer_links_frame, "footer_link_2")
-        self.add_footer_label(self.footer_links_frame, UI_TEXT["footer_separator"])
-        self.add_footer_label(self.footer_links_frame, UI_TEXT["footer_copyright"])
+        self.add_footer_link(self.footer_links_frame, "footer_kaitori")
+        self.add_footer_label(self.footer_links_frame, UI_TEXT["footer_divider"])
+        self.add_footer_label(self.footer_links_frame, UI_TEXT["footer_author"])
         self.update_footer_layout(self.root.winfo_width())
         self.root.bind("<Configure>", self.handle_root_configure, add="+")
 
@@ -1025,21 +1020,13 @@ class DocumentCoverApp:
             self.update_footer_layout(int(event.width))
 
     def update_footer_layout(self, width: int) -> None:
-        if self.footer_copy_frame is None or self.footer_links_frame is None:
+        if self.footer_links_frame is None:
             return
-        compact = width < 980
-        mode = "compact" if compact else "wide"
-        if self.footer_mode == mode:
+        if self.footer_mode == "canonical":
             return
-        self.footer_mode = mode
-        self.footer_copy_frame.grid_forget()
+        self.footer_mode = "canonical"
         self.footer_links_frame.grid_forget()
-        if compact:
-            self.footer_copy_frame.grid(row=1, column=0, columnspan=2, sticky="n", pady=(2, 0))
-            self.footer_links_frame.grid(row=2, column=0, columnspan=2, sticky="n", pady=(2, 0))
-        else:
-            self.footer_copy_frame.grid(row=1, column=0, sticky="w", pady=(2, 0))
-            self.footer_links_frame.grid(row=1, column=1, sticky="e", pady=(2, 0))
+        self.footer_links_frame.grid(row=0, column=1, sticky="e", pady=(2, 0))
 
     def select_save_folder(self) -> None:
         selected = filedialog.askdirectory(

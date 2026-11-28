@@ -13,7 +13,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - short_title: Dakeメールリスト
 - category: メール
 - status: available
-- version: 1.0.1
+- version: 1.0.2
 - price: 500円
 - distribution: GitHub Release / BOOTH / dakeapp.com（Storeは未確定）
 - target_platform: Windows
@@ -110,7 +110,7 @@ Outlookで受信したメールから、会社名・お名前・メールアド�
 - site_title: Dakeメールリスト
 - site_description: Outlookで選択した1通または複数メールを直接ドロップし、会社名・お名前・メールアドレスだけをCSVにする小さな実務ツールです。保存済みの.msgにも対応します。
 - launcher_description: Outlookのメールを直接ドロップしてCSVリストにします。
-- update_summary: Outlookメールの直接ドラッグ＆ドロップと複数メール処理に対応しました。
+- update_summary: フッター表記を新仕様に統一し、ビルド構成を整理しました。
 - BOOTH紹介文: Outlookで選択したメールを直接ドロップして、
 会社名・お名前・メールアドレスをCSVに整理します。
 
@@ -139,12 +139,12 @@ Outlookで受信したメールから、会社名・お名前・メールアド�
 {
   "app_key": "dake_mail_list",
   "display_name": "Dakeメールリスト",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "launcher_title": "メールリスト作成",
   "launcher_description": "Outlookのメールを直接ドロップしてCSVリストにします。",
   "site_title": "Dakeメールリスト",
   "site_description": "Outlookで選択した1通または複数メールを直接ドロップし、会社名・お名前・メールアドレスだけをCSVにする小さな実務ツールです。保存済みの.msgにも対応します。",
-  "update_summary": "Outlookメールの直接ドラッグ＆ドロップと複数メール処理に対応しました。",
+  "update_summary": "フッター表記を新仕様に統一し、ビルド構成を整理しました。",
   "folder_name": "DAKE_Mail_List",
   "exe_name": "DakeMail_List.exe",
   "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_Mail_List_v1.0.1",

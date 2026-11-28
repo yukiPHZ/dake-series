@@ -13,7 +13,8 @@ from typing import Any, Dict, Optional, Tuple
 
 APP_NAME = "Dake固都税計算"
 WINDOW_TITLE = "固都税計算"
-COPYRIGHT = "© 2026 しまりす不動産 — Vibe-Coded by Yukihiko Kikuta"
+KAITORI_APP_ID = "dake_price_fixedtax"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_price_fixedtax"
 
 UI_TEXT = {
     "main_title": "固定資産税・都市計画税を概算する",
@@ -50,12 +51,9 @@ UI_TEXT = {
     "error_invalid_number": "{field}は数字で入力してください",
     "error_negative": "{field}は0以上の数値を入力してください",
     "disclaimer": "入力値に基づく参考計算です。税務上の適正性を保証するものではありません。最終判断は税理士等の専門家に確認してください。",
-    "footer_left": "シンプルそれDAKEシリーズ",
-    "footer_subtitle": "止まらない、迷わない、すぐ終わる。",
-    "footer_link_1": "戸建買取査定",
-    "footer_link_2": "Instagram",
-    "footer_separator": " ｜ ",
-    "footer_copyright": COPYRIGHT,
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
     "button_copy_result": "計算結果をコピー",
     "copy_result_title": "固定資産税・都市計画税 概算結果",
     "copy_section_input": "【入力内容】",
@@ -74,8 +72,7 @@ UI_TEXT = {
 }
 
 LINK_URLS = {
-    "footer_link_1": "https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74",
-    "footer_link_2": "https://www.instagram.com/kikuta.shimarisu_fudosan",
+    "footer_kaitori": KAITORI_URL,
 }
 
 BG_COLOR = "#F6F7F9"
@@ -596,21 +593,12 @@ class FixedTaxApp(tk.Tk):
         footer = ttk.Frame(parent, style="App.TFrame", padding=(0, 8, 0, 0))
         footer.pack(fill="x")
 
-        thought_row = tk.Frame(footer, bg=BG_COLOR)
-        thought_row.pack(anchor="center")
-
-        self.add_footer_text(thought_row, UI_TEXT["footer_left"], font_size=8)
-        self.add_footer_text(thought_row, UI_TEXT["footer_separator"], font_size=8)
-        self.add_footer_text(thought_row, UI_TEXT["footer_subtitle"], font_size=8)
-
         link_row = tk.Frame(footer, bg=BG_COLOR)
-        link_row.pack(anchor="center", pady=(3, 0))
+        link_row.pack(anchor="center")
 
-        self.add_footer_link(link_row, "footer_link_1")
-        self.add_footer_text(link_row, UI_TEXT["footer_separator"], font_size=8)
-        self.add_footer_link(link_row, "footer_link_2")
-        self.add_footer_text(link_row, UI_TEXT["footer_separator"], font_size=8)
-        self.add_footer_text(link_row, UI_TEXT["footer_copyright"], font_size=8)
+        self.add_footer_link(link_row, "footer_kaitori")
+        self.add_footer_text(link_row, UI_TEXT["footer_divider"], font_size=8)
+        self.add_footer_text(link_row, UI_TEXT["footer_author"], font_size=8)
 
     def add_footer_text(self, parent: tk.Widget, text: str, *, font_size: int) -> None:
         label = tk.Label(

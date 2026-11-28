@@ -40,7 +40,8 @@ except Exception:
 
 APP_NAME = "DakePDF見る"
 WINDOW_TITLE = "DakePDF見る"
-COPYRIGHT = "© 2026 しまりす不動産 — Vibe-Coded by Yukihiko Kikuta"
+KAITORI_APP_ID = "dake_pdf_viewer"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_pdf_viewer"
 
 UI_TEXT = {
     "brand_series": "シンプルそれDAKEシリーズ",
@@ -94,18 +95,13 @@ UI_TEXT = {
     "page_count_format": "{count}",
     "modified_unknown": "-",
     "text_empty": "",
-    "footer_left": "シンプルそれDAKEシリーズ",
-    "footer_tagline": "止まらない、迷わない、すぐ終わる。",
-    "footer_tagline_separator": " / ",
-    "footer_link_1": "戸建買取査定",
-    "footer_link_2": "Instagram",
-    "footer_separator": " ｜ ",
-    "footer_copyright": COPYRIGHT,
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
 }
 
 LINK_URLS = {
-    "footer_link_1": "https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74",
-    "footer_link_2": "https://instagram.com/kikuta.shimarisu_fudosan",
+    "footer_kaitori": KAITORI_URL,
 }
 
 THEME = {
@@ -555,54 +551,29 @@ class DakePdfViewerApp:
 
         self.footer_container = ttk.Frame(bottom, style="TFrame")
         self.footer_container.pack(fill=tk.X, pady=(5, 0))
-        self.footer_left_frame = ttk.Frame(self.footer_container, style="TFrame")
         self.footer_right_frame = ttk.Frame(self.footer_container, style="TFrame")
 
-        footer_left_text = (
-            UI_TEXT["footer_left"] + UI_TEXT["footer_tagline_separator"] + UI_TEXT["footer_tagline"]
+        self.footer_kaitori = self.create_footer_link(
+            self.footer_right_frame,
+            UI_TEXT["footer_kaitori"],
+            LINK_URLS["footer_kaitori"],
         )
-        self.footer_left_label = ttk.Label(
-            self.footer_left_frame,
-            text=footer_left_text,
+        self.footer_divider = ttk.Label(
+            self.footer_right_frame,
+            text=UI_TEXT["footer_divider"],
             style="Muted.TLabel",
             font=(self.font_family, 9),
         )
-        self.footer_left_label.pack()
-
-        self.footer_link_1 = self.create_footer_link(
+        self.footer_author = ttk.Label(
             self.footer_right_frame,
-            UI_TEXT["footer_link_1"],
-            LINK_URLS["footer_link_1"],
-        )
-        self.footer_separator_1 = ttk.Label(
-            self.footer_right_frame,
-            text=UI_TEXT["footer_separator"],
-            style="Muted.TLabel",
-            font=(self.font_family, 9),
-        )
-        self.footer_link_2 = self.create_footer_link(
-            self.footer_right_frame,
-            UI_TEXT["footer_link_2"],
-            LINK_URLS["footer_link_2"],
-        )
-        self.footer_separator_2 = ttk.Label(
-            self.footer_right_frame,
-            text=UI_TEXT["footer_separator"],
-            style="Muted.TLabel",
-            font=(self.font_family, 9),
-        )
-        self.footer_copyright = ttk.Label(
-            self.footer_right_frame,
-            text=UI_TEXT["footer_copyright"],
+            text=UI_TEXT["footer_author"],
             style="Muted.TLabel",
             font=(self.font_family, 9),
         )
         for widget in (
-            self.footer_link_1,
-            self.footer_separator_1,
-            self.footer_link_2,
-            self.footer_separator_2,
-            self.footer_copyright,
+            self.footer_kaitori,
+            self.footer_divider,
+            self.footer_author,
         ):
             widget.pack(side=tk.LEFT)
         self.footer_container.bind("<Configure>", self.on_footer_configure)
@@ -635,16 +606,11 @@ class DakePdfViewerApp:
         if self.footer_narrow == narrow:
             return
         self.footer_narrow = narrow
-        self.footer_left_frame.pack_forget()
         self.footer_right_frame.pack_forget()
         if narrow:
-            self.footer_left_frame.pack(anchor=tk.CENTER)
-            self.footer_right_frame.pack(anchor=tk.CENTER, pady=(2, 0))
-            self.footer_left_label.configure(anchor=tk.CENTER)
+            self.footer_right_frame.pack(anchor=tk.CENTER)
         else:
-            self.footer_left_frame.pack(side=tk.LEFT, fill=tk.X, expand=True, anchor=tk.W)
             self.footer_right_frame.pack(side=tk.RIGHT, anchor=tk.E)
-            self.footer_left_label.configure(anchor=tk.W)
 
     def bind_events(self) -> None:
         self.tree.bind("<<TreeviewSelect>>", self.on_tree_select)

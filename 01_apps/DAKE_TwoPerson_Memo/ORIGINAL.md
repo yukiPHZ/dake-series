@@ -13,7 +13,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - short_title: Dake二人メモ
 - category: メモ
 - status: available
-- version: 未設定（既存ファイルに明示なし）
+- version: 1.0.1
 - price: 500円
 - distribution: GitHub Release / BOOTH / dakeapp.com / Store（Storeは未確定）
 - target_platform: Windows
@@ -129,9 +129,10 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
   "launcher_description": "2人で使う、ぶつからない共同メモ。",
   "site_title": "Dake二人メモ",
   "site_description": "右の人、左の人。互いのメモを奪わず、確認だけ返せる共同メモです。",
-  "update_summary": "同一LAN内で使える2人用メモを追加しました。",
+  "update_summary": "v1.0.1。新共通フッター・ビルド環境・品質検査に対応。",
   "folder_name": "DAKE_TwoPerson_Memo",
   "exe_name": "DakeTwoPerson_Memo.exe",
+  "version": "1.0.1",
   "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_TwoPerson_Memo_v1.0.0",
   "screenshot_path": "assets/screenshot.webp",
   "status": "available",

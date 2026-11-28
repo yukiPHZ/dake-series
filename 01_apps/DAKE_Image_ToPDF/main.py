@@ -32,7 +32,8 @@ except Exception:
 APP_NAME = "画像→PDF"
 WINDOW_TITLE = "画像→PDF"
 EXE_NAME = "DakeImageToPDF.exe"
-COPYRIGHT = "© 2026 しまりす不動産 — Vibe-Coded by Yukihiko Kikuta"
+KAITORI_APP_ID = "dake_image_topdf"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_image_topdf"
 FONT_NAME = "Yu Gothic UI"
 WINDOW_SIZE = "960x560"
 WINDOW_MIN_WIDTH = 960
@@ -46,8 +47,7 @@ CLI_SUPPORTED_EXTENSIONS = SUPPORTED_EXTENSIONS | {".tif", ".tiff"}
 RESET_DELAY_MS = 4500
 
 FOOTER_URLS = {
-    "assessment": "https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74",
-    "instagram": "https://instagram.com/kikuta.shimarisu_fudosan",
+    "footer_kaitori": KAITORI_URL,
 }
 
 THEME = {
@@ -106,12 +106,9 @@ UI_TEXT = {
     "file_type_all": "すべてのファイル",
     "save_folder_prefix": "保存先",
     "output_file_prefix": "出力ファイル",
-    "footer_left": "シンプルそれDAKEシリーズ",
-    "footer_left_suffix": " / 止まらない、迷わない、すぐ終わる。",
-    "footer_assessment": "戸建買取査定",
-    "footer_separator": " ｜ ",
-    "footer_instagram": "Instagram",
-    "footer_copyright": COPYRIGHT,
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
 }
 
 
@@ -316,9 +313,6 @@ class DakeImageToPdfApp:
 
     def _apply_window_icon(self) -> None:
         try:
-            if getattr(sys, "frozen", False):
-                return
-
             icon_path = get_common_icon_path().resolve()
             if icon_path.exists():
                 self.root.iconbitmap(default=str(icon_path))
@@ -436,35 +430,12 @@ class DakeImageToPdfApp:
         footer = tk.Frame(container, bg=THEME["bg"])
         footer.pack(fill="x", pady=(12, 0))
 
-        footer_left = tk.Frame(footer, bg=THEME["bg"])
-        footer_left.pack(side="left")
-
-        footer_left_label = tk.Label(
-            footer_left,
-            text=UI_TEXT["footer_left"],
-            bg=THEME["bg"],
-            fg=THEME["muted"],
-            font=(FONT_NAME, 9),
-        )
-        footer_left_label.pack(side="left")
-
-        footer_left_suffix = tk.Label(
-            footer_left,
-            text=UI_TEXT["footer_left_suffix"],
-            bg=THEME["bg"],
-            fg=THEME["muted"],
-            font=(FONT_NAME, 9),
-        )
-        footer_left_suffix.pack(side="left")
-
         footer_right = tk.Frame(footer, bg=THEME["bg"])
         footer_right.pack(side="right")
 
-        self._make_footer_label(footer_right, UI_TEXT["footer_assessment"], FOOTER_URLS["assessment"], True)
-        self._make_footer_label(footer_right, UI_TEXT["footer_separator"])
-        self._make_footer_label(footer_right, UI_TEXT["footer_instagram"], FOOTER_URLS["instagram"], True)
-        self._make_footer_label(footer_right, UI_TEXT["footer_separator"])
-        self._make_footer_label(footer_right, UI_TEXT["footer_copyright"])
+        self._make_footer_label(footer_right, UI_TEXT["footer_kaitori"], FOOTER_URLS["footer_kaitori"], True)
+        self._make_footer_label(footer_right, UI_TEXT["footer_divider"])
+        self._make_footer_label(footer_right, UI_TEXT["footer_author"])
 
         click_targets = [
             self.drop_area,
@@ -491,13 +462,15 @@ class DakeImageToPdfApp:
             parent,
             text=text,
             bg=THEME["bg"],
-            fg=THEME["muted"] if not clickable else THEME["text"],
+            fg=THEME["muted"],
             font=(FONT_NAME, 9),
             cursor="hand2" if clickable else "arrow",
         )
         label.pack(side="left")
         if clickable and url:
             label.bind("<Button-1>", lambda _event, link=url: webbrowser.open_new(link))
+            label.bind("<Enter>", lambda _event, widget=label: widget.configure(fg=THEME["accent"]))
+            label.bind("<Leave>", lambda _event, widget=label: widget.configure(fg=THEME["muted"]))
 
     def _register_drop_targets(self, widgets: list[tk.Widget]) -> None:
         if not DND_READY or not DND_FILES:
@@ -961,6 +934,14 @@ def resource_path(name: str) -> str:
 
 
 def get_common_icon_path() -> Path:
+    bundle_dir = getattr(sys, "_MEIPASS", None)
+    if bundle_dir:
+        bundled = Path(bundle_dir) / "dake_icon.ico"
+        if bundled.exists():
+            return bundled
+    exe_local = Path(sys.executable).resolve().parent / "dake_icon.ico"
+    if exe_local.exists():
+        return exe_local
     return Path(__file__).resolve().parent / ".." / ".." / "02_assets" / "dake_icon.ico"
 
 

@@ -13,7 +13,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - short_title: Dake価格按分
 - category: 計算
 - status: available
-- version: 1.0.0（Release URLより）
+- version: 1.0.1
 - price: 980円
 - distribution: GitHub Release / BOOTH / dakeapp.com（Storeは未確定）
 - target_platform: Windows
@@ -75,7 +75,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - site_title: Dake価格按分
 - site_description: 不動産売買価格を土地・建物の評価額比率で参考按分し、転記しやすい結果を表示するWindows向けアプリです。
 - launcher_description: 売買価格を土地・建物評価額比率で参考按分します。
-- update_summary: READMEメタ情報とRelease本文を整備。スクリーンショットをassets/screenshot.webpに作成。
+- update_summary: v1.0.1。新共通フッター・ビルド環境・品質検査に対応。
 - BOOTH紹介文: 売買価格を土地・建物評価額比率で参考按分します。
 
 ・不動産価格按分アプリ
@@ -104,9 +104,10 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
   "launcher_description": "売買価格を土地・建物評価額比率で参考按分します。",
   "site_title": "Dake価格按分",
   "site_description": "不動産売買価格を土地・建物の評価額比率で参考按分し、転記しやすい結果を表示するWindows向けアプリです。",
-  "update_summary": "READMEメタ情報とRelease本文を整備。スクリーンショットをassets/screenshot.webpに作成。",
+  "update_summary": "v1.0.1。新共通フッター・ビルド環境・品質検査に対応。",
   "folder_name": "DAKE_Price_Apportionment",
   "exe_name": "DakePrice_Apportionment.exe",
+  "version": "1.0.1",
   "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_Price_Apportionment_v1.0.0",
   "screenshot_path": "assets/screenshot.webp",
   "status": "available",

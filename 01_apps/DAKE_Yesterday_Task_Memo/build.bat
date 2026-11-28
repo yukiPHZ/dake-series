@@ -1,41 +1,73 @@
 @echo off
 chcp 65001 > nul
+setlocal
 cd /d "%~dp0"
-
-rmdir /s /q build 2>nul
-rmdir /s /q dist 2>nul
-del /q *.spec 2>nul
 del /q version_info.txt 2>nul
 
-set "PYINSTALLER=pyinstaller"
-where pyinstaller >nul 2>nul
-if errorlevel 1 (
-    if exist "%LocalAppData%\Programs\Python\Python312\Scripts\pyinstaller.exe" (
-        set "PYINSTALLER=%LocalAppData%\Programs\Python\Python312\Scripts\pyinstaller.exe"
-    )
+if exist build rmdir /s /q build
+if exist dist rmdir /s /q dist
+for %%F in (*.spec) do del /q "%%~fF"
+
+set "PYTHON_CMD="
+
+if defined PYTHON_EXE (
+  if exist "%PYTHON_EXE%" set PYTHON_CMD="%PYTHON_EXE%"
 )
 
-python ..\..\tools\generate_version_info.py --app-dir . --out version_info.txt
-if errorlevel 1 (
-    echo VersionInfo generation failed.
-    pause
-    exit /b 1
+if not defined PYTHON_CMD (
+  if exist "%~dp0.venv\Scripts\python.exe" set PYTHON_CMD="%~dp0.venv\Scripts\python.exe"
 )
 
-"%PYINSTALLER%" ^
---onefile ^
---noconsole ^
---clean ^
---paths=..\..\00_core ^
---icon=..\..\02_assets\dake_icon.ico ^
---version-file version_info.txt ^
---name DakeYesterday_Task_Memo ^
-main.py
-
-if errorlevel 1 (
-    echo Build failed.
-    pause
-    exit /b 1
+if not defined PYTHON_CMD (
+  where python > nul 2>&1
+  if %errorlevel%==0 set "PYTHON_CMD=python"
 )
 
-pause
+if not defined PYTHON_CMD (
+  where py > nul 2>&1
+  if %errorlevel%==0 set "PYTHON_CMD=py -3"
+)
+
+if not defined PYTHON_CMD (
+  echo Python executable was not found.
+  if not "%~1"=="--no-pause" pause
+  exit /b 1
+)
+
+%PYTHON_CMD% ..\..\tools\generate_version_info.py --app-dir . --out version_info.txt
+if errorlevel 1 (
+  echo VersionInfo generation failed.
+  if not "%~1"=="--no-pause" pause
+  exit /b 1
+)
+
+%PYTHON_CMD% -m PyInstaller ^
+  --noconfirm ^
+  --clean ^
+  --onefile ^
+  --windowed ^
+  --noconsole ^
+  --name=DakeYesterday_Task_Memo ^
+  --paths=..\..\00_core ^
+  --icon=..\..\02_assets\dake_icon.ico ^
+  --add-data "..\..\02_assets\dake_icon.ico;." ^
+  --version-file version_info.txt ^
+  main.py
+
+set "BUILD_RESULT=%ERRORLEVEL%"
+if not "%BUILD_RESULT%"=="0" (
+  echo Build failed.
+  if not "%~1"=="--no-pause" pause
+  exit /b %BUILD_RESULT%
+)
+
+if not exist "dist\DakeYesterday_Task_Memo.exe" (
+  echo Expected output dist\DakeYesterday_Task_Memo.exe was not found.
+  if not "%~1"=="--no-pause" pause
+  exit /b 1
+)
+
+echo.
+echo Build complete: dist\DakeYesterday_Task_Memo.exe
+if not "%~1"=="--no-pause" pause
+exit /b 0

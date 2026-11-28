@@ -2,23 +2,22 @@
 Dakeメール下書き
 
 # 価格案
-300円
+500円
 
 # 商品紹介文
-CSV名簿から、Outlookの個別下書きを作ります。
+CSVからOutlookの個別下書きだけ作ります。
 
-・Outlook下書き作成のみ
-・自動送信なし
-・件名、本文、添付ファイルに対応
-・送信前にOutlookで確認
-・Windows向け
+・Dakeメール下書き
+・CSV名簿からOutlook下書きを作成
+・件名・本文差し込みと添付に対応
+・送信機能なし
+・Windows向けexe
 
-送信を急がず、
-下書きだけを静かに整える道具です。
+実務の流れを、
+少し静かにするための道具です。
 
 # タグ
 メール
-Outlook
 Windows
 実務
 ツール
@@ -38,13 +37,8 @@ booth_ready/DakeMail_Draft.zip
 # GitHub Release
 https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_Mail_Draft_v1.0.0
 
-# DAKEシリーズ表記
-DAKEシリーズ / Dakeメール下書き
-
 # 注意事項
 Windows向けアプリです。
-Outlook下書き作成補助ツールです。
-メールの自動送信機能はありません。
 ご利用は自己責任でお願いいたします。
 大切なファイルは事前にバックアップを推奨します。
 本ソフトウェアの無断転載・再配布を禁止します。

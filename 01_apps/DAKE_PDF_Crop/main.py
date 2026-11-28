@@ -43,7 +43,8 @@ WINDOW_TITLE = "DakePDFトリミング"
 DISPLAY_NAME = "PDFトリミング"
 INTERNAL_FOLDER_NAME = "DAKE_PDF_Crop"
 EXE_NAME = "DakePDF_Crop.exe"
-COPYRIGHT = "© 2026 しまりす不動産 — Vibe-Coded by Yukihiko Kikuta"
+KAITORI_APP_ID = "dake_pdf_crop"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_pdf_crop"
 COMMON_ICON_RELATIVE = Path("..") / ".." / "02_assets" / "dake_icon.ico"
 COMMON_ICON_FILENAME = "dake_icon.ico"
 
@@ -99,12 +100,9 @@ UI_TEXT = {
     "error_open_folder_failed": "保存フォルダを開けませんでした。手動で確認してください。",
     "error_unknown_detail": "詳細: {detail}",
     "output_suffix": "_crop",
-    "footer_left": "シンプルそれDAKEシリーズ",
-    "footer_subtitle": "止まらない、迷わない、すぐ終わる。",
-    "footer_link_1": "戸建買取査定",
-    "footer_link_2": "Instagram",
-    "footer_separator": " ｜ ",
-    "footer_copyright": COPYRIGHT,
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
 }
 
 THEME = {
@@ -125,8 +123,7 @@ THEME = {
 }
 
 LINKS = {
-    "link_1": "https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74",
-    "link_2": "https://www.instagram.com/kikuta.shimarisu_fudosan",
+    "footer_kaitori": KAITORI_URL,
 }
 
 WINDOW_SIZE = "920x680"
@@ -493,26 +490,13 @@ class PdfCropApp:
 
         footer = tk.Frame(self.root, bg=THEME["background"])
         footer.grid(row=3, column=0, sticky="ew", padx=28, pady=(0, 18))
-        footer.grid_columnconfigure(1, weight=1)
-
-        left_block = tk.Frame(footer, bg=THEME["background"])
-        left_block.grid(row=0, column=0, sticky="w")
-        tk.Label(
-            left_block,
-            text=f"{UI_TEXT['footer_left']} / {UI_TEXT['footer_subtitle']}",
-            bg=THEME["background"],
-            fg=THEME["muted"],
-            font=(self.font_family, 8),
-            anchor="w",
-        ).pack(side="left")
+        footer.grid_columnconfigure(0, weight=1)
 
         right_block = tk.Frame(footer, bg=THEME["background"])
-        right_block.grid(row=0, column=1, sticky="e")
-        self.make_footer_link(right_block, UI_TEXT["footer_link_1"], LINKS["link_1"]).pack(side="left")
-        self.make_footer_text(right_block, UI_TEXT["footer_separator"]).pack(side="left")
-        self.make_footer_link(right_block, UI_TEXT["footer_link_2"], LINKS["link_2"]).pack(side="left")
-        self.make_footer_text(right_block, UI_TEXT["footer_separator"]).pack(side="left")
-        self.make_footer_text(right_block, UI_TEXT["footer_copyright"]).pack(side="left")
+        right_block.grid(row=0, column=0, sticky="e")
+        self.make_footer_link(right_block, UI_TEXT["footer_kaitori"], LINKS["footer_kaitori"]).pack(side="left")
+        self.make_footer_text(right_block, UI_TEXT["footer_divider"]).pack(side="left")
+        self.make_footer_text(right_block, UI_TEXT["footer_author"]).pack(side="left")
 
     def make_button(self, parent: tk.Misc, text: str, command: Any, variant: str) -> tk.Button:
         is_primary = variant == "primary"

@@ -30,7 +30,8 @@ except Exception:
 APP_NAME = "PDF→画像"
 APP_NAME_EN = "DakePDF to Images"
 WINDOW_TITLE = "PDF→画像"
-COPYRIGHT = "© 2026 しまりす不動産 — Vibe-Coded by Yukihiko Kikuta"
+KAITORI_APP_ID = "dake_pdf_toimages"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_pdf_toimages"
 INTERNAL_FOLDER_NAME = "DAKE_PDF_ToImages"
 CONFIG_FILE_NAME = "dake_pdf_to_images_config.json"
 
@@ -90,12 +91,9 @@ UI_TEXT = {
     "message_complete": "{success_count}件のPDFを画像に変換しました。\n保存先: {folder}",
     "message_complete_partial": "{success_count}件のPDFを画像に変換しました。\n保存先: {folder}\n\n保存できなかったPDF:\n{errors}",
     "message_complete_error": "画像への変換を完了できませんでした。\n\n対象:\n{errors}",
-    "footer_left": "シンプルそれDAKEシリーズ",
-    "footer_subtitle": "止まらない、迷わない、すぐ終わる。",
-    "footer_link_1": "戸建買取査定",
-    "footer_link_2": "Instagram",
-    "footer_separator": " ｜ ",
-    "footer_copyright": COPYRIGHT,
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
 }
 
 THEME = {
@@ -116,8 +114,7 @@ THEME = {
 }
 
 LINKS = {
-    "assessment": "https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74",
-    "instagram": "https://instagram.com/kikuta.shimarisu_fudosan",
+    "footer_kaitori": KAITORI_URL,
 }
 
 STATUS_COLORS = {
@@ -658,29 +655,17 @@ class App:
         self.footer.pack(fill="x", pady=(14, 0))
         self.footer_mode = None
 
-        self.footer_left = tk.Frame(self.footer, bg=THEME["background"])
         self.footer_right = tk.Frame(self.footer, bg=THEME["background"])
-
-        thought_text = f"{UI_TEXT['footer_left']}{UI_TEXT['footer_separator']}{UI_TEXT['footer_subtitle']}"
-        self.footer_thought = tk.Label(
-            self.footer_left,
-            text=thought_text,
-            bg=THEME["background"],
-            fg=THEME["muted"],
-            font=(self.font_family, 9),
-            anchor="w",
+        self.footer_kaitori = self._make_footer_link(
+            self.footer_right,
+            UI_TEXT["footer_kaitori"],
+            LINKS["footer_kaitori"],
         )
-        self.footer_thought.pack(side="left")
-
-        self.footer_link_1 = self._make_footer_link(self.footer_right, UI_TEXT["footer_link_1"], LINKS["assessment"])
-        self.footer_link_1.pack(side="left")
-        self._make_footer_separator(self.footer_right).pack(side="left")
-        self.footer_link_2 = self._make_footer_link(self.footer_right, UI_TEXT["footer_link_2"], LINKS["instagram"])
-        self.footer_link_2.pack(side="left")
-        self._make_footer_separator(self.footer_right).pack(side="left")
+        self.footer_kaitori.pack(side="left")
+        self._make_footer_divider(self.footer_right).pack(side="left")
         tk.Label(
             self.footer_right,
-            text=UI_TEXT["footer_copyright"],
+            text=UI_TEXT["footer_author"],
             bg=THEME["background"],
             fg=THEME["muted"],
             font=(self.font_family, 9),
@@ -701,10 +686,10 @@ class App:
         label.bind("<Leave>", lambda _event, item=label: item.configure(fg=THEME["muted"]))
         return label
 
-    def _make_footer_separator(self, parent: tk.Widget) -> tk.Label:
+    def _make_footer_divider(self, parent: tk.Widget) -> tk.Label:
         return tk.Label(
             parent,
-            text=UI_TEXT["footer_separator"],
+            text=UI_TEXT["footer_divider"],
             bg=THEME["background"],
             fg=THEME["muted"],
             font=(self.font_family, 9),
@@ -714,13 +699,10 @@ class App:
         if self.footer_mode == mode:
             return
         self.footer_mode = mode
-        self.footer_left.pack_forget()
         self.footer_right.pack_forget()
         if mode == "narrow":
-            self.footer_left.pack(anchor="center")
-            self.footer_right.pack(anchor="center", pady=(4, 0))
+            self.footer_right.pack(anchor="center")
         else:
-            self.footer_left.pack(side="left", fill="x", expand=True)
             self.footer_right.pack(side="right")
 
     def _handle_resize(self, event) -> None:

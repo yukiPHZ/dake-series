@@ -18,7 +18,8 @@ from tkinter import messagebox
 
 APP_NAME = "DakeGitメモ"
 WINDOW_TITLE = "DakeGitメモ"
-COPYRIGHT = "© 2026 しまりす不動産 / Vibe-Coded by Yukihiko Kikuta"
+KAITORI_APP_ID = "dake_git_memo"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_git_memo"
 
 UI_TEXT = {
     "app_title": APP_NAME,
@@ -45,17 +46,13 @@ UI_TEXT = {
     "changes_description": "選んだ時点から現在までの変更です。",
     "changes_empty": "変更はありません",
     "empty_line": "（空行）",
-    "footer_left": "シンプルそれDAKEシリーズ",
-    "footer_tagline": "止まらない、迷わない、すぐ終わる。",
-    "footer_link_1": "戸建買取査定",
-    "footer_link_2": "Instagram",
-    "footer_separator": " ｜ ",
-    "footer_copyright": COPYRIGHT,
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
 }
 
 LINK_URLS = {
-    "footer_link_1": "https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74",
-    "footer_link_2": "https://www.instagram.com/kikuta.shimarisu_fudosan",
+    "footer_kaitori": KAITORI_URL,
 }
 
 COLORS = {
@@ -560,38 +557,19 @@ class DakeGitMemoApp:
             child.destroy()
 
         if mode == "narrow":
-            thought_line = tk.Frame(self.footer, bg=COLORS["background"])
-            thought_line.pack(anchor="center")
-            self._footer_thought_line(thought_line)
-
             link_line = tk.Frame(self.footer, bg=COLORS["background"])
-            link_line.pack(anchor="center", pady=(4, 0))
+            link_line.pack(anchor="center")
             self._footer_link_line(link_line)
             return
 
-        self.footer.grid_columnconfigure(0, weight=0)
-        self.footer.grid_columnconfigure(1, weight=1)
-        self.footer.grid_columnconfigure(2, weight=0)
-
-        left = tk.Frame(self.footer, bg=COLORS["background"])
-        left.grid(row=0, column=0, sticky="w")
-        self._footer_thought_line(left)
-
         right = tk.Frame(self.footer, bg=COLORS["background"])
-        right.grid(row=0, column=2, sticky="e")
+        right.pack(side="right")
         self._footer_link_line(right)
 
-    def _footer_thought_line(self, parent: tk.Widget) -> None:
-        self._footer_text(parent, UI_TEXT["footer_left"])
-        self._footer_text(parent, UI_TEXT["footer_separator"])
-        self._footer_text(parent, UI_TEXT["footer_tagline"])
-
     def _footer_link_line(self, parent: tk.Widget) -> None:
-        self._footer_link(parent, "footer_link_1")
-        self._footer_text(parent, UI_TEXT["footer_separator"])
-        self._footer_link(parent, "footer_link_2")
-        self._footer_text(parent, UI_TEXT["footer_separator"])
-        self._footer_text(parent, UI_TEXT["footer_copyright"])
+        self._footer_link(parent, "footer_kaitori")
+        self._footer_text(parent, UI_TEXT["footer_divider"])
+        self._footer_text(parent, UI_TEXT["footer_author"])
 
     def _load_initial_text(self) -> None:
         self.suppress_text_event = True

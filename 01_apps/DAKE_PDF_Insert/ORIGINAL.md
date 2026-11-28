@@ -16,11 +16,11 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - folder_name: DAKE_PDF_Insert
 - exe_name: DakePDF_Insert.exe
 - category: PDF
-- status: draft
+- status: available
 - version: 1.0.0
-- payment_status: preparing
+- payment_status: stripe_ready
 - price: 500円
-- distribution: Store / BOOTH / dakeapp.com（Human Review合格後に公開反映）
+- distribution: Store / BOOTH / dakeapp.com（GitHub Releaseはタグ・履歴のみ）
 - target_platform: Windows
 
 ## 一言説明
@@ -188,18 +188,18 @@ PDF編集ソフトを開かずに、「このPDFの、このページとこの�
   "launcher_description": "元PDFの好きなページ間に、別のPDFを差し込みます。",
   "site_title": "DakePDF差し込み",
   "site_description": "元PDFの好きなページ間に、別のPDFを1ファイル差し込んで保存するWindows向け単機能アプリです。",
-  "update_summary": "v1.0.0: 描画エンジンをpypdfium2へ統一し、汎用500円設定・新共通フッター・品質検査・単体onefileビルドを整備。",
+  "update_summary": "v1.0.0: 正式出荷昇格（pypdfium2統一・汎用500円設定・新共通フッター・品質検査・単体onefileビルド）。",
   "folder_name": "DAKE_PDF_Insert",
   "exe_name": "DakePDF_Insert.exe",
   "version": "1.0.0",
   "release_url": "",
   "screenshot_path": "assets/screenshot.webp",
-  "status": "draft",
-  "show_in_launcher": false,
-  "show_on_site": false,
+  "status": "available",
+  "show_in_launcher": true,
+  "show_on_site": true,
   "app_type": "market",
   "completion_goal": "formal_release",
-  "payment_status": "unset"
+  "payment_status": "stripe_ready"
 }
 ```
 
@@ -214,8 +214,8 @@ PDF編集ソフトを開かずに、「このPDFの、このページとこの�
 ## booth_product生成用情報
 
 - 商品名: DakePDF差し込み
-- 価格案: 未設定
-- 商品紹介文: 元PDFの好きなページ間に、別のPDFを差し込んで保存します。
+- 価格案: 500円
+- 商品紹介文: 元PDFの好きなページ間に、別のPDFを1ファイル差し込んで保存するWindows向け単機能アプリです。
 - タグ:
   - PDF
   - Windows
@@ -224,19 +224,30 @@ PDF編集ソフトを開かずに、「このPDFの、このページとこの�
   - 仕事効率化
   - 軽量
   - シンプル
-- 商品画像: 未設定
-- 補助画像: 未設定
-- 作品ファイル: 未設定
+- 商品画像: assets/booth_thumbnail.jpg
+- 補助画像: assets/screenshot.jpg
+- 作品ファイル: booth_ready/DakePDF_Insert.zip
 - GitHub Release: 未設定
 - BOOTH URL: 未設定
 
+## Store表示用情報
+
+- 商品名: DakePDF差し込み
+- キャッチ: 元PDFの好きなページ間に、別のPDFを1ファイル差し込んで保存するWindows向け単機能アプリです。
+- 説明: 元PDFのサムネイルを見ながら差し込み位置を1か所選び、別PDFの全ページを差し込んだ新しいPDFとして保存します。元ファイルは変更せず、同名時は連番保存で上書きを防ぎます。
+- 価格: 500円
+- 画像: assets/booth_thumbnail.jpg
+- ダウンロード導線: Stripe Checkout Session検証後にprivate R2から自動ダウンロード
+- サポート方針: `DAKE_STORE_OPERATION_RULE.md` に準拠
+- Stripe Payment Link: https://buy.stripe.com/4gM9ATbw56879WE0bf0gw1l
+- Store販売状態: stripe_ready
+
 ## 配布・ダウンロード方針
 
-- GitHub Release: 未設定
-- BOOTH: 未設定
-- dakeapp.com: 未設定
-- Launcher: 未設定
-- Store: 未設定
+- GitHub Release: タグ・履歴管理のみ（有料バイナリは公開しない）
+- BOOTH: 並行販売（BOOTH URL登録待ち）
+- BOOTH配布zip: booth_ready/DakePDF_Insert.zip
+- Store配布導線: store.dakeapp.com（Stripe Payment Link + private R2自動配信）
 
 ## 免責・注意事項
 

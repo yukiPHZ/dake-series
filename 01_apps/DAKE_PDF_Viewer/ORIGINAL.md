@@ -13,7 +13,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - short_title: PDF見る
 - category: PDF
 - status: available
-- version: 未設定（既存ファイルに明示なし）
+- version: 1.0.1
 - price: 500円
 - distribution: GitHub Release / BOOTH / dakeapp.com / Store（Storeは未確定）
 - target_platform: Windows
@@ -123,11 +123,12 @@ PDFを探してすぐ確認する軽量ビューワーです。
 {
   "app_key": "dake_pdf_viewer",
   "display_name": "DakePDF見る",
+  "version": "1.0.1",
   "launcher_title": "PDF見る",
   "launcher_description": "PDFを探してすぐ確認する軽量ビューワーです。",
   "site_title": "DakePDF見る",
   "site_description": "フォルダ内PDFの一覧表示、ページ確認、拡大縮小に絞った軽量PDFビューワーです。",
-  "update_summary": "READMEメタ情報とRelease本文を整備。スクリーンショットをassets/screenshot.webpに作成。",
+  "update_summary": "フッター表記を新仕様に統一し、ビルド構成を整理しました。",
   "folder_name": "DAKE_PDF_Viewer",
   "exe_name": "DakePDF_Viewer.exe",
   "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Viewer_v1.0.0",

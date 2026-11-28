@@ -6,13 +6,15 @@ import ctypes
 import re
 import sys
 import tkinter as tk
+import webbrowser
 from pathlib import Path
 from tkinter import font as tkfont, messagebox
 
 
 APP_NAME = "Dakeメールアドレス整形"
 WINDOW_TITLE = "Dakeメールアドレス整形"
-COPYRIGHT = "© 2026 しまりす不動産 / Vibe-Coded by Yukihiko Kikuta"
+KAITORI_APP_ID = "dake_mail_address_format"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_mail_address_format"
 
 UI_TEXT = {
     "main_title": "Dakeメールアドレス整形",
@@ -31,6 +33,9 @@ UI_TEXT = {
     "dialog_no_address": "メールアドレスが見つかりませんでした。貼り付け内容を確認してください。",
     "dialog_copy_error": "コピーできませんでした。もう一度お試しください。",
     "launch_check_ok": "DAKE_Mail_Address_Format launch-check OK",
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
 }
 
 COLORS = {
@@ -85,6 +90,11 @@ def app_base_dir() -> Path:
 
 
 def find_icon_path() -> Path | None:
+    bundle_dir = getattr(sys, "_MEIPASS", None)
+    if bundle_dir:
+        bundled = Path(bundle_dir) / "dake_icon.ico"
+        if bundled.exists():
+            return bundled
     base = app_base_dir()
     candidates = [base, *base.parents]
     for parent in candidates[:5]:
@@ -216,6 +226,39 @@ class MailAddressFormatApp:
             bg=COLORS["background"],
             anchor="e",
         ).grid(row=0, column=3, sticky="e", padx=(14, 0))
+
+        footer = tk.Frame(outer, bg=COLORS["background"])
+        footer.grid(row=4, column=0, sticky="ew", pady=(12, 0))
+        footer_right = tk.Frame(footer, bg=COLORS["background"])
+        footer_right.pack(side="right")
+
+        kaitori_link = tk.Label(
+            footer_right,
+            text=UI_TEXT["footer_kaitori"],
+            font=(self.font_family, 8, "underline"),
+            fg=COLORS["muted"],
+            bg=COLORS["background"],
+            cursor="hand2",
+        )
+        kaitori_link.pack(side="left")
+        kaitori_link.bind("<Button-1>", lambda _event: webbrowser.open(KAITORI_URL, new=2))
+        kaitori_link.bind("<Enter>", lambda _event: kaitori_link.configure(fg=COLORS["accent"]))
+        kaitori_link.bind("<Leave>", lambda _event: kaitori_link.configure(fg=COLORS["muted"]))
+
+        tk.Label(
+            footer_right,
+            text=UI_TEXT["footer_divider"],
+            font=(self.font_family, 8),
+            fg=COLORS["muted"],
+            bg=COLORS["background"],
+        ).pack(side="left")
+        tk.Label(
+            footer_right,
+            text=UI_TEXT["footer_author"],
+            font=(self.font_family, 8),
+            fg=COLORS["muted"],
+            bg=COLORS["background"],
+        ).pack(side="left")
 
     def _create_text_panel(self, parent: tk.Widget, row: int, title: str, readonly: bool) -> tk.Text:
         panel = tk.Frame(

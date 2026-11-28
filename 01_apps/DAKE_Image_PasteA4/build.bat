@@ -1,36 +1,21 @@
 @echo off
 chcp 65001 > nul
+setlocal
 cd /d "%~dp0"
+del /q version_info.txt 2>nul
 
-set "APP_EXE=DakeImage_PasteA4.exe"
-set "PYINSTALLER_CMD="
+if exist build rmdir /s /q build
+if exist dist rmdir /s /q dist
+for %%F in (*.spec) do del /q "%%~fF"
+
 set "PYTHON_CMD="
 
-where pyinstaller > nul 2>&1
-if %errorlevel%==0 set "PYINSTALLER_CMD=pyinstaller"
-
-if not defined PYINSTALLER_CMD (
-  if defined PYTHON_EXE (
-    if exist "%PYTHON_EXE%" set "PYTHON_CMD=%PYTHON_EXE%"
-  )
+if defined PYTHON_EXE (
+  if exist "%PYTHON_EXE%" set PYTHON_CMD="%PYTHON_EXE%"
 )
 
-if not defined PYINSTALLER_CMD (
-  if not defined PYTHON_CMD (
-    where py > nul 2>&1
-    if %errorlevel%==0 set "PYTHON_CMD=py"
-  )
-)
-
-if not defined PYINSTALLER_CMD (
-  if not defined PYTHON_CMD (
-    where python > nul 2>&1
-    if %errorlevel%==0 set "PYTHON_CMD=python"
-  )
-)
-
-if not defined PYINSTALLER_CMD (
-  if defined PYTHON_CMD set "PYINSTALLER_CMD=%PYTHON_CMD% -m PyInstaller"
+if not defined PYTHON_CMD (
+  if exist "%~dp0.venv\Scripts\python.exe" set PYTHON_CMD="%~dp0.venv\Scripts\python.exe"
 )
 
 if not defined PYTHON_CMD (
@@ -38,45 +23,51 @@ if not defined PYTHON_CMD (
   if %errorlevel%==0 set "PYTHON_CMD=python"
 )
 
-rmdir /s /q build 2>nul
-rmdir /s /q dist 2>nul
-del /q *.spec 2>nul
-del /q version_info.txt 2>nul
+if not defined PYTHON_CMD (
+  where py > nul 2>&1
+  if %errorlevel%==0 set "PYTHON_CMD=py -3"
+)
 
-if not defined PYINSTALLER_CMD (
-  echo [ERROR] PyInstaller was not found.
-  goto :error
+if not defined PYTHON_CMD (
+  echo Python executable was not found.
+  if not "%~1"=="--no-pause" pause
+  exit /b 1
 )
 
 %PYTHON_CMD% ..\..\tools\generate_version_info.py --app-dir . --out version_info.txt
 if errorlevel 1 (
-    echo VersionInfo generation failed.
-    pause
-    exit /b 1
+  echo VersionInfo generation failed.
+  if not "%~1"=="--no-pause" pause
+  exit /b 1
 )
 
-%PYINSTALLER_CMD% ^
---onefile ^
---noconsole ^
---clean ^
---paths=..\..\00_core ^
---icon=..\..\02_assets\dake_icon.ico ^
---version-file version_info.txt ^
---name DakeImage_PasteA4 ^
-main.py
+%PYTHON_CMD% -m PyInstaller ^
+  --noconfirm ^
+  --clean ^
+  --onefile ^
+  --windowed ^
+  --noconsole ^
+  --name=DakeImage_PasteA4 ^
+  --paths=..\..\00_core ^
+  --icon=..\..\02_assets\dake_icon.ico ^
+  --add-data "..\..\02_assets\dake_icon.ico;." ^
+  --version-file version_info.txt ^
+  main.py
 
-if errorlevel 1 goto :error
-
-if not exist "dist\%APP_EXE%" (
-  echo [ERROR] dist\%APP_EXE% was not found.
-  goto :error
+set "BUILD_RESULT=%ERRORLEVEL%"
+if not "%BUILD_RESULT%"=="0" (
+  echo Build failed.
+  if not "%~1"=="--no-pause" pause
+  exit /b %BUILD_RESULT%
 )
 
-echo Build complete: dist\%APP_EXE%
-pause
+if not exist "dist\DakeImage_PasteA4.exe" (
+  echo Expected output dist\DakeImage_PasteA4.exe was not found.
+  if not "%~1"=="--no-pause" pause
+  exit /b 1
+)
+
+echo.
+echo Build complete: dist\DakeImage_PasteA4.exe
+if not "%~1"=="--no-pause" pause
 exit /b 0
-
-:error
-echo Build failed.
-pause
-exit /b 1

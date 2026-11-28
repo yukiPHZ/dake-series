@@ -1,1 +1,1 @@
-# This app uses Python standard library modules only.
+pyinstaller==6.19.0

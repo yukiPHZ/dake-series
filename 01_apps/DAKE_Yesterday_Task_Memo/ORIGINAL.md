@@ -13,7 +13,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - short_title: 昨日タスクメモ
 - category: メモ
 - status: available
-- version: 未設定（既存ファイルに明示なし）
+- version: 1.0.1
 - price: 500円
 - distribution: GitHub Release / BOOTH / dakeapp.com / Store（Storeは未確定）
 - target_platform: Windows
@@ -129,7 +129,8 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
   "launcher_description": "前営業日のメモを見ながら、今日やることを整理します。",
   "site_title": "Dake昨日タスクメモ",
   "site_description": "昨日のメモを、今日のタスクに変える実務メモです。",
-  "update_summary": "前営業日のメモを左に表示し、今日のメモを右で整理できるアプリを追加しました。",
+  "version": "1.0.1",
+  "update_summary": "フッター導線を最新仕様へ更新し、ビルド構成と品質チェックを整備しました。",
   "folder_name": "DAKE_Yesterday_Task_Memo",
   "exe_name": "DakeYesterday_Task_Memo.exe",
   "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_Yesterday_Task_Memo_v1.0.0",

@@ -12,7 +12,8 @@ from tkinter import font as tkfont
 
 APP_NAME = "Dake今年の注意点"
 WINDOW_TITLE = "今年の注意点"
-COPYRIGHT = "© 2026 しまりす不動産 — Vibe-Coded by Yukihiko Kikuta"
+KAITORI_APP_ID = "dake_year_notice"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_year_notice"
 
 UI_TEXT = {
     "main_title": "今年の注意点",
@@ -27,16 +28,13 @@ UI_TEXT = {
     "year_with_era_format": "{year}年（{era}）",
     "reiwa_first_year": "令和元年",
     "reiwa_year_format": "令和{year}年",
-    "footer_left": "シンプルそれDAKEシリーズ",
-    "footer_link_1": "戸建買取査定",
-    "footer_link_2": "Instagram",
-    "footer_separator": " ｜ ",
-    "footer_copyright": COPYRIGHT,
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
 }
 
 LINK_URLS = {
-    "footer_link_1": "https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74",
-    "footer_link_2": "https://www.instagram.com/kikuta.shimarisu_fudosan",
+    "footer_kaitori": KAITORI_URL,
 }
 
 FONT_FALLBACKS = ("BIZ UDPGothic", "Yu Gothic UI", "Meiryo", "TkDefaultFont")
@@ -264,20 +262,9 @@ class YearNoticeApp(tk.Tk):
         footer_row = tk.Frame(footer, bg=COLORS["background"])
         footer_row.pack(anchor="center")
 
-        self._add_footer_label(footer_row, UI_TEXT["footer_left"])
-        self._add_footer_label(footer_row, UI_TEXT["footer_separator"])
-        self._add_footer_link(footer_row, "footer_link_1")
-        self._add_footer_label(footer_row, UI_TEXT["footer_separator"])
-        self._add_footer_link(footer_row, "footer_link_2")
-
-        tk.Label(
-            footer,
-            text=UI_TEXT["footer_copyright"],
-            bg=COLORS["background"],
-            fg=COLORS["muted"],
-            font=(self.font_family, 8),
-            anchor="center",
-        ).pack(fill="x", pady=(4, 0))
+        self._add_footer_link(footer_row, "footer_kaitori")
+        self._add_footer_label(footer_row, UI_TEXT["footer_divider"])
+        self._add_footer_label(footer_row, UI_TEXT["footer_author"])
 
     def _add_footer_label(self, parent: tk.Widget, text: str) -> None:
         tk.Label(

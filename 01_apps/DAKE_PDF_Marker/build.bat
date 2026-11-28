@@ -1,63 +1,79 @@
 @echo off
+chcp 65001 > nul
 setlocal
+cd /d "%~dp0"
+del /q version_info.txt 2>nul
 
 if exist build rmdir /s /q build
 if exist dist rmdir /s /q dist
-del /q *.spec 2>nul
-del /q version_info.txt 2>nul
+for %%F in (*.spec) do del /q "%%~fF"
 
-set "BUNDLED_PY=%USERPROFILE%\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe"
-set "USE_BUNDLED_PY="
+set "PYTHON_CMD="
 
-if exist "%BUNDLED_PY%" (
-    "%BUNDLED_PY%" -m PyInstaller --version >nul 2>nul
-    if not errorlevel 1 set "USE_BUNDLED_PY=1"
+if defined PYTHON_EXE (
+  if exist "%PYTHON_EXE%" set PYTHON_CMD="%PYTHON_EXE%"
 )
 
-if defined USE_BUNDLED_PY (
-python ..\..\tools\generate_version_info.py --app-dir . --out version_info.txt
+if not defined PYTHON_CMD (
+  if exist "%~dp0.venv\Scripts\python.exe" set PYTHON_CMD="%~dp0.venv\Scripts\python.exe"
+)
+
+if not defined PYTHON_CMD (
+  where python > nul 2>&1
+  if %errorlevel%==0 set "PYTHON_CMD=python"
+)
+
+if not defined PYTHON_CMD (
+  where py > nul 2>&1
+  if %errorlevel%==0 set "PYTHON_CMD=py -3"
+)
+
+if not defined PYTHON_CMD (
+  echo Python executable was not found.
+  if not "%~1"=="--no-pause" pause
+  exit /b 1
+)
+
+%PYTHON_CMD% ..\..\tools\generate_version_info.py --app-dir . --out version_info.txt
 if errorlevel 1 (
-    echo VersionInfo generation failed.
-    pause
-    exit /b 1
+  echo VersionInfo generation failed.
+  if not "%~1"=="--no-pause" pause
+  exit /b 1
 )
 
-    "%BUNDLED_PY%" -m PyInstaller ^
-    --onefile ^
-    --noconsole ^
-    --clean ^
---paths=..\..\00_core ^
-    --icon=..\..\02_assets\dake_icon.ico ^
---version-file version_info.txt ^
-    --exclude-module pandas ^
-    --exclude-module numpy ^
-    --exclude-module openpyxl ^
-    --exclude-module lxml ^
-    --exclude-module PIL ^
-    --name DakePDF_Marker ^
-    main.py
-) else (
-python ..\..\tools\generate_version_info.py --app-dir . --out version_info.txt
-if errorlevel 1 (
-    echo VersionInfo generation failed.
-    pause
-    exit /b 1
+%PYTHON_CMD% -m PyInstaller ^
+  --noconfirm ^
+  --clean ^
+  --onefile ^
+  --windowed ^
+  --noconsole ^
+  --name=DakePDF_Marker ^
+  --paths=..\..\00_core ^
+  --icon=..\..\02_assets\dake_icon.ico ^
+  --add-data "..\..\02_assets\dake_icon.ico;." ^
+  --version-file version_info.txt ^
+  --collect-all=tkinterdnd2 ^
+  --exclude-module pandas ^
+  --exclude-module numpy ^
+  --exclude-module openpyxl ^
+  --exclude-module lxml ^
+  --exclude-module PIL ^
+  main.py
+
+set "BUILD_RESULT=%ERRORLEVEL%"
+if not "%BUILD_RESULT%"=="0" (
+  echo Build failed.
+  if not "%~1"=="--no-pause" pause
+  exit /b %BUILD_RESULT%
 )
 
-    pyinstaller ^
-    --onefile ^
-    --noconsole ^
-    --clean ^
---paths=..\..\00_core ^
-    --icon=..\..\02_assets\dake_icon.ico ^
---version-file version_info.txt ^
-    --exclude-module pandas ^
-    --exclude-module numpy ^
-    --exclude-module openpyxl ^
-    --exclude-module lxml ^
-    --exclude-module PIL ^
-    --name DakePDF_Marker ^
-    main.py
+if not exist "dist\DakePDF_Marker.exe" (
+  echo Expected output dist\DakePDF_Marker.exe was not found.
+  if not "%~1"=="--no-pause" pause
+  exit /b 1
 )
 
-exit /b %ERRORLEVEL%
+echo.
+echo Build complete: dist\DakePDF_Marker.exe
+if not "%~1"=="--no-pause" pause
+exit /b 0

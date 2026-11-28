@@ -1,104 +1,73 @@
 @echo off
-setlocal EnableExtensions
-
+chcp 65001 > nul
+setlocal
 cd /d "%~dp0"
-
-set "APP_EXE_NAME=Dake_AllStaff_Mail"
-set "ENTRY_FILE=main.py"
-set "ICON_FILE=..\..\02_assets\dake_icon.ico"
-set "VERSION_FILE=version_info.txt"
-set "PYTHON_EXE="
-
-if exist "build" rmdir /s /q "build"
-if exist "dist" rmdir /s /q "dist"
-del /q *.spec 2>nul
 del /q version_info.txt 2>nul
 
-if not exist "%ENTRY_FILE%" (
-    echo [ERROR] Missing %ENTRY_FILE%
-    pause
-    exit /b 1
+if exist build rmdir /s /q build
+if exist dist rmdir /s /q dist
+for %%F in (*.spec) do del /q "%%~fF"
+
+set "PYTHON_CMD="
+
+if defined PYTHON_EXE (
+  if exist "%PYTHON_EXE%" set PYTHON_CMD="%PYTHON_EXE%"
 )
 
-if not exist "%ICON_FILE%" (
-    echo [ERROR] Missing %ICON_FILE%
-    pause
-    exit /b 1
+if not defined PYTHON_CMD (
+  if exist "%~dp0.venv\Scripts\python.exe" set PYTHON_CMD="%~dp0.venv\Scripts\python.exe"
 )
 
-where pyinstaller >nul 2>nul
-if %errorlevel%==0 (
-python ..\..\tools\generate_version_info.py --app-dir . --out version_info.txt
+if not defined PYTHON_CMD (
+  where python > nul 2>&1
+  if %errorlevel%==0 set "PYTHON_CMD=python"
+)
+
+if not defined PYTHON_CMD (
+  where py > nul 2>&1
+  if %errorlevel%==0 set "PYTHON_CMD=py -3"
+)
+
+if not defined PYTHON_CMD (
+  echo Python executable was not found.
+  if not "%~1"=="--no-pause" pause
+  exit /b 1
+)
+
+%PYTHON_CMD% ..\..\tools\generate_version_info.py --app-dir . --out version_info.txt
 if errorlevel 1 (
     echo VersionInfo generation failed.
-    pause
+    if not "%~1"=="--no-pause" pause
     exit /b 1
 )
 
-    pyinstaller ^
-    --onefile ^
-    --noconsole ^
-    --clean ^
---paths=..\..\00_core ^
-    --icon=..\..\02_assets\dake_icon.ico ^
---version-file version_info.txt ^
-    --version-file=version_info.txt ^
-    --name Dake_AllStaff_Mail ^
-    main.py
-    goto AFTER_BUILD
+%PYTHON_CMD% -m PyInstaller ^
+  --noconfirm ^
+  --clean ^
+  --onefile ^
+  --windowed ^
+  --noconsole ^
+  --name=Dake_AllStaff_Mail ^
+  --paths=..\..\00_core ^
+  --icon=..\..\02_assets\dake_icon.ico ^
+  --add-data "..\..\02_assets\dake_icon.ico;." ^
+  --version-file version_info.txt ^
+  main.py
+
+set "BUILD_RESULT=%ERRORLEVEL%"
+if not "%BUILD_RESULT%"=="0" (
+  echo Build failed.
+  if not "%~1"=="--no-pause" pause
+  exit /b %BUILD_RESULT%
 )
 
-where python >nul 2>nul
-if %errorlevel%==0 set "PYTHON_EXE=python"
-
-if not defined PYTHON_EXE (
-    where py >nul 2>nul
-    if %errorlevel%==0 set "PYTHON_EXE=py -3"
+if not exist "dist\Dake_AllStaff_Mail.exe" (
+  echo Expected output dist\Dake_AllStaff_Mail.exe was not found.
+  if not "%~1"=="--no-pause" pause
+  exit /b 1
 )
 
-if not defined PYTHON_EXE (
-    if exist "%USERPROFILE%\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe" (
-        set "PYTHON_EXE=%USERPROFILE%\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe"
-    )
-)
-
-if not defined PYTHON_EXE (
-    echo [ERROR] Python or PyInstaller was not found.
-    pause
-    exit /b 1
-)
-
-python ..\..\tools\generate_version_info.py --app-dir . --out version_info.txt
-if errorlevel 1 (
-    echo VersionInfo generation failed.
-    pause
-    exit /b 1
-)
-
-%PYTHON_EXE% -m PyInstaller ^
---onefile ^
---noconsole ^
---clean ^
---paths=..\..\00_core ^
---icon=..\..\02_assets\dake_icon.ico ^
---version-file version_info.txt ^
---version-file=version_info.txt ^
---name Dake_AllStaff_Mail ^
-main.py
-
-:AFTER_BUILD
-if errorlevel 1 (
-    echo [ERROR] PyInstaller build failed.
-    pause
-    exit /b 1
-)
-
-if not exist "dist\%APP_EXE_NAME%.exe" (
-    echo [ERROR] Build finished, but exe was not found.
-    pause
-    exit /b 1
-)
-
-echo [SUCCESS] dist\%APP_EXE_NAME%.exe
-
-pause
+echo.
+echo Build complete: dist\Dake_AllStaff_Mail.exe
+if not "%~1"=="--no-pause" pause
+exit /b 0

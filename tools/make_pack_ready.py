@@ -198,9 +198,9 @@ def source_app(folder: str) -> SourceApp:
     if result.status != "available":
         result.missing.append("status_available")
     if not result.release_url:
-        result.missing.append("release_url")
+        result.warnings.append("release_url empty")
     if not result.booth_url:
-        result.missing.append("booth_url")
+        result.warnings.append("booth_url empty")
     zip_path, warnings = choose_source_zip(app_dir)
     result.warnings.extend(warnings)
     if zip_path is None:
@@ -450,9 +450,39 @@ def build_manifest(pack_dir: Path, meta: dict[str, Any], sources: list[SourceApp
     return manifest
 
 
+def collect_pack_third_party_notices(pack_dir: Path, sources: list[SourceApp], dry_run: bool, generated: list[str]) -> tuple[Path | None, list[tuple[Path, str]]]:
+    sections: list[str] = []
+    license_entries: dict[str, Path] = {}
+    for source in sources:
+        app_dir = APPS_DIR / source.folder
+        notice_file = app_dir / "THIRD_PARTY_NOTICES.txt"
+        if notice_file.is_file():
+            sections.extend([f"=== {source.display_name or source.folder} ({source.folder}) ===", read_text(notice_file).strip(), ""])
+        licenses_dir = app_dir / "third_party_licenses"
+        if licenses_dir.is_dir():
+            for path in sorted(licenses_dir.rglob("*")):
+                if path.is_file() and not path.is_symlink():
+                    rel = path.relative_to(licenses_dir).as_posix()
+                    license_entries.setdefault(rel, path)
+    if not sections and not license_entries:
+        return None, []
+    ready_dir = pack_dir / READY_DIR_NAME
+    notice_out = ready_dir / "THIRD_PARTY_NOTICES.txt"
+    header = [
+        f"{pack_dir.name} - Third-Party Notices",
+        "",
+        "本パック収録アプリで使用している主なサードパーティライブラリのライセンス表記です。",
+        "原文ライセンスファイルは third_party_licenses/ 配下に収録しています。",
+        "",
+    ]
+    write_text(notice_out, "\n".join(header + sections), dry_run, generated)
+    return notice_out, [(src, f"third_party_licenses/{rel}") for rel, src in sorted(license_entries.items())]
+
+
 def make_pack_zip(pack_dir: Path, sources: list[SourceApp], dry_run: bool, generated: list[str]) -> Path:
     ready_dir = pack_dir / READY_DIR_NAME
     zip_path = ready_dir / f"{pack_dir.name}.zip"
+    notice_out, license_files = collect_pack_third_party_notices(pack_dir, sources, dry_run, generated)
     generated.append(str(zip_path.relative_to(ROOT)))
     if dry_run:
         return zip_path
@@ -460,6 +490,10 @@ def make_pack_zip(pack_dir: Path, sources: list[SourceApp], dry_run: bool, gener
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         archive.write(ready_dir / "README.txt", "README.txt")
         archive.write(ready_dir / "注意事項.txt", "注意事項.txt")
+        if notice_out is not None and notice_out.is_file():
+            archive.write(notice_out, "THIRD_PARTY_NOTICES.txt")
+        for src_path, arc_name in license_files:
+            archive.write(src_path, arc_name)
         for source in sources:
             if source.zip_path is None:
                 continue

@@ -13,7 +13,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - short_title: ずっとメモ
 - category: メモ
 - status: available
-- version: 未設定（既存ファイルに明示なし）
+- version: 1.0.1
 - price: 500円
 - distribution: GitHub Release / BOOTH / dakeapp.com / Store（Storeは未確定）
 - target_platform: Windows
@@ -127,7 +127,8 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
   "launcher_description": "1本のメモを、列に流して見渡します。",
   "site_title": "Dakeずっとメモ",
   "site_description": "長くなったメモを、列に流して見渡せる単機能メモです。",
-  "update_summary": "1本の長文メモを段組表示できるメモアプリを追加しました。",
+  "version": "1.0.1",
+  "update_summary": "フッター表記・ビルド設定・品質チェックを最新DAKE共通仕様へ更新しました。",
   "folder_name": "DAKE_Column_Memo",
   "exe_name": "DakeColumn_Memo.exe",
   "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_Column_Memo_v1.0.0",

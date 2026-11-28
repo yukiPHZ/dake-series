@@ -17,7 +17,8 @@ from tkinter import font as tkfont
 APP_NAME = "Dake全社員メール起動"
 WINDOW_TITLE = "Dake全社員メール起動"
 DISPLAY_NAME = "全社員メール"
-COPYRIGHT = "© 2026 しまりす不動産 — Vibe-Coded by Yukihiko Kikuta"
+KAITORI_APP_ID = "dake_mail_allstaff"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_mail_allstaff"
 
 UI_TEXT = {
     "main_title": "全社員宛メールを開く",
@@ -46,11 +47,9 @@ UI_TEXT = {
     "error_no_to": "宛先が未設定です。宛先設定を確認してください。",
     "error_save_no_to": "TOを1件以上入力してから保存してください。",
     "launch_check_ok": "DAKE_Mail_AllStaff launch-check OK",
-    "footer_left": "シンプルそれDAKEシリーズ ｜ 止まらない、迷わない、すぐ終わる。",
-    "footer_link_1": "戸建買取査定",
-    "footer_link_2": "Instagram",
-    "footer_separator": " ｜ ",
-    "footer_copyright": COPYRIGHT,
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
 }
 
 COLORS = {
@@ -67,8 +66,7 @@ COLORS = {
 }
 
 LINK_URLS = {
-    "footer_link_1": "https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74",
-    "footer_link_2": "https://www.instagram.com/kikuta.shimarisu_fudosan",
+    "footer_kaitori": KAITORI_URL,
 }
 
 CONFIG_FILE_NAME = "Dake_AllStaff_Mail_config.json"
@@ -233,10 +231,15 @@ class AllStaffMailApp:
 
     def apply_window_icon(self) -> None:
         base_dir = get_application_directory()
-        candidate_paths = [
+        candidate_paths: list[Path] = []
+        bundle_dir = getattr(sys, "_MEIPASS", None)
+        if bundle_dir:
+            candidate_paths.append(Path(bundle_dir) / "dake_icon.ico")
+        candidate_paths.extend([
+            base_dir / "dake_icon.ico",
             (base_dir / ICON_RELATIVE_PATH).resolve(),
             (base_dir.parent / ICON_RELATIVE_PATH).resolve(),
-        ]
+        ])
 
         for icon_path in candidate_paths:
             if not icon_path.exists():
@@ -504,22 +507,12 @@ class AllStaffMailApp:
         footer = tk.Frame(parent, bg=COLORS["background"])
         footer.pack(fill="x", pady=(14, 0))
 
-        tk.Label(
-            footer,
-            text=UI_TEXT["footer_left"],
-            font=self.fonts["footer"],
-            fg=COLORS["muted"],
-            bg=COLORS["background"],
-        ).pack()
-
         footer_links = tk.Frame(footer, bg=COLORS["background"])
-        footer_links.pack(pady=(5, 0))
+        footer_links.pack(side="right")
 
-        self.create_footer_link(footer_links, "footer_link_1")
-        self.create_footer_text(footer_links, "footer_separator")
-        self.create_footer_link(footer_links, "footer_link_2")
-        self.create_footer_text(footer_links, "footer_separator")
-        self.create_footer_text(footer_links, "footer_copyright")
+        self.create_footer_link(footer_links, "footer_kaitori")
+        self.create_footer_text(footer_links, "footer_divider")
+        self.create_footer_text(footer_links, "footer_author")
 
     def create_footer_link(self, parent: tk.Widget, text_key: str) -> None:
         label = tk.Label(

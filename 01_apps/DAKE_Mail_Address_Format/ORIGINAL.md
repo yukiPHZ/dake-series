@@ -13,7 +13,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - short_title: Dakeメールアドレス整形
 - category: メール
 - status: available
-- version: 未設定（既存ファイルに明示なし）
+- version: 1.0.1
 - price: 500円
 - distribution: GitHub Release / BOOTH / dakeapp.com / Store（Storeは未確定）
 - target_platform: Windows
@@ -128,7 +128,8 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
   "launcher_description": "貼り付けたメールアドレスを、カンマ区切りに整えます。",
   "site_title": "Dakeメールアドレス整形",
   "site_description": "名前付き表記、改行、セミコロン混在のメールアドレスをまとめて整形します。",
-  "update_summary": "メールアドレスの貼り付け整形に対応",
+  "version": "1.0.1",
+  "update_summary": "フッター導線を最新仕様へ更新し、ビルド構成と品質チェックを整備しました。",
   "folder_name": "DAKE_Mail_Address_Format",
   "exe_name": "DakeMail_Address_Format.exe",
   "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_Mail_Address_Format_v1.0.0",

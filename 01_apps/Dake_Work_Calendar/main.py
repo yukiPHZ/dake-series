@@ -20,7 +20,9 @@ from tkinter import filedialog, font as tkfont, messagebox, ttk
 
 APP_NAME = "Dake工程カレンダー"
 WINDOW_TITLE = "工程カレンダー"
-COPYRIGHT = "© 2026 しまりす不動産 — Vibe-Coded by Yukihiko Kikuta"
+COPYRIGHT = "© Yukihiko Kikuta / PEAKHEADZ"
+KAITORI_APP_ID = "dake_work_calendar"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_work_calendar"
 
 UI_TEXT = {
     "display_name": "工程カレンダー",
@@ -55,11 +57,9 @@ UI_TEXT = {
     "error_date_order": "終了日は開始日以降の日付にしてください。",
     "error_save_folder": "保存先フォルダを選択してください。",
     "error_reportlab_missing": "PDF生成に必要な reportlab が見つかりません。reportlab をインストールしてください。",
-    "footer_left": "シンプルそれDAKEシリーズ ｜ 止まらない、迷わない、すぐ終わる。",
-    "footer_link_1": "戸建買取査定",
-    "footer_link_2": "Instagram",
-    "footer_separator": " ｜ ",
-    "footer_copyright": COPYRIGHT,
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
     "pdf_site_placeholder": "現場名未入力",
     "pdf_title_template": "{site}",
     "pdf_date_template": "{month}/{day}",
@@ -107,8 +107,7 @@ HEADER_BREAKPOINT = 920
 DAYS_PER_ROW = 7
 
 LINK_TARGETS = {
-    "link_1": "https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74",
-    "link_2": "https://www.instagram.com/kikuta.shimarisu_fudosan",
+    "footer_kaitori": KAITORI_URL,
 }
 
 COLORS = {
@@ -552,7 +551,7 @@ def generate_pdf(request: PdfRequest) -> Path:
     pdf.drawRightString(page_width - margin_x, 65, contact_text)
     pdf.setFont(font_name, 7.4)
     pdf.setFillColor(color_hex(PDF_COLORS["muted"]))
-    pdf.drawString(margin_x, 49, UI_TEXT["footer_left"])
+    pdf.drawString(margin_x, 49, f"{APP_NAME}  {COPYRIGHT}")
     pdf.showPage()
 
     pdf.save()
@@ -814,10 +813,9 @@ class WorkCalendarApp:
 
     def footer_link_row(self, parent: tk.Misc) -> tk.Frame:
         row = tk.Frame(parent, bg=COLORS["background"])
-        self.link_label(row, UI_TEXT["footer_link_1"], LINK_TARGETS["link_1"]).pack(side="left")
-        self.plain_footer_label(row, UI_TEXT["footer_separator"]).pack(side="left")
-        self.link_label(row, UI_TEXT["footer_link_2"], LINK_TARGETS["link_2"]).pack(side="left")
-        self.plain_footer_label(row, UI_TEXT["footer_separator"] + UI_TEXT["footer_copyright"]).pack(side="left")
+        self.link_label(row, UI_TEXT["footer_kaitori"], LINK_TARGETS["footer_kaitori"]).pack(side="left")
+        self.plain_footer_label(row, UI_TEXT["footer_divider"]).pack(side="left")
+        self.plain_footer_label(row, UI_TEXT["footer_author"]).pack(side="left")
         return row
 
     def on_root_configure(self, event) -> None:
@@ -844,22 +842,13 @@ class WorkCalendarApp:
             self.header_description.pack(anchor="w", pady=(4, 0))
 
     def layout_footer(self, width: int) -> None:
-        mode = "wide" if width >= FOOTER_BREAKPOINT else "narrow"
-        if mode == self.footer_mode:
+        if self.footer_mode == "canonical":
             return
-        self.footer_mode = mode
+        self.footer_mode = "canonical"
         for child in self.footer.winfo_children():
             child.destroy()
 
-        if mode == "wide":
-            self.plain_footer_label(self.footer, UI_TEXT["footer_left"]).pack(side="left")
-            self.footer_link_row(self.footer).pack(side="right")
-        else:
-            line_1 = tk.Frame(self.footer, bg=COLORS["background"])
-            line_1.pack(anchor="center")
-            self.plain_footer_label(line_1, UI_TEXT["footer_left"]).pack()
-            line_2 = self.footer_link_row(self.footer)
-            line_2.pack(anchor="center", pady=(2, 0))
+        self.footer_link_row(self.footer).pack(side="right")
 
     def choose_save_folder(self) -> None:
         initial_dir = self.save_folder_var.get().strip() or default_save_folder()

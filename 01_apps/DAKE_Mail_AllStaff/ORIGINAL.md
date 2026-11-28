@@ -13,7 +13,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - short_title: 全社員メール
 - category: メール
 - status: available
-- version: 未設定（既存ファイルに明示なし）
+- version: 1.0.1
 - price: 500円
 - distribution: GitHub Release / BOOTH / dakeapp.com / Store（Storeは未確定）
 - target_platform: Windows
@@ -133,7 +133,8 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
   "launcher_description": "宛先、CC、件名入りの全社員宛メール作成画面を開きます。",
   "site_title": "Dake全社員メール起動",
   "site_description": "全社員宛メールの新規作成画面を、TO、CC、件名が入った状態で既定メーラーに開くWindows向けアプリです。",
-  "update_summary": "宛先・CC・件名保存とメールアドレス貼り付け自動整形に対応。",
+  "version": "1.0.1",
+  "update_summary": "フッター表記・ビルド設定・品質チェックを最新DAKE共通仕様へ更新しました。",
   "folder_name": "DAKE_Mail_AllStaff",
   "exe_name": "Dake_AllStaff_Mail.exe",
   "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_Mail_AllStaff_v1.0.0",

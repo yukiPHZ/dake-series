@@ -2,7 +2,7 @@
 Dake二人メモ
 
 # 価格案
-300円
+500円
 
 # 商品紹介文
 2人で使う、ぶつからない共同メモ。
@@ -33,6 +33,15 @@ assets/screenshot.jpg
 
 # 作品ファイル
 booth_ready/DakeTwoPerson_Memo.zip
+
+# GitHub Release
+https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_TwoPerson_Memo_v1.0.0
+
+# 注意事項
+Windows向けアプリです。
+ご利用は自己責任でお願いいたします。
+大切なファイルは事前にバックアップを推奨します。
+本ソフトウェアの無断転載・再配布を禁止します。
 
 # URL
 https://peakheadz.booth.pm/items/8448279

@@ -57,11 +57,10 @@ except Exception:
 APP_NAME = "Dake画像まとめPDF"
 WINDOW_TITLE = "画像まとめPDF"
 EXE_NAME = "DakeImage_BatchPDF.exe"
-COPYRIGHT = "© 2026 しまりす不動産 — Vibe-Coded by Yukihiko Kikuta"
+KAITORI_APP_ID = "dake_image_batchpdf"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_image_batchpdf"
 
 UI_TEXT = {
-    "brand_series": "シンプルそれDAKEシリーズ",
-    "footer_phrase": "止まらない、迷わない、すぐ終わる。",
     "main_title": "画像をまとめてPDFにする",
     "main_description": "複数の画像を並べて、1つのPDFにまとめます。",
     "add_title": "画像を追加",
@@ -128,11 +127,9 @@ UI_TEXT = {
     "output_name_one": "Dake_画像まとめ_1枚配置_{timestamp}.pdf",
     "output_name_four": "Dake_画像まとめ_4枚配置_{timestamp}.pdf",
     "output_name_date_format": "%Y%m%d_%H%M%S",
-    "footer_left": "シンプルそれDAKEシリーズ",
-    "footer_link_1": "戸建買取査定",
-    "footer_link_2": "Instagram",
-    "footer_separator": " ｜ ",
-    "footer_copyright": COPYRIGHT,
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
 }
 
 THEME = {
@@ -155,8 +152,7 @@ THEME = {
 }
 
 FOOTER_URLS = {
-    "footer_link_1": "https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74",
-    "footer_link_2": "https://www.instagram.com/kikuta.shimarisu_fudosan",
+    "footer_kaitori": KAITORI_URL,
 }
 
 SUPPORTED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".webp", ".heic", ".heif"}
@@ -906,25 +902,12 @@ class DakeImageBatchPdfApp:
         self.footer = tk.Frame(self.root, bg=THEME["background"])
         self.footer.grid(row=5, column=0, sticky="ew", padx=24, pady=(0, 16))
         self.footer.grid_columnconfigure(0, weight=1)
-        self.footer.grid_columnconfigure(1, weight=1)
 
-        self.footer_left = tk.Frame(self.footer, bg=THEME["background"])
         self.footer_right = tk.Frame(self.footer, bg=THEME["background"])
 
-        for key in ("footer_left", "footer_separator", "footer_phrase"):
-            tk.Label(
-                self.footer_left,
-                text=UI_TEXT[key],
-                font=self.fonts["footer"],
-                fg=THEME["muted"],
-                bg=THEME["background"],
-            ).pack(side="left")
-
-        self.make_footer_link(self.footer_right, "footer_link_1").pack(side="left")
-        self.make_footer_text(self.footer_right, "footer_separator").pack(side="left")
-        self.make_footer_link(self.footer_right, "footer_link_2").pack(side="left")
-        self.make_footer_text(self.footer_right, "footer_separator").pack(side="left")
-        self.make_footer_text(self.footer_right, "footer_copyright").pack(side="left")
+        self.make_footer_link(self.footer_right, "footer_kaitori").pack(side="left")
+        self.make_footer_text(self.footer_right, "footer_divider").pack(side="left")
+        self.make_footer_text(self.footer_right, "footer_author").pack(side="left")
 
         self.root.bind("<Configure>", lambda event: self.layout_footer(event.width), add="+")
         self.layout_footer(self.root.winfo_width())
@@ -951,14 +934,11 @@ class DakeImageBatchPdfApp:
         if self.footer_stacked == stacked:
             return
         self.footer_stacked = stacked
-        self.footer_left.grid_forget()
         self.footer_right.grid_forget()
         if stacked:
-            self.footer_left.grid(row=0, column=0, columnspan=2, sticky="", pady=(0, 3))
-            self.footer_right.grid(row=1, column=0, columnspan=2, sticky="")
+            self.footer_right.grid(row=0, column=0, sticky="")
             return
-        self.footer_left.grid(row=0, column=0, sticky="w")
-        self.footer_right.grid(row=0, column=1, sticky="e")
+        self.footer_right.grid(row=0, column=0, sticky="e")
 
     def register_drop_targets(self) -> None:
         if not DND_READY or not DND_FILES:

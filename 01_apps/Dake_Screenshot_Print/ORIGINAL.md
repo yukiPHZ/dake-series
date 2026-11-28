@@ -13,7 +13,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - short_title: スクショ印刷
 - category: スクリーンショット
 - status: available
-- version: 未設定（既存ファイルに明示なし）
+- version: 1.0.1
 - price: 500円
 - distribution: GitHub Release / BOOTH / dakeapp.com / Store（Storeは未確定）
 - target_platform: Windows
@@ -127,9 +127,10 @@ Win + Shift + Sで切り取った画像をクリップボードから取得し�
   "launcher_description": "クリップボードのスクリーンショットをA4縦で印刷します。",
   "site_title": "Dakeスクショ印刷",
   "site_description": "Win + Shift + Sで切り取った画像をクリップボードから取得し、A4縦プレビューで印刷できるWindows向けアプリです。",
-  "update_summary": "READMEメタ情報とRelease本文を整備。スクリーンショットをassets/screenshot.webpに作成。",
+  "update_summary": "v1.0.1。新共通フッター・ビルド環境・品質検査に対応。",
   "folder_name": "DAKE_Screenshot_Print",
   "exe_name": "DakeScreenshot_Print.exe",
+  "version": "1.0.1",
   "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_Screenshot_Print_v1.0.0",
   "screenshot_path": "assets/screenshot.webp",
   "status": "available",

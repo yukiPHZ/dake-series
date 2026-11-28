@@ -4,12 +4,12 @@ Dakeリフォーム進捗管理
 
 主な特徴：
 ・Dakeリフォーム進捗管理
-・工程の進捗に合わせて最新版PDFを作成
-・A4縦カレンダー風PDF出力
-・ドラッグ操作と日付入力に対応
-・Windows向けexe
+・v1.1 工程状態保存と自動復元に対応
+・2日以上の工程をPDF上で薄い帯として表示
+・左端、中央、右端ドラッグで開始日変更、工程移動、終了日変更に対応
+・45日目参考表示と56日上限チェックを追加
 
 PEAKHEADZ
 https://peakheadz.com
 
-Vibe-Coded by Yukihiko Kikuta
+by Yukihiko Kikuta

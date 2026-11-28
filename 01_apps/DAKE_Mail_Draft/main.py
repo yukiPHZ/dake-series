@@ -10,6 +10,7 @@ import re
 import sys
 import threading
 import time
+import webbrowser
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -33,7 +34,8 @@ from dake_quality_engine.logging import write_debug_log
 APP_KEY = "DAKE_Mail_Draft"
 APP_NAME = "Dakeメール下書き"
 WINDOW_TITLE = APP_NAME
-COPYRIGHT = "© Yukihiko Kikuta / PEAKHEADZ"
+KAITORI_APP_ID = "dake_mail_draft"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_mail_draft"
 APP_USER_MODEL_ID = "PEAKHEADZ.DAKE.MailDraft"
 
 UI_TEXT = {
@@ -91,12 +93,9 @@ UI_TEXT = {
     "error_pywin32_missing": "pywin32 が見つかりません。requirements.txt を確認してください。",
     "error_outlook_connect": "Microsoft Outlook Classic に接続できませんでした。",
     "error_outlook_not_initialized": "Outlook が初期化されていません。",
-    "footer_left": "シンプルそれDAKEシリーズ",
-    "footer_caption": "止まらない、迷わない、すぐ終わる。",
-    "footer_link_1": "戸建買取査定",
-    "footer_link_2": "Instagram",
-    "footer_separator": "｜",
-    "footer_copyright": COPYRIGHT,
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
 }
 DISPLAY_SUBTITLE = UI_TEXT["display_subtitle"]
 
@@ -683,34 +682,38 @@ class MailDraftApp:
         footer = tk.Frame(self.root, bg=COLORS["background"])
         footer.grid(row=3, column=0, sticky="ew", padx=24, pady=(0, 14))
         footer.columnconfigure(0, weight=1)
-        footer.columnconfigure(1, weight=1)
 
         self.footer_frame = footer
-        self.footer_left_text = (
-            f"{UI_TEXT['footer_left']} {UI_TEXT['footer_separator']} "
-            f"{UI_TEXT['footer_caption']}"
+        self.footer_right_frame = tk.Frame(footer, bg=COLORS["background"])
+
+        kaitori_link = tk.Label(
+            self.footer_right_frame,
+            text=UI_TEXT["footer_kaitori"],
+            bg=COLORS["background"],
+            fg=COLORS["muted"],
+            font=(self.font_family, 8, "underline"),
+            cursor="hand2",
         )
-        self.footer_right_text = (
-            f"{UI_TEXT['footer_link_1']} {UI_TEXT['footer_separator']} "
-            f"{UI_TEXT['footer_link_2']} {UI_TEXT['footer_separator']} "
-            f"{UI_TEXT['footer_copyright']}"
-        )
-        self.footer_left_label = tk.Label(
-            footer,
-            text=self.footer_left_text,
+        kaitori_link.pack(side="left")
+        kaitori_link.bind("<Button-1>", lambda _event: webbrowser.open(KAITORI_URL, new=2))
+        kaitori_link.bind("<Enter>", lambda _event: kaitori_link.configure(fg=COLORS["accent"]))
+        kaitori_link.bind("<Leave>", lambda _event: kaitori_link.configure(fg=COLORS["muted"]))
+
+        tk.Label(
+            self.footer_right_frame,
+            text=UI_TEXT["footer_divider"],
             bg=COLORS["background"],
             fg=COLORS["muted"],
             font=self.fonts["footer"],
-            anchor="center",
-        )
-        self.footer_right_label = tk.Label(
-            footer,
-            text=self.footer_right_text,
+        ).pack(side="left")
+        tk.Label(
+            self.footer_right_frame,
+            text=UI_TEXT["footer_author"],
             bg=COLORS["background"],
             fg=COLORS["muted"],
             font=self.fonts["footer"],
-            anchor="center",
-        )
+        ).pack(side="left")
+
         self._footer_mode = ""
         self.root.bind("<Configure>", self._handle_footer_resize, add="+")
         self.root.after_idle(lambda: self._apply_footer_layout(self.root.winfo_width()))
@@ -720,29 +723,16 @@ class MailDraftApp:
             self._apply_footer_layout(event.width)
 
     def _apply_footer_layout(self, width: int) -> None:
-        required_width = (
-            self.footer_left_label.winfo_reqwidth()
-            + self.footer_right_label.winfo_reqwidth()
-            + 48
-        )
-        threshold = max(FOOTER_WIDE_THRESHOLD, required_width)
-        mode = "wide" if width >= threshold else "narrow"
+        mode = "wide" if width >= FOOTER_WIDE_THRESHOLD else "narrow"
         if self._footer_mode == mode:
             return
         self._footer_mode = mode
-        self.footer_left_label.grid_forget()
-        self.footer_right_label.grid_forget()
+        self.footer_right_frame.grid_forget()
         if mode == "wide":
-            self.footer_left_label.configure(anchor="w", justify="left")
-            self.footer_right_label.configure(anchor="e", justify="right")
-            self.footer_left_label.grid(row=0, column=0, sticky="ew")
-            self.footer_right_label.grid(row=0, column=1, sticky="ew")
+            self.footer_right_frame.grid(row=0, column=0, sticky="e")
             return
 
-        self.footer_left_label.configure(anchor="center", justify="center")
-        self.footer_right_label.configure(anchor="center", justify="center")
-        self.footer_left_label.grid(row=0, column=0, columnspan=2, sticky="ew")
-        self.footer_right_label.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(2, 0))
+        self.footer_right_frame.grid(row=0, column=0, sticky="")
 
     def _build_input_area(self, parent: tk.Frame) -> None:
         padding = {"padx": 18, "pady": 7}

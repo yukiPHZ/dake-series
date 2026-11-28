@@ -13,7 +13,8 @@ from ctypes import wintypes
 
 APP_NAME = "Dakeマジでメモ"
 WINDOW_TITLE = "Dakeマジでメモ"
-COPYRIGHT = "© 2026 しまりす不動産 / Vibe-Coded by Yukihiko Kikuta"
+KAITORI_APP_ID = "dake_maji_memo"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_maji_memo"
 
 UI_TEXT = {
     "main_title": "メモを置く",
@@ -25,17 +26,13 @@ UI_TEXT = {
     "status_idle": "そのまま残ります",
     "status_refreshed_main": "メインをリフレッシュしました",
     "status_refreshed_sub": "補助をリフレッシュしました",
-    "footer_left": "シンプルそれDAKEシリーズ",
-    "footer_tagline": "止まらない、迷わない、すぐ終わる。",
-    "footer_link_1": "戸建買取査定",
-    "footer_link_2": "Instagram",
-    "footer_separator": " ｜ ",
-    "footer_copyright": COPYRIGHT,
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
 }
 
 LINK_URLS = {
-    "footer_link_1": "https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74",
-    "footer_link_2": "https://www.instagram.com/kikuta.shimarisu_fudosan",
+    "footer_kaitori": KAITORI_URL,
 }
 
 THEME = {
@@ -69,12 +66,9 @@ ID_REFRESH_MAIN = 107
 ID_EDIT_MAIN = 201
 ID_EDIT_SUB = 202
 ID_STATUS = 301
-ID_FOOTER_LEFT = 302
-ID_FOOTER_LINK_1 = 303
-ID_FOOTER_SEPARATOR_1 = 304
-ID_FOOTER_LINK_2 = 305
-ID_FOOTER_SEPARATOR_2 = 306
-ID_FOOTER_COPYRIGHT = 307
+ID_FOOTER_KAITORI = 303
+ID_FOOTER_DIVIDER = 304
+ID_FOOTER_AUTHOR = 305
 
 WS_OVERLAPPEDWINDOW = 0x00CF0000
 WS_VISIBLE = 0x10000000
@@ -307,28 +301,40 @@ def set_windows_app_id() -> None:
 
 
 def icon_candidates() -> list[Path]:
+    candidates: list[Path] = []
+    bundle_dir = getattr(sys, "_MEIPASS", None)
+    if bundle_dir:
+        candidates.append(Path(bundle_dir) / "dake_icon.ico")
     if getattr(sys, "frozen", False):
         exe_dir = Path(sys.executable).resolve().parent
-        return [
-            exe_dir / ".." / ".." / ".." / "02_assets" / "dake_icon.ico",
-            exe_dir / ".." / ".." / "02_assets" / "dake_icon.ico",
-        ]
+        candidates.extend(
+            [
+                exe_dir / "dake_icon.ico",
+                exe_dir / ".." / ".." / ".." / "02_assets" / "dake_icon.ico",
+                exe_dir / ".." / ".." / "02_assets" / "dake_icon.ico",
+            ]
+        )
+        return candidates
     base = Path(__file__).resolve().parent
-    return [
-        base / ".." / ".." / "02_assets" / "dake_icon.ico",
-        Path("..") / ".." / "02_assets" / "dake_icon.ico",
-    ]
+    candidates.extend(
+        [
+            base / ".." / ".." / "02_assets" / "dake_icon.ico",
+            Path("..") / ".." / "02_assets" / "dake_icon.ico",
+        ]
+    )
+    return candidates
 
 
-def load_icon() -> int:
-    for candidate in icon_candidates():
+def load_icon(icon_path: str | Path | None = None) -> int:
+    candidates = [Path(icon_path)] if icon_path else icon_candidates()
+    for candidate in candidates:
         try:
-            icon_path = candidate.resolve()
+            resolved = candidate.resolve()
         except Exception:
-            icon_path = candidate
-        if not icon_path.exists():
+            resolved = candidate
+        if not resolved.exists():
             continue
-        handle = user32.LoadImageW(None, str(icon_path), IMAGE_ICON, 0, 0, LR_LOADFROMFILE | LR_DEFAULTSIZE)
+        handle = user32.LoadImageW(None, str(resolved), IMAGE_ICON, 0, 0, LR_LOADFROMFILE | LR_DEFAULTSIZE)
         if handle:
             return int(handle)
     return 0
@@ -419,9 +425,7 @@ class MajiMemoApp:
         if not self.hwnd:
             return 1
 
-        if self.icon:
-            user32.SendMessageW(self.hwnd, 0x0080, ICON_BIG, self.icon)
-            user32.SendMessageW(self.hwnd, 0x0080, ICON_SMALL, self.icon)
+        self.wm_iconbitmap()
 
         user32.ShowWindow(self.hwnd, SW_SHOW)
         user32.UpdateWindow(self.hwnd)
@@ -433,6 +437,19 @@ class MajiMemoApp:
             user32.DispatchMessageW(ctypes.byref(message))
         self._cleanup_gdi()
         return int(message.wParam)
+
+    def wm_iconbitmap(self, icon_path: str | Path | None = None) -> None:
+        if icon_path is not None:
+            loaded = load_icon(icon_path)
+            if loaded:
+                if self.icon:
+                    user32.DestroyIcon(self.icon)
+                self.icon = loaded
+        elif not self.icon:
+            self.icon = load_icon()
+        if self.hwnd and self.icon:
+            user32.SendMessageW(self.hwnd, 0x0080, ICON_BIG, self.icon)
+            user32.SendMessageW(self.hwnd, 0x0080, ICON_SMALL, self.icon)
 
     def _register_class(self) -> None:
         h_icon = self.icon or None
@@ -526,38 +543,23 @@ class MajiMemoApp:
             self.fonts["input"],
         )
         self.controls[ID_STATUS] = self._static(hwnd, ID_STATUS, UI_TEXT["status_idle"], self.fonts["status"])
-        footer_left = UI_TEXT["footer_left"] + UI_TEXT["footer_separator"] + UI_TEXT["footer_tagline"]
-        self.controls[ID_FOOTER_LEFT] = self._static(hwnd, ID_FOOTER_LEFT, footer_left, self.fonts["footer"])
-        self.controls[ID_FOOTER_LINK_1] = self._static(
+        self.controls[ID_FOOTER_KAITORI] = self._static(
             hwnd,
-            ID_FOOTER_LINK_1,
-            UI_TEXT["footer_link_1"],
+            ID_FOOTER_KAITORI,
+            UI_TEXT["footer_kaitori"],
             self.fonts["footer_link"],
             notify=True,
         )
-        self.controls[ID_FOOTER_SEPARATOR_1] = self._static(
+        self.controls[ID_FOOTER_DIVIDER] = self._static(
             hwnd,
-            ID_FOOTER_SEPARATOR_1,
-            UI_TEXT["footer_separator"],
+            ID_FOOTER_DIVIDER,
+            UI_TEXT["footer_divider"],
             self.fonts["footer"],
         )
-        self.controls[ID_FOOTER_LINK_2] = self._static(
+        self.controls[ID_FOOTER_AUTHOR] = self._static(
             hwnd,
-            ID_FOOTER_LINK_2,
-            UI_TEXT["footer_link_2"],
-            self.fonts["footer_link"],
-            notify=True,
-        )
-        self.controls[ID_FOOTER_SEPARATOR_2] = self._static(
-            hwnd,
-            ID_FOOTER_SEPARATOR_2,
-            UI_TEXT["footer_separator"],
-            self.fonts["footer"],
-        )
-        self.controls[ID_FOOTER_COPYRIGHT] = self._static(
-            hwnd,
-            ID_FOOTER_COPYRIGHT,
-            UI_TEXT["footer_copyright"],
+            ID_FOOTER_AUTHOR,
+            UI_TEXT["footer_author"],
             self.fonts["footer"],
         )
 
@@ -569,8 +571,7 @@ class MajiMemoApp:
         )
         self.link_controls.update(
             {
-                self.controls[ID_FOOTER_LINK_1],
-                self.controls[ID_FOOTER_LINK_2],
+                self.controls[ID_FOOTER_KAITORI],
             }
         )
 
@@ -643,7 +644,7 @@ class MajiMemoApp:
         margin_x = 24
         margin_top = 22
         margin_bottom = 18
-        footer_h = 42 if width < 1180 else 20
+        footer_h = 20
         status_h = 22
         header_h = 58
         body_top = margin_top + header_h + 10
@@ -680,20 +681,11 @@ class MajiMemoApp:
         self._move(ID_EDIT_MAIN, right_x + left_pad, body_top + 38, right_w - left_pad * 2, body_h - 48)
         self._move(ID_STATUS, margin_x, status_y, content_w, status_h)
 
-        right_total_w = 560
-        if width < 1180:
-            self._move(ID_FOOTER_LEFT, margin_x, footer_y, content_w, 18)
-            right_y = footer_y + 18
-            right_x = margin_x
-        else:
-            self._move(ID_FOOTER_LEFT, margin_x, footer_y, max(content_w - right_total_w - 20, 260), 18)
-            right_y = footer_y
-            right_x = width - margin_x - right_total_w
-        self._move(ID_FOOTER_LINK_1, right_x, right_y, 92, 18)
-        self._move(ID_FOOTER_SEPARATOR_1, right_x + 92, right_y, 26, 18)
-        self._move(ID_FOOTER_LINK_2, right_x + 118, right_y, 78, 18)
-        self._move(ID_FOOTER_SEPARATOR_2, right_x + 196, right_y, 26, 18)
-        self._move(ID_FOOTER_COPYRIGHT, right_x + 222, right_y, 338, 18)
+        right_total_w = 248
+        footer_x = max(width - margin_x - right_total_w, margin_x)
+        self._move(ID_FOOTER_KAITORI, footer_x, footer_y, 92, 18)
+        self._move(ID_FOOTER_DIVIDER, footer_x + 92, footer_y, 26, 18)
+        self._move(ID_FOOTER_AUTHOR, footer_x + 118, footer_y, 130, 18)
         user32.InvalidateRect(self.hwnd, None, True)
 
     def _move(self, control_id: int, x: int, y: int, width: int, height: int) -> None:
@@ -774,11 +766,8 @@ class MajiMemoApp:
         if control_id == ID_REFRESH_MAIN and notification == BN_CLICKED:
             self._refresh_one(ID_EDIT_MAIN, "status_refreshed_main")
             return 0
-        if control_id == ID_FOOTER_LINK_1 and notification == STN_CLICKED:
-            webbrowser.open(LINK_URLS["footer_link_1"])
-            return 0
-        if control_id == ID_FOOTER_LINK_2 and notification == STN_CLICKED:
-            webbrowser.open(LINK_URLS["footer_link_2"])
+        if control_id == ID_FOOTER_KAITORI and notification == STN_CLICKED:
+            webbrowser.open(LINK_URLS["footer_kaitori"])
             return 0
         return 0
 

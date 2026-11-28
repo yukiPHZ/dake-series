@@ -28,7 +28,8 @@ except ImportError:
 
 APP_NAME = "画像リサイズ"
 WINDOW_TITLE = "画像リサイズ"
-COPYRIGHT = "© 2026 しまりす不動産 — Vibe-Coded by Yukihiko Kikuta"
+KAITORI_APP_ID = "dake_image_resize"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_image_resize"
 
 UI_TEXT = {
     "main_title": "画像をリサイズする",
@@ -48,11 +49,9 @@ UI_TEXT = {
     "status_saving": "保存中",
     "status_complete": "保存完了",
     "status_error": "エラー",
-    "footer_left": "シンプルそれDAKEシリーズ / 止まらない、迷わない、すぐ終わる。",
-    "footer_link_1": "戸建買取査定",
-    "footer_link_2": "Instagram",
-    "footer_separator": " ｜ ",
-    "footer_copyright": COPYRIGHT,
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
     "dialog_complete_title": "保存完了",
     "dialog_complete_message": "画像のリサイズが完了しました。",
     "dialog_error_title": "エラー",
@@ -98,8 +97,7 @@ COLORS = {
 }
 
 LINK_URLS = {
-    "footer_link_1": "https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74",
-    "footer_link_2": "https://www.instagram.com/kikuta.shimarisu_fudosan",
+    "footer_kaitori": KAITORI_URL,
 }
 
 SUPPORTED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff"}
@@ -365,11 +363,22 @@ class ImageResizeApp:
         self.root.protocol("WM_DELETE_WINDOW", self.handle_close)
 
     def apply_window_icon(self) -> None:
-        if ICON_PATH.exists():
+        candidates: list[Path] = []
+        bundle_dir = getattr(sys, "_MEIPASS", None)
+        if bundle_dir:
+            candidates.append(Path(bundle_dir) / "dake_icon.ico")
+        candidates.extend([
+            Path(sys.executable).resolve().parent / "dake_icon.ico",
+            ICON_PATH,
+        ])
+        for icon_path in candidates:
+            if not icon_path.exists():
+                continue
             try:
-                self.root.iconbitmap(str(ICON_PATH))
+                self.root.iconbitmap(str(icon_path))
+                return
             except Exception:
-                pass
+                continue
 
     def configure_styles(self) -> None:
         style = ttk.Style()
@@ -653,22 +662,12 @@ class ImageResizeApp:
         footer = tk.Frame(parent, bg=COLORS["base_bg"])
         footer.pack(fill="x", pady=(14, 0))
 
-        tk.Label(
-            footer,
-            text=UI_TEXT["footer_left"],
-            bg=COLORS["base_bg"],
-            fg=COLORS["muted"],
-            font=(self.font_family, 9),
-        ).pack(side="left")
-
         right = tk.Frame(footer, bg=COLORS["base_bg"])
         right.pack(side="right")
 
-        self.create_footer_link(right, "footer_link_1")
-        self.create_footer_text(right, "footer_separator")
-        self.create_footer_link(right, "footer_link_2")
-        self.create_footer_text(right, "footer_separator")
-        self.create_footer_text(right, "footer_copyright")
+        self.create_footer_link(right, "footer_kaitori")
+        self.create_footer_text(right, "footer_divider")
+        self.create_footer_text(right, "footer_author")
 
     def create_footer_link(self, parent: tk.Frame, text_key: str) -> None:
         label = tk.Label(

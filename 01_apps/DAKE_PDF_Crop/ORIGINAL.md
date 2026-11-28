@@ -13,7 +13,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - short_title: PDFトリミング
 - category: PDF
 - status: available
-- version: 未設定（既存ファイルに明示なし）
+- version: 1.0.1
 - price: 500円
 - distribution: GitHub Release / BOOTH / dakeapp.com / Store（Storeは未確定）
 - target_platform: Windows
@@ -123,11 +123,12 @@ PDFプレビュー上で残したい範囲をドラッグし、トリミング�
 {
   "app_key": "dake_pdf_crop",
   "display_name": "DakePDFトリミング",
+  "version": "1.0.1",
   "launcher_title": "PDFトリミング",
   "launcher_description": "PDFをドラッグ指定した範囲でトリミングします。",
   "site_title": "DakePDFトリミング",
   "site_description": "PDFプレビュー上で残したい範囲をドラッグし、トリミング済みPDFとして保存できるWindows向けアプリです。",
-  "update_summary": "READMEメタ情報とRelease本文を整備。スクリーンショットをassets/screenshot.webpに作成。",
+  "update_summary": "フッター表記を新仕様に統一し、ビルド構成を整理しました。",
   "folder_name": "DAKE_PDF_Crop",
   "exe_name": "DakePDF_Crop.exe",
   "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Crop_v1.0.0",

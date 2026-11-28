@@ -13,7 +13,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - short_title: iPhone画像受信
 - category: 画像
 - status: available
-- version: 未設定（既存ファイルに明示なし）
+- version: 1.0.1
 - price: 500円
 - distribution: GitHub Release / BOOTH / dakeapp.com / Store（Storeは未確定）
 - target_platform: Windows
@@ -127,7 +127,8 @@ PC画面のQRコードをiPhoneで読み取り、同じWi-Fi上で写真をWindo
   "launcher_description": "QRコード経由でiPhone写真をPCへ送ります。",
   "site_title": "Dake画像iPhoneToPC",
   "site_description": "PC画面のQRコードをiPhoneで読み取り、同じWi-Fi上で写真をWindows PCへ送れるアプリです。",
-  "update_summary": "READMEメタ情報とRelease本文を整備。スクリーンショットをassets/screenshot.webpに作成。",
+  "version": "1.0.1",
+  "update_summary": "フッター表記・ビルド設定・品質チェックを最新DAKE共通仕様へ更新しました。",
   "folder_name": "DAKE_Image_iPhoneToPC",
   "exe_name": "DakeImage_iPhoneToPC.exe",
   "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_Image_iPhoneToPC_v1.0.0",

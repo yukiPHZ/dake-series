@@ -18,7 +18,8 @@ from tkinter import font as tkfont
 
 APP_NAME = "Dake二人メモ"
 WINDOW_TITLE = APP_NAME
-COPYRIGHT = "© 2026 しまりす不動産 / Vibe-Coded by Yukihiko Kikuta"
+KAITORI_APP_ID = "dake_two_person_memo"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_two_person_memo"
 
 UI_TEXT = {
     "main_title": APP_NAME,
@@ -59,17 +60,13 @@ UI_TEXT = {
     "action_done": "完了",
     "action_hold": "保留",
     "action_clear": "取消",
-    "footer_left": "シンプルそれDAKEシリーズ",
-    "footer_tagline": "止まらない、迷わない、すぐ終わる。",
-    "footer_link_1": "戸建買取査定",
-    "footer_link_2": "Instagram",
-    "footer_separator": " ｜ ",
-    "footer_copyright": COPYRIGHT,
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
 }
 
 LINK_URLS = {
-    "footer_link_1": "https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74",
-    "footer_link_2": "https://www.instagram.com/kikuta.shimarisu_fudosan",
+    "footer_kaitori": KAITORI_URL,
 }
 
 COLORS = {
@@ -542,46 +539,21 @@ class TwoPersonMemoApp:
         self._render_footer(next_mode)
 
     def _render_footer(self, mode: str) -> None:
-        if self.footer is None or self.footer_mode == mode:
+        if self.footer is None or self.footer_mode == "canonical":
             return
 
-        self.footer_mode = mode
+        self.footer_mode = "canonical"
         for child in self.footer.winfo_children():
             child.destroy()
 
-        if mode == "narrow":
-            thought_line = tk.Frame(self.footer, bg=COLORS["background"])
-            thought_line.pack(anchor="center")
-            self._footer_thought_line(thought_line)
-
-            link_line = tk.Frame(self.footer, bg=COLORS["background"])
-            link_line.pack(anchor="center", pady=(4, 0))
-            self._footer_link_line(link_line)
-            return
-
-        self.footer.grid_columnconfigure(0, weight=0)
-        self.footer.grid_columnconfigure(1, weight=1)
-        self.footer.grid_columnconfigure(2, weight=0)
-
-        left = tk.Frame(self.footer, bg=COLORS["background"])
-        left.grid(row=0, column=0, sticky="w")
-        self._footer_thought_line(left)
-
         right = tk.Frame(self.footer, bg=COLORS["background"])
-        right.grid(row=0, column=2, sticky="e")
+        right.pack(side="right")
         self._footer_link_line(right)
 
-    def _footer_thought_line(self, parent: tk.Widget) -> None:
-        self._footer_text(parent, UI_TEXT["footer_left"])
-        self._footer_text(parent, UI_TEXT["footer_separator"])
-        self._footer_text(parent, UI_TEXT["footer_tagline"])
-
     def _footer_link_line(self, parent: tk.Widget) -> None:
-        self._footer_link(parent, "footer_link_1")
-        self._footer_text(parent, UI_TEXT["footer_separator"])
-        self._footer_link(parent, "footer_link_2")
-        self._footer_text(parent, UI_TEXT["footer_separator"])
-        self._footer_text(parent, UI_TEXT["footer_copyright"])
+        self._footer_link(parent, "footer_kaitori")
+        self._footer_text(parent, UI_TEXT["footer_divider"])
+        self._footer_text(parent, UI_TEXT["footer_author"])
 
     def _footer_text(self, parent: tk.Widget, value: str) -> None:
         tk.Label(

@@ -21,7 +21,9 @@ from tkinter import filedialog, font as tkfont, messagebox, ttk
 
 APP_NAME = "Dakeリフォーム進捗管理"
 WINDOW_TITLE = "Dakeリフォーム進捗管理"
-COPYRIGHT = "© 2026 しまりす不動産 / Vibe-Coded by Yukihiko Kikuta"
+COPYRIGHT = "© Yukihiko Kikuta / PEAKHEADZ"
+KAITORI_APP_ID = "dake_reform_progress"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_reform_progress"
 
 UI_TEXT = {
     "main_title": "リフォーム進捗カレンダーを作る",
@@ -83,12 +85,9 @@ UI_TEXT = {
     "error_save_folder": "保存先フォルダを選択してください。",
     "error_no_work": "PDFに出力できる工程がありません。",
     "error_reportlab_missing": "PDF生成に必要な reportlab が見つかりません。",
-    "footer_left": "シンプルそれDAKEシリーズ",
-    "footer_tagline": "止まらない、迷わない、すぐ終わる。",
-    "footer_link_1": "戸建買取査定",
-    "footer_link_2": "Instagram",
-    "footer_separator": " ｜ ",
-    "footer_copyright": COPYRIGHT,
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
     "pdf_title": "リフォーム進捗カレンダー",
     "pdf_site_placeholder": "現場名未入力",
     "pdf_target_period": "対象期間",
@@ -186,8 +185,7 @@ FREE_WORK_COUNT = 3
 DAYS_PER_ROW = 7
 FOOTER_COMPACT_WIDTH = 1280
 LINKS = {
-    "assessment": "https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74",
-    "instagram": "https://www.instagram.com/kikuta.shimarisu_fudosan",
+    "footer_kaitori": KAITORI_URL,
 }
 
 THEME = {
@@ -1099,8 +1097,8 @@ def generate_pdf(request: PdfRequest) -> Path:
     pdf.line(margin_x, grid_bottom - 18, page_width - margin_x, grid_bottom - 18)
     pdf.setFillColor(color_hex(THEME["muted"]))
     pdf.setFont(font_name, 7.4)
-    pdf.drawString(margin_x, footer_y, f"{UI_TEXT['footer_left']} ｜ {UI_TEXT['footer_tagline']}")
-    pdf.drawRightString(page_width - margin_x, footer_y, UI_TEXT["footer_copyright"])
+    pdf.drawString(margin_x, footer_y, APP_NAME)
+    pdf.drawRightString(page_width - margin_x, footer_y, COPYRIGHT)
     pdf.showPage()
     pdf.save()
     return output_path
@@ -1604,28 +1602,16 @@ class ReformProgressApp:
             messagebox.showerror(UI_TEXT["dialog_error_title"], str(payload))
 
     def update_footer_layout(self, _event=None) -> None:
-        compact = self.root.winfo_width() < FOOTER_COMPACT_WIDTH
-        if compact == self.footer_compact:
+        if self.footer_compact is not None:
             return
-        self.footer_compact = compact
+        self.footer_compact = False
         for child in self.footer.winfo_children():
             child.destroy()
-        left = tk.Frame(self.footer, bg=THEME["background"])
-        self.make_footer_text(left, UI_TEXT["footer_left"])
-        self.make_footer_text(left, UI_TEXT["footer_separator"])
-        self.make_footer_text(left, UI_TEXT["footer_tagline"])
         right = tk.Frame(self.footer, bg=THEME["background"])
-        self.make_footer_link(right, UI_TEXT["footer_link_1"], LINKS["assessment"])
-        self.make_footer_text(right, UI_TEXT["footer_separator"])
-        self.make_footer_link(right, UI_TEXT["footer_link_2"], LINKS["instagram"])
-        self.make_footer_text(right, UI_TEXT["footer_separator"])
-        self.make_footer_text(right, UI_TEXT["footer_copyright"])
-        if compact:
-            left.pack(anchor="e")
-            right.pack(anchor="e")
-        else:
-            left.pack(side="left")
-            right.pack(side="left", padx=(10, 0))
+        self.make_footer_link(right, UI_TEXT["footer_kaitori"], LINKS["footer_kaitori"])
+        self.make_footer_text(right, UI_TEXT["footer_divider"])
+        self.make_footer_text(right, UI_TEXT["footer_author"])
+        right.pack(side="right")
 
     def make_footer_text(self, parent: tk.Frame, text: str) -> None:
         tk.Label(parent, text=text, bg=THEME["background"], fg=THEME["muted"], font=self.fonts["footer"]).pack(side="left")

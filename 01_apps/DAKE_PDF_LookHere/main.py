@@ -27,7 +27,8 @@ except Exception:
 
 APP_NAME = "DakePDFここ見て"
 WINDOW_TITLE = "PDFここ見て"
-COPYRIGHT = "© 2026 しまりす不動産 — Vibe-Coded by Yukihiko Kikuta"
+KAITORI_APP_ID = "dake_pdf_lookhere"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_pdf_lookhere"
 
 UI_TEXT = {
     "brand_series": "シンプルそれDAKEシリーズ",
@@ -67,12 +68,9 @@ UI_TEXT = {
     "message_same_file": "元PDFとは別名で保存してください。",
     "message_unknown_error": "原因を特定できませんでした。",
     "save_suffix": "_ここ見て",
-    "footer_left": "シンプルそれDAKEシリーズ",
-    "footer_tagline": "止まらない、迷わない、すぐ終わる。",
-    "footer_link_1": "戸建買取査定",
-    "footer_link_2": "Instagram",
-    "footer_separator": " ｜ ",
-    "footer_copyright": COPYRIGHT,
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
 }
 
 THEME = {
@@ -111,8 +109,7 @@ FOOTER_BREAKPOINT = 960
 _FITZ_MODULE: object | None = None
 
 LINKS = {
-    "assessment": "https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74",
-    "instagram": "https://instagram.com/kikuta.shimarisu_fudosan",
+    "footer_kaitori": KAITORI_URL,
 }
 
 
@@ -484,46 +481,28 @@ class LookHereApp:
         self.footer_container = tk.Frame(footer, bg=THEME["background"])
         self.footer_container.grid(row=1, column=0, sticky="ew", pady=(8, 0))
         self.footer_container.columnconfigure(0, weight=1)
-        self.footer_container.columnconfigure(1, weight=1)
-
-        self.footer_left_line = tk.Frame(self.footer_container, bg=THEME["background"])
-        self.footer_left_text = tk.Label(
-            self.footer_left_line,
-            text=UI_TEXT["footer_left"] + UI_TEXT["footer_separator"] + UI_TEXT["footer_tagline"],
-            font=self.small_font,
-            fg=THEME["muted"],
-            bg=THEME["background"],
-        )
-        self.footer_left_text.pack(side="left")
 
         self.footer_right_line = tk.Frame(self.footer_container, bg=THEME["background"])
-        self.footer_link_1 = self._make_footer_link(
+        self.footer_kaitori_link = self._make_footer_link(
             self.footer_right_line,
-            UI_TEXT["footer_link_1"],
-            LINKS["assessment"],
+            UI_TEXT["footer_kaitori"],
+            LINKS["footer_kaitori"],
         )
-        self.footer_link_1.pack(side="left")
-        self._make_footer_separator(self.footer_right_line).pack(side="left")
-        self.footer_link_2 = self._make_footer_link(
-            self.footer_right_line,
-            UI_TEXT["footer_link_2"],
-            LINKS["instagram"],
-        )
-        self.footer_link_2.pack(side="left")
-        self._make_footer_separator(self.footer_right_line).pack(side="left")
+        self.footer_kaitori_link.pack(side="left")
+        self._make_footer_divider(self.footer_right_line).pack(side="left")
         tk.Label(
             self.footer_right_line,
-            text=UI_TEXT["footer_copyright"],
+            text=UI_TEXT["footer_author"],
             font=self.small_font,
             fg=THEME["muted"],
             bg=THEME["background"],
         ).pack(side="left")
-        self.root.after(80, lambda: self._layout_footer(self.root.winfo_width()))
+        self.footer_right_line.grid(row=0, column=0, sticky="e")
 
-    def _make_footer_separator(self, parent: tk.Misc) -> tk.Label:
+    def _make_footer_divider(self, parent: tk.Misc) -> tk.Label:
         return tk.Label(
             parent,
-            text=UI_TEXT["footer_separator"],
+            text=UI_TEXT["footer_divider"],
             font=self.small_font,
             fg=THEME["muted"],
             bg=THEME["background"],
@@ -550,20 +529,13 @@ class LookHereApp:
             pass
 
     def _layout_footer(self, width: int) -> None:
-        if not hasattr(self, "footer_left_line"):
+        if not hasattr(self, "footer_right_line"):
             return
-        self.footer_left_line.grid_forget()
         self.footer_right_line.grid_forget()
         if width >= FOOTER_BREAKPOINT:
-            self.footer_container.columnconfigure(0, weight=1)
-            self.footer_container.columnconfigure(1, weight=1)
-            self.footer_left_line.grid(row=0, column=0, sticky="w")
-            self.footer_right_line.grid(row=0, column=1, sticky="e")
+            self.footer_right_line.grid(row=0, column=0, sticky="e")
         else:
-            self.footer_container.columnconfigure(0, weight=1)
-            self.footer_container.columnconfigure(1, weight=0)
-            self.footer_left_line.grid(row=0, column=0, sticky="")
-            self.footer_right_line.grid(row=1, column=0, sticky="", pady=(4, 0))
+            self.footer_right_line.grid(row=0, column=0, sticky="")
 
     def _make_button(
         self,

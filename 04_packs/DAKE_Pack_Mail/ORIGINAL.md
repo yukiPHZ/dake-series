@@ -13,12 +13,12 @@ README.md、PACK_META、pack_manifest.json、booth_product.txt、pack_ready、BO
 - category: メール実務Pack
 - pack_type: mail_pack
 - status: available
-- version: 1.0.0
-- price: 780円
+- version: 1.1.0
+- price: 980円
 - currency: JPY
 - target_platform: Windows
 - booth_url: https://peakheadz.booth.pm/items/8457085
-- distribution: BOOTH / manual private download
+- distribution: Store（Stripe Payment Link + R2自動配信） / BOOTH並行販売
 ## Packの目的
 
 メール作業のうち、送信前に発生する小さな準備作業をまとめて扱えるようにする。
@@ -68,7 +68,7 @@ CSVからOutlookの個別下書きを作る
 
 ## 単品販売との差分
 
-単品3本を別々に探す代わりに、メール準備の流れとしてまとめて導入できます。価格は単品合計900円に対し、Pack価格780円です。
+単品3本を別々に探す代わりに、メール準備の流れとしてまとめて導入できます。価格は単品合計1,500円（500円×3本）に対し、Pack価格980円です。
 
 ## 含めるもの
 
@@ -101,8 +101,8 @@ DAKE_Pack_Mail.zip
 
 - zip名: `DAKE_Pack_Mail.zip`
 - Pack zip path: `04_packs/DAKE_Pack_Mail/pack_ready/DAKE_Pack_Mail.zip`
-- Pack zip size: 56950902 bytes
-- Pack zip sha256: `dfc972b91529161bbf688fbe4fb5bf91b5e27956afe058486a0b5d79ab293ad4`
+- Pack zip size: 41556459 bytes
+- Pack zip sha256: `64473d1454acbecaed9376ed4b9b2fef9fc3b69054cc654fde92629fd0aaf1a9`
 
 ## 公開用説明
 
@@ -124,7 +124,8 @@ DAKE_Pack_Mail.zip
   "product_type": "pack",
   "pack_type": "mail_pack",
   "status": "available",
-  "price": 780,
+  "version": "1.1.0",
+  "price": 980,
   "currency": "JPY",
   "booth_url": "https://peakheadz.booth.pm/items/8457085",
   "included_apps": ["DAKE_Mail_List", "DAKE_Mail_Address_Format", "DAKE_Mail_Draft"],
@@ -139,7 +140,7 @@ DAKE_Pack_Mail.zip
 ## booth_product生成用情報
 
 - 商品名: DAKE メール準備パック
-- 価格: 780円
+- 価格: 980円
 - 商品紹介文: Outlookメールから連絡先をCSVにし、メールアドレスを使いやすい形へ整え、CSVから個別メールの下書きを作る3本をまとめました。
 - タグ:
   - メール
@@ -158,18 +159,16 @@ DAKE_Pack_Mail.zip
 - 商品名: DAKE メール準備パック
 - キャッチ: 集める、整える、下書きにする。送信前までを静かにまとめるPack。
 - 説明: Outlookメールから連絡先を一覧にし、メールアドレスを整え、CSVから個別メールの下書きを作る3本をまとめたPackです。メールは自動送信しません。作成された下書きをOutlookで確認してから送信できます。
-- 価格: 780円
+- 価格: 980円
 - 画像: `assets/booth_thumbnail.jpg`
 - ダウンロード導線: Stripe Checkout Session検証後にprivate R2から自動ダウンロード
 - サポート方針: Windows向け・Outlook Classic前提。購入後の案内は決済完了画面に従ってください。
 
 ## 価格・販売方針
 
-- Pack価格: 780円
-- 単品合計: 900円
-- 初期販売状態: BOOTH登録待ち
-- 初期payment_status: preparing
-- 初期stripe_payment_link: 未設定
+- Pack価格: 980円
+- 単品合計: 1,500円（500円×3本）
+- 販売導線: DAKE Store（Stripe Payment Link + Cloudflare R2 自動配信）および BOOTH並行販売
 
 ## 配布・ダウンロード方針
 
@@ -236,7 +235,7 @@ Do not store buyer email addresses, payment IDs, private download URLs, Stripe S
 ## Stripe情報
 
 - payment_status: stripe_ready
-- stripe_payment_link: https://buy.stripe.com/7sY14ncA90NN1q84rv0gw0Q
+- stripe_payment_link: https://buy.stripe.com/eVq28r43D1RR7OwcY10gw1j
 - stripe_creation_method: manual_dashboard_ready
 - review_result: ready
 - tax_code_candidate: txcd_10202003
@@ -247,10 +246,11 @@ Do not store buyer email addresses, payment IDs, private download URLs, Stripe S
 - pack_title: DAKE メール準備パック
 - delivery_file: `DAKE_Pack_Mail.zip`
 - delivery_path: `04_packs/DAKE_Pack_Mail/pack_ready/DAKE_Pack_Mail.zip`
-- delivery_file_size: 56950902 bytes
-- delivery_file_sha256: `dfc972b91529161bbf688fbe4fb5bf91b5e27956afe058486a0b5d79ab293ad4`
+- delivery_file_size: 41556459 bytes
+- delivery_file_sha256: `64473d1454acbecaed9376ed4b9b2fef9fc3b69054cc654fde92629fd0aaf1a9`
 - included_apps: DAKE_Mail_List, DAKE_Mail_Address_Format, DAKE_Mail_Draft
 
 ## 更新履歴
 
 - 2026-06-16: Phase 17B-1でBOOTH登録待ちPackとして新規作成。
+- 2026-11-29: v1.1.0 価格を980円へ改定し、収録3本を新フッター＆最新onefile exeへ差し替え・ZIP再生成。

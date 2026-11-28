@@ -12,7 +12,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - internal_app_name: Dake画像まとめPDF
 - title: Dake画像まとめPDF
 - short_title: 画像まとめPDF
-- version: 1.0.0
+- version: 1.0.1
 - price: 500円
 - display_name: 画像まとめPDF
 - window_title: 画像まとめPDF
@@ -195,7 +195,8 @@ iPhone等から複数画像のみが送られてきた後の、案件フォル�
   "launcher_description": "複数画像を順番どおり1つのPDFにまとめます。",
   "site_title": "Dake画像まとめPDF",
   "site_description": "複数の画像を並べて、1ページ1枚または4枚のPDFにまとめるWindows向けDAKEアプリです。",
-  "update_summary": "画像と配置枠の比率を比較し、必要な画像を時計回り90度へ回転して大きく配置するよう改善しました。",
+  "version": "1.0.1",
+  "update_summary": "フッター導線を最新仕様へ更新し、ビルド構成と品質チェックを整備しました。",
   "folder_name": "DAKE_Image_BatchPDF",
   "exe_name": "DakeImage_BatchPDF.exe",
   "release_url": "",

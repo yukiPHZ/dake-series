@@ -110,7 +110,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
   "update_summary": "v1.1.0: 描画エンジンをpypdfium2へ統一し、サムネ4段階・高解像度プレビュー・LRUキャッシュ上限＆仮想化補強・新共通フッター対応（SHIMARISU CLI互換維持）。",
   "folder_name": "DAKE_PDF_Merge",
   "exe_name": "DakePDF_Merge.exe",
-  "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Merge_v1.0.1",
+  "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Merge_v1.1.0",
   "screenshot_path": "assets/screenshot.webp",
   "status": "available",
   "show_in_launcher": true,
@@ -155,7 +155,7 @@ Windows
 - 商品画像: assets/booth_thumbnail.jpg
 - 補助画像: assets/screenshot.jpg
 - 作品ファイル: booth_ready/DakePDF_Merge.zip
-- GitHub Release: https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Merge_v1.0.1
+- GitHub Release: https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Merge_v1.1.0
 - BOOTH URL: https://peakheadz.booth.pm/items/8448196
 
 ## Store表示用情報
@@ -183,12 +183,12 @@ Windows
 
 - BOOTH価格案: 500円
 - BOOTH URL: https://peakheadz.booth.pm/items/8448196
-- GitHub Release: https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Merge_v1.0.1
+- GitHub Release: https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Merge_v1.1.0
 - Store販売: 未確定
 
 ## 配布・ダウンロード方針
 
-- GitHub Release: https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Merge_v1.0.1
+- GitHub Release: https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Merge_v1.1.0
 - BOOTH: https://peakheadz.booth.pm/items/8448196
 - BOOTH配布zip: booth_ready/DakePDF_Merge.zip
 - Store配布導線: 未確定

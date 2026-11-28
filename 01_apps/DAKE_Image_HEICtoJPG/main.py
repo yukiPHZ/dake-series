@@ -39,7 +39,8 @@ APP_NAME = "HEIC→JPG変換"
 WINDOW_TITLE = APP_NAME
 EXE_NAME = "DakeHEIC_JPG.exe"
 INTERNAL_NAME = "DakeHEIC_JPG"
-COPYRIGHT = "© 2026 しまりす不動産 — Vibe-Coded by Yukihiko Kikuta"
+KAITORI_APP_ID = "dake_image_heictojpg"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_image_heictojpg"
 BRAND_SERIES = "シンプルそれDAKEシリーズ"
 MAIN_DESCRIPTION = "HEIC画像をドロップするだけでJPGに変換します。"
 
@@ -70,17 +71,13 @@ UI_TEXT = {
     "dialog_select_title": "HEIC画像を選択してください",
     "file_type_heic": "HEIC画像",
     "file_type_all": "すべてのファイル",
-    "footer_left": BRAND_SERIES,
-    "footer_subtitle": "止まらない、迷わない、すぐ終わる。",
-    "footer_link_1": "戸建買取査定",
-    "footer_link_2": "Instagram",
-    "footer_separator": " ｜ ",
-    "footer_copyright": COPYRIGHT,
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
 }
 
 FOOTER_URLS = {
-    "footer_link_1": "https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74",
-    "footer_link_2": "https://www.instagram.com/kikuta.shimarisu_fudosan",
+    "footer_kaitori": KAITORI_URL,
 }
 
 COLORS = {
@@ -285,26 +282,12 @@ class DakeHeicJpgApp:
         footer = tk.Frame(parent, bg=COLORS["base_bg"])
         footer.pack(fill="x", side="bottom", pady=(10, 0))
 
-        footer_top = tk.Frame(footer, bg=COLORS["base_bg"])
-        footer_top.pack(anchor="center")
+        right = tk.Frame(footer, bg=COLORS["base_bg"])
+        right.pack(side="right")
 
-        for key in ("footer_left", "footer_separator", "footer_subtitle"):
-            tk.Label(
-                footer_top,
-                text=UI_TEXT[key],
-                bg=COLORS["base_bg"],
-                fg=COLORS["muted"],
-                font=(self.font_family, 8),
-            ).pack(side="left")
-
-        footer_bottom = tk.Frame(footer, bg=COLORS["base_bg"])
-        footer_bottom.pack(anchor="center", pady=(3, 0))
-
-        self.create_footer_link(footer_bottom, "footer_link_1")
-        self.create_footer_text(footer_bottom, "footer_separator")
-        self.create_footer_link(footer_bottom, "footer_link_2")
-        self.create_footer_text(footer_bottom, "footer_separator")
-        self.create_footer_text(footer_bottom, "footer_copyright")
+        self.create_footer_link(right, "footer_kaitori")
+        self.create_footer_text(right, "footer_divider")
+        self.create_footer_text(right, "footer_author")
 
     def create_footer_text(self, parent: tk.Frame, text_key: str) -> None:
         tk.Label(
@@ -565,6 +548,16 @@ def choose_font_family(root: tk.Tk) -> str:
 
 
 def get_common_icon_path() -> Path:
+    bundle_dir = getattr(sys, "_MEIPASS", None)
+    if bundle_dir:
+        bundled = Path(bundle_dir) / "dake_icon.ico"
+        if bundled.exists():
+            return bundled
+
+    exe_local = Path(sys.executable).resolve().parent / "dake_icon.ico"
+    if exe_local.exists():
+        return exe_local
+
     base_candidates = [
         BASE_DIR,
         Path(sys.executable).resolve().parent,

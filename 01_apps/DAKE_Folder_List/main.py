@@ -17,7 +17,8 @@ from tkinter import filedialog, font as tkfont, messagebox
 
 APP_NAME = "Dakeフォルダ一覧"
 WINDOW_TITLE = "フォルダ一覧"
-COPYRIGHT = "© 2026 しまりす不動産 — Vibe-Coded by Yukihiko Kikuta"
+KAITORI_APP_ID = "dake_folder_list"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_folder_list"
 
 UI_TEXT = {
     "main_title": "フォルダ構成を見る",
@@ -34,12 +35,9 @@ UI_TEXT = {
     "status_copied": "コピーしました",
     "status_saved": "保存しました",
     "status_error": "エラーが発生しました",
-    "footer_left": "シンプルそれDAKEシリーズ",
-    "footer_catchcopy": "止まらない、迷わない、すぐ終わる。",
-    "footer_link_1": "戸建買取査定",
-    "footer_link_2": "Instagram",
-    "footer_separator": " ｜ ",
-    "footer_copyright": COPYRIGHT,
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
     "dialog_select_folder": "一覧化するフォルダを選んでください",
     "dialog_save_title": "txt保存",
     "dialog_error_title": "確認してください",
@@ -91,8 +89,7 @@ COLORS = {
 }
 
 LINK_URLS = {
-    "footer_link_1": "https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74",
-    "footer_link_2": "https://www.instagram.com/kikuta.shimarisu_fudosan",
+    "footer_kaitori": KAITORI_URL,
 }
 
 FONT_CANDIDATES = ("BIZ UDPGothic", "Yu Gothic UI", "Meiryo")
@@ -139,11 +136,16 @@ def app_base_dir() -> Path:
 
 def find_icon_path() -> Path | None:
     base = app_base_dir()
-    candidates = [
+    candidates = []
+    bundle_dir = getattr(sys, "_MEIPASS", None)
+    if bundle_dir:
+        candidates.append(Path(bundle_dir) / "dake_icon.ico")
+    candidates.extend([
+        base / "dake_icon.ico",
         base / ICON_RELATIVE_PATH,
         base.parent.parent / "02_assets" / "dake_icon.ico",
         base.parent.parent.parent / "02_assets" / "dake_icon.ico",
-    ]
+    ])
     for candidate in candidates:
         try:
             resolved = candidate.resolve()
@@ -520,14 +522,13 @@ class FolderListApp:
     def _build_footer(self, parent: tk.Widget) -> None:
         self.footer = tk.Frame(parent, bg=COLORS["base_bg"])
         self.footer.pack(fill="x", pady=(10, 0))
-        self._render_footer("wide")
+        self._render_footer("canonical")
 
     def _handle_resize(self, event) -> None:
         if event.widget is not self.root:
             return
-        mode = "wide" if event.width >= 900 else "narrow"
-        if mode != self.footer_mode:
-            self._render_footer(mode)
+        if self.footer_mode != "canonical":
+            self._render_footer("canonical")
 
     def _render_footer(self, mode: str) -> None:
         if not hasattr(self, "footer"):
@@ -536,35 +537,14 @@ class FolderListApp:
         for child in self.footer.winfo_children():
             child.destroy()
 
-        if mode == "wide":
-            left = tk.Frame(self.footer, bg=COLORS["base_bg"])
-            left.pack(side="left")
-            self._footer_thought_line(left)
-
-            right = tk.Frame(self.footer, bg=COLORS["base_bg"])
-            right.pack(side="right")
-            self._footer_link_line(right)
-            return
-
-        thought = tk.Frame(self.footer, bg=COLORS["base_bg"])
-        thought.pack(anchor="center")
-        self._footer_thought_line(thought)
-
-        links = tk.Frame(self.footer, bg=COLORS["base_bg"])
-        links.pack(anchor="center", pady=(4, 0))
-        self._footer_link_line(links)
-
-    def _footer_thought_line(self, parent: tk.Widget) -> None:
-        self._footer_label(parent, UI_TEXT["footer_left"])
-        self._footer_label(parent, UI_TEXT["footer_separator"])
-        self._footer_label(parent, UI_TEXT["footer_catchcopy"])
+        right = tk.Frame(self.footer, bg=COLORS["base_bg"])
+        right.pack(side="right")
+        self._footer_link_line(right)
 
     def _footer_link_line(self, parent: tk.Widget) -> None:
-        self._footer_link(parent, UI_TEXT["footer_link_1"], LINK_URLS["footer_link_1"])
-        self._footer_label(parent, UI_TEXT["footer_separator"])
-        self._footer_link(parent, UI_TEXT["footer_link_2"], LINK_URLS["footer_link_2"])
-        self._footer_label(parent, UI_TEXT["footer_separator"])
-        self._footer_label(parent, UI_TEXT["footer_copyright"])
+        self._footer_link(parent, UI_TEXT["footer_kaitori"], LINK_URLS["footer_kaitori"])
+        self._footer_label(parent, UI_TEXT["footer_divider"])
+        self._footer_label(parent, UI_TEXT["footer_author"])
 
     def _footer_label(self, parent: tk.Widget, text: str) -> None:
         tk.Label(parent, text=text, font=self.fonts["small"], fg=COLORS["sub_text"], bg=COLORS["base_bg"]).pack(side="left")

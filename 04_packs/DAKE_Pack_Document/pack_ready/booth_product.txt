@@ -2,10 +2,10 @@
 DAKE 書類整理パック
 
 # 価格案
-1480円
+2980円
 
 # 商品紹介文
-PDF結合、画像PDF化、画像リサイズ、A4貼り付けをまとめた書類整理向けパックです。
+PDF結合・分割・圧縮・並べ替え・差し込み・俯瞰リネーム、フォルダ中身リネーム、画像PDF化・リサイズ・A4貼り付けの10本をまとめた書類整理パックです。
 
 # BOOTH商品画像
 assets/booth_thumbnail.jpg
@@ -15,26 +15,33 @@ pack_ready/booth_thumbnail.jpg
 
 ### 概要
 
-PDFの結合、画像からPDF作成、画像リサイズ、画像のA4貼り付けをまとめたパックです。
-書類整理でよくある小さな作業を、ひとつずつ軽く処理できます。
+PDFと画像の書類整理でよく使う10本のDAKE単体アプリをひとつにまとめた実務パックです。
+結合・選択分割・圧縮・ページ並べ替え・PDF差し込み・PDF俯瞰リネーム・フォルダ中身見ながらリネームに加え、画像PDF化・画像リサイズ・A4貼り付けまでをまとめて導入できます。
 
 ### できること
 
-- 複数PDFをひとつにまとめる
-- 画像ファイルをPDFにする
-- 画像サイズをまとめて調整する
-- 画像をA4用紙に配置して印刷しやすくする
+- 複数PDFをひとつにまとめる（DakePDF結合）
+- 画像ファイルをPDFにする（DakeImageToPDF）
+- 画像サイズをまとめて調整する（Dake画像リサイズ）
+- 画像をA4用紙に配置して印刷しやすくする（貼る）
+- サムネイルを見ながら必要なページだけ選んでPDF分割する（DakePDF分割Select）
+- 画質を保ちながらPDFを軽くする（DakePDF圧縮）
+- PDFのページ順を並べ替える（DakePDFページ並べ替え）
+- 元PDFの好きなページ間に別PDFを差し込む（DakePDF差し込み）
+- PDFの中身を一覧しながらファイル名を整理する（DakePDF俯瞰名前変更）
+- フォルダの中身を見ながらフォルダ名をまとめて変更する（Dake名前フォルダ中身見ながら変更）
 
 ### 使い方
 
 1. パックZIPを解凍します。
-2. 使いたいアプリのZIPを解凍します。
+2. `apps/` フォルダ内の使いたいアプリZIPを解凍します。
 3. 各アプリの `.exe` を起動して使います。
 
 ### 注意事項
 
 - Windows向けです。
 - 大切なファイルは事前にバックアップしてください。
+- サードパーティライブラリのライセンス表記は同梱の `THIRD_PARTY_NOTICES.txt` および `third_party_licenses/` を確認してください。
 - 各アプリの詳しい使い方は、収録アプリ側のREADMEを確認してください。
 
 # 収録アプリ
@@ -42,6 +49,12 @@ PDFの結合、画像からPDF作成、画像リサイズ、画像のA4貼り付
 ・DakeImageToPDF / https://peakheadz.booth.pm/items/8397610
 ・Dake画像リサイズ / https://peakheadz.booth.pm/items/8397622
 ・貼る / https://peakheadz.booth.pm/items/8397628
+・DakePDF分割Select / https://peakheadz.booth.pm/items/8448213
+・DakePDF圧縮 / https://peakheadz.booth.pm/items/8448178
+・DakePDFページ並べ替え / https://peakheadz.booth.pm/items/8448206
+・DakePDF差し込み / BOOTH URL未設定
+・DakePDF俯瞰名前変更 / https://peakheadz.booth.pm/items/8798555
+・Dake名前フォルダ中身見ながら変更 / 未公開
 
 # 使い方
 1. パックZIPを解凍します。
@@ -59,6 +72,12 @@ Windows向けです。大切なファイルは事前にバックアップして�
 ・apps/DAKE_Image_ToPDF/DakeImageToPDF.zip
 ・apps/DAKE_Image_Resize/Dake_Image_Resize.zip
 ・apps/DAKE_Image_PasteA4/DakeImage_PasteA4.zip
+・apps/DAKE_PDF_SplitSelect/DakePDF_Split_Select.zip
+・apps/DAKE_PDF_Compress/DakePDF_Compress.zip
+・apps/DAKE_PDF_Reorder/DakePDF_Reorder.zip
+・apps/DAKE_PDF_Insert/DakePDF_Insert.zip
+・apps/DAKE_PDF_OverviewRename/DakePDF_OverviewRename.zip
+・apps/DAKE_Folder_OverviewRename/DakeFolder_OverviewRename.zip
 ・README.txt
 ・注意事項.txt
 
@@ -66,11 +85,12 @@ Windows向けです。大切なファイルは事前にバックアップして�
 本ソフトウェアの利用によって発生した損害について、作者は責任を負いません。
 
 # コピーライト
-PEAKHEADZ / Vibe-Coded by Yukihiko Kikuta
+© Yukihiko Kikuta / PEAKHEADZ
 
 # タグ
 PDF
 画像
+フォルダ
 書類整理
 Windows
 実務

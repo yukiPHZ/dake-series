@@ -11,3 +11,5 @@ CSVからOutlookの個別下書きだけ作ります。
 
 PEAKHEADZ
 https://peakheadz.com
+
+by Yukihiko Kikuta

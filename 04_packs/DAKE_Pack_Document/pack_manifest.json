@@ -1,22 +1,22 @@
 {
   "schema": "dake_pack_manifest_v1",
-  "generated_at": "2026-06-03T17:53:03+09:00",
+  "generated_at": "2026-11-29T08:06:21+09:00",
   "folder_name": "DAKE_Pack_Document",
   "display_name": "DAKE 書類整理パック",
   "status": "available",
-  "price": 1480,
+  "price": 2980,
   "booth_url": "https://peakheadz.booth.pm/items/8448353",
   "included_apps": [
     {
       "folder": "DAKE_PDF_Merge",
       "display_name": "DakePDF結合",
       "status": "available",
-      "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Merge_v1.0.0",
+      "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Merge_v1.0.1",
       "booth_url": "https://peakheadz.booth.pm/items/8448196",
       "source_zip": "01_apps/DAKE_PDF_Merge/booth_ready/DakePDF_Merge.zip",
       "source_zip_name": "DakePDF_Merge.zip",
-      "source_zip_size": 46549859,
-      "source_zip_sha256": "ba29b1e7450a78c4a895b3256baa7a0fddd74f5c9f0a37c2d391eddf2d6f7139"
+      "source_zip_size": 16064241,
+      "source_zip_sha256": "e87a088c79712fe180014cf5652d3edf4e49e911ddfa9f494d5b3e38350df97d"
     },
     {
       "folder": "DAKE_Image_ToPDF",
@@ -26,8 +26,8 @@
       "booth_url": "https://peakheadz.booth.pm/items/8397610",
       "source_zip": "01_apps/DAKE_Image_ToPDF/booth_ready/DakeImageToPDF.zip",
       "source_zip_name": "DakeImageToPDF.zip",
-      "source_zip_size": 26352395,
-      "source_zip_sha256": "3a198dee43f2a5c35775622b5570779dee266d4e7c4dab2e1504b62842b8068e"
+      "source_zip_size": 17607623,
+      "source_zip_sha256": "991718ab473c3c439b72a7202da99f8e5db2eba775a11d2e79ff20690889b514"
     },
     {
       "folder": "DAKE_Image_Resize",
@@ -37,8 +37,8 @@
       "booth_url": "https://peakheadz.booth.pm/items/8397622",
       "source_zip": "01_apps/DAKE_Image_Resize/booth_ready/Dake_Image_Resize.zip",
       "source_zip_name": "Dake_Image_Resize.zip",
-      "source_zip_size": 26012227,
-      "source_zip_sha256": "ea8c19f3f3cc26b3da9b5f8ffb8b063c9e9b9bc2c4390509a2397f9582a77925"
+      "source_zip_size": 17642836,
+      "source_zip_sha256": "045beb41e7422133ec4ad111b2fe317fdd2aa96ad18ba1b4799a6b467d9bbb02"
     },
     {
       "folder": "DAKE_Image_PasteA4",
@@ -48,13 +48,79 @@
       "booth_url": "https://peakheadz.booth.pm/items/8397628",
       "source_zip": "01_apps/DAKE_Image_PasteA4/booth_ready/DakeImage_PasteA4.zip",
       "source_zip_name": "DakeImage_PasteA4.zip",
-      "source_zip_size": 25908509,
-      "source_zip_sha256": "e81e94141048f5f0c38bf06e220d21ebb0db80504a0d5c18fab600c4e74cf334"
+      "source_zip_size": 17194712,
+      "source_zip_sha256": "dfdb90d4a42e9e166473d2443ac6f5370cc844574b06b418c1b107cd9efb901d"
+    },
+    {
+      "folder": "DAKE_PDF_SplitSelect",
+      "display_name": "DakePDF分割Select",
+      "status": "available",
+      "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_SplitSelect_v1.0.2",
+      "booth_url": "https://peakheadz.booth.pm/items/8448213",
+      "source_zip": "01_apps/DAKE_PDF_SplitSelect/booth_ready/DakePDF_Split_Select.zip",
+      "source_zip_name": "DakePDF_Split_Select.zip",
+      "source_zip_size": 16067790,
+      "source_zip_sha256": "ef4b332f2e29a31b86db6105c744421c085ea374212edb9c3ec227e2061da774"
+    },
+    {
+      "folder": "DAKE_PDF_Compress",
+      "display_name": "DakePDF圧縮",
+      "status": "available",
+      "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Compress_v1.1.0",
+      "booth_url": "https://peakheadz.booth.pm/items/8448178",
+      "source_zip": "01_apps/DAKE_PDF_Compress/booth_ready/DakePDF_Compress.zip",
+      "source_zip_name": "DakePDF_Compress.zip",
+      "source_zip_size": 30987396,
+      "source_zip_sha256": "f7f5dd54361f3a838fb183360bd0180ffac13ae62cbda818e4417f626239e557"
+    },
+    {
+      "folder": "DAKE_PDF_Reorder",
+      "display_name": "DakePDFページ並べ替え",
+      "status": "available",
+      "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Reorder_v1.0.0",
+      "booth_url": "https://peakheadz.booth.pm/items/8448206",
+      "source_zip": "01_apps/DAKE_PDF_Reorder/booth_ready/DakePDF_Reorder.zip",
+      "source_zip_name": "DakePDF_Reorder.zip",
+      "source_zip_size": 16047936,
+      "source_zip_sha256": "37d20e33e5c3414de4c1c88c87217d865b2a64ec58b8e062fae22081ab4a8c1a"
+    },
+    {
+      "folder": "DAKE_PDF_Insert",
+      "display_name": "DakePDF差し込み",
+      "status": "available",
+      "release_url": "",
+      "booth_url": "",
+      "source_zip": "01_apps/DAKE_PDF_Insert/booth_ready/DakePDF_Insert.zip",
+      "source_zip_name": "DakePDF_Insert.zip",
+      "source_zip_size": 22404278,
+      "source_zip_sha256": "ea6b2773da8b109e3657e904bb02873c040305c3d1c17d3626ba586588eb7067"
+    },
+    {
+      "folder": "DAKE_PDF_OverviewRename",
+      "display_name": "DakePDF俯瞰名前変更",
+      "status": "available",
+      "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_OverviewRename_v1.0.2",
+      "booth_url": "https://peakheadz.booth.pm/items/8798555",
+      "source_zip": "01_apps/DAKE_PDF_OverviewRename/booth_ready/DakePDF_OverviewRename.zip",
+      "source_zip_name": "DakePDF_OverviewRename.zip",
+      "source_zip_size": 21657062,
+      "source_zip_sha256": "b213070cf15a96a8948a900454724ddc51bd6e840ee9db63db0469a9c76a156d"
+    },
+    {
+      "folder": "DAKE_Folder_OverviewRename",
+      "display_name": "Dake名前フォルダ中身見ながら変更",
+      "status": "available",
+      "release_url": "",
+      "booth_url": "未公開",
+      "source_zip": "01_apps/DAKE_Folder_OverviewRename/booth_ready/DakeFolder_OverviewRename.zip",
+      "source_zip_name": "DakeFolder_OverviewRename.zip",
+      "source_zip_size": 21699004,
+      "source_zip_sha256": "1675ef8fb277cec17211d6921b31cac6c5850fd07eabb489925e96b456210135"
     }
   ],
   "pack_zip": "04_packs/DAKE_Pack_Document/pack_ready/DAKE_Pack_Document.zip",
-  "pack_zip_size": 124859888,
+  "pack_zip_size": 197543383,
   "thumbnail": "assets/booth_thumbnail.jpg",
   "ready_thumbnail": "pack_ready/booth_thumbnail.jpg",
-  "pack_zip_sha256": "83b4be666bafd907de79884a698fce5e98101123d7fef5a942eaf6d0ea3f72b0"
+  "pack_zip_sha256": "a9236f89ca0f0602fb09948a7193a24738374974de18fd79fd0199fcb30bb3cd"
 }

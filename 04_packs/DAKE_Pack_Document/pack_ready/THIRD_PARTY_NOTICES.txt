@@ -1,0 +1,230 @@
+DAKE_Pack_Document - Third-Party Notices
+
+本パック収録アプリで使用している主なサードパーティライブラリのライセンス表記です。
+原文ライセンスファイルは third_party_licenses/ 配下に収録しています。
+
+=== DakePDF結合 (DAKE_PDF_Merge) ===
+DakePDF_Merge v1.1.0
+DakePDF分割Select - Third-Party Notices
+
+Windows onefile版は、PDFのサムネイル表示に次を使用します。
+
+- pypdfium2 5.13.0
+- PDFium 153.0.7999.0
+
+ビルド用clean venvへインストールした pypdfium2-5.13.0 Windows x64 wheel の
+dist-info/METADATA に記載された License-File 全19件を、内容を変更せず
+third_party_licenses/pypdfium2-5.13.0/ に収録しています。
+BUILD_LICENSES は wheel 内の data/windows_x64/BUILD_LICENSES から配置しました。
+実wheelとのファイル名・SHA-256集合一致を検証してから配布候補を作成します。
+正式配布ZIPには本書とライセンス文書一式を同梱します。EXEにも文書を収録し、
+EXE単体をコピーした場合の起動に隣接するライセンスフォルダは必要ありません。
+
+収録内容:
+
+- LICENSES/Apache-2.0.txt
+- LICENSES/BSD-3-Clause.txt
+- LICENSES/CC-BY-4.0.txt
+- BUILD_LICENSES/abseil.txt
+- BUILD_LICENSES/agg23.txt
+- BUILD_LICENSES/fast_float.txt
+- BUILD_LICENSES/freetype.txt
+- BUILD_LICENSES/icu.txt
+- BUILD_LICENSES/lcms.txt
+- BUILD_LICENSES/libjpeg_turbo.ijg
+- BUILD_LICENSES/libjpeg_turbo.md
+- BUILD_LICENSES/libopenjpeg.txt
+- BUILD_LICENSES/libpng.txt
+- BUILD_LICENSES/libtiff.txt
+- BUILD_LICENSES/llvm-libc.txt
+- BUILD_LICENSES/pdfium-binaries.txt
+- BUILD_LICENSES/pdfium.txt
+- BUILD_LICENSES/simdutf.txt
+- BUILD_LICENSES/zlib.txt
+
+各文書の条件は同梱した原文を参照してください。
+参照: https://github.com/pypdfium2-team/pypdfium2
+
+=== DakePDF分割Select (DAKE_PDF_SplitSelect) ===
+DakePDF分割Select - Third-Party Notices
+
+Windows onefile版は、PDFのサムネイル表示に次を使用します。
+
+- pypdfium2 5.13.0
+- PDFium 153.0.7999.0
+
+ビルド用clean venvへインストールした pypdfium2-5.13.0 Windows x64 wheel の
+dist-info/METADATA に記載された License-File 全19件を、内容を変更せず
+third_party_licenses/pypdfium2-5.13.0/ に収録しています。
+BUILD_LICENSES は wheel 内の data/windows_x64/BUILD_LICENSES から配置しました。
+実wheelとのファイル名・SHA-256集合一致を検証してから配布候補を作成します。
+正式配布ZIPには本書とライセンス文書一式を同梱します。EXEにも文書を収録し、
+EXE単体をコピーした場合の起動に隣接するライセンスフォルダは必要ありません。
+
+収録内容:
+
+- LICENSES/Apache-2.0.txt
+- LICENSES/BSD-3-Clause.txt
+- LICENSES/CC-BY-4.0.txt
+- BUILD_LICENSES/abseil.txt
+- BUILD_LICENSES/agg23.txt
+- BUILD_LICENSES/fast_float.txt
+- BUILD_LICENSES/freetype.txt
+- BUILD_LICENSES/icu.txt
+- BUILD_LICENSES/lcms.txt
+- BUILD_LICENSES/libjpeg_turbo.ijg
+- BUILD_LICENSES/libjpeg_turbo.md
+- BUILD_LICENSES/libopenjpeg.txt
+- BUILD_LICENSES/libpng.txt
+- BUILD_LICENSES/libtiff.txt
+- BUILD_LICENSES/llvm-libc.txt
+- BUILD_LICENSES/pdfium-binaries.txt
+- BUILD_LICENSES/pdfium.txt
+- BUILD_LICENSES/simdutf.txt
+- BUILD_LICENSES/zlib.txt
+
+各文書の条件は同梱した原文を参照してください。
+参照: https://github.com/pypdfium2-team/pypdfium2
+
+=== DakePDFページ並べ替え (DAKE_PDF_Reorder) ===
+DakePDF_Reorder v1.1.0
+DakePDF分割Select - Third-Party Notices
+
+Windows onefile版は、PDFのサムネイル表示に次を使用します。
+
+- pypdfium2 5.13.0
+- PDFium 153.0.7999.0
+
+ビルド用clean venvへインストールした pypdfium2-5.13.0 Windows x64 wheel の
+dist-info/METADATA に記載された License-File 全19件を、内容を変更せず
+third_party_licenses/pypdfium2-5.13.0/ に収録しています。
+BUILD_LICENSES は wheel 内の data/windows_x64/BUILD_LICENSES から配置しました。
+実wheelとのファイル名・SHA-256集合一致を検証してから配布候補を作成します。
+正式配布ZIPには本書とライセンス文書一式を同梱します。EXEにも文書を収録し、
+EXE単体をコピーした場合の起動に隣接するライセンスフォルダは必要ありません。
+
+収録内容:
+
+- LICENSES/Apache-2.0.txt
+- LICENSES/BSD-3-Clause.txt
+- LICENSES/CC-BY-4.0.txt
+- BUILD_LICENSES/abseil.txt
+- BUILD_LICENSES/agg23.txt
+- BUILD_LICENSES/fast_float.txt
+- BUILD_LICENSES/freetype.txt
+- BUILD_LICENSES/icu.txt
+- BUILD_LICENSES/lcms.txt
+- BUILD_LICENSES/libjpeg_turbo.ijg
+- BUILD_LICENSES/libjpeg_turbo.md
+- BUILD_LICENSES/libopenjpeg.txt
+- BUILD_LICENSES/libpng.txt
+- BUILD_LICENSES/libtiff.txt
+- BUILD_LICENSES/llvm-libc.txt
+- BUILD_LICENSES/pdfium-binaries.txt
+- BUILD_LICENSES/pdfium.txt
+- BUILD_LICENSES/simdutf.txt
+- BUILD_LICENSES/zlib.txt
+
+各文書の条件は同梱した原文を参照してください。
+参照: https://github.com/pypdfium2-team/pypdfium2
+
+=== DakePDF差し込み (DAKE_PDF_Insert) ===
+DakePDF_Insert v1.0.0
+DakePDF分割Select - Third-Party Notices
+
+Windows onefile版は、PDFのサムネイル表示に次を使用します。
+
+- pypdfium2 5.13.0
+- PDFium 153.0.7999.0
+
+ビルド用clean venvへインストールした pypdfium2-5.13.0 Windows x64 wheel の
+dist-info/METADATA に記載された License-File 全19件を、内容を変更せず
+third_party_licenses/pypdfium2-5.13.0/ に収録しています。
+BUILD_LICENSES は wheel 内の data/windows_x64/BUILD_LICENSES から配置しました。
+実wheelとのファイル名・SHA-256集合一致を検証してから配布候補を作成します。
+正式配布ZIPには本書とライセンス文書一式を同梱します。EXEにも文書を収録し、
+EXE単体をコピーした場合の起動に隣接するライセンスフォルダは必要ありません。
+
+収録内容:
+
+- LICENSES/Apache-2.0.txt
+- LICENSES/BSD-3-Clause.txt
+- LICENSES/CC-BY-4.0.txt
+- BUILD_LICENSES/abseil.txt
+- BUILD_LICENSES/agg23.txt
+- BUILD_LICENSES/fast_float.txt
+- BUILD_LICENSES/freetype.txt
+- BUILD_LICENSES/icu.txt
+- BUILD_LICENSES/lcms.txt
+- BUILD_LICENSES/libjpeg_turbo.ijg
+- BUILD_LICENSES/libjpeg_turbo.md
+- BUILD_LICENSES/libopenjpeg.txt
+- BUILD_LICENSES/libpng.txt
+- BUILD_LICENSES/libtiff.txt
+- BUILD_LICENSES/llvm-libc.txt
+- BUILD_LICENSES/pdfium-binaries.txt
+- BUILD_LICENSES/pdfium.txt
+- BUILD_LICENSES/simdutf.txt
+- BUILD_LICENSES/zlib.txt
+
+各文書の条件は同梱した原文を参照してください。
+参照: https://github.com/pypdfium2-team/pypdfium2
+
+Pillow 12.3.0 (see third_party_licenses/Pillow)
+
+=== DakePDF俯瞰名前変更 (DAKE_PDF_OverviewRename) ===
+DakePDF俯瞰名前変更 — Third-Party Notices
+
+Windows配布版は、PDFの表示に次の配布物を使用します。
+
+- pypdfium2 5.13.0
+- PDFium 153.0.7999.0
+- PDFium origin: pdfium-binaries
+- PDFium feature flags: なし
+- tkinterdnd2 0.4.3 / tkdnd（フォルダのドラッグ＆ドロップ）
+
+ライセンス文書は、ビルド環境へインストールされた
+`pypdfium2-5.13.0.dist-info/licenses` の License-File 全19件を、内容を変更せず
+`third_party_licenses/pypdfium2-5.13.0/` に収録したものです。
+
+収録内容:
+
+- LICENSES/Apache-2.0.txt
+- LICENSES/BSD-3-Clause.txt
+- LICENSES/CC-BY-4.0.txt
+- BUILD_LICENSES/abseil.txt
+- BUILD_LICENSES/agg23.txt
+- BUILD_LICENSES/fast_float.txt
+- BUILD_LICENSES/freetype.txt
+- BUILD_LICENSES/icu.txt
+- BUILD_LICENSES/lcms.txt
+- BUILD_LICENSES/libjpeg_turbo.ijg
+- BUILD_LICENSES/libjpeg_turbo.md
+- BUILD_LICENSES/libopenjpeg.txt
+- BUILD_LICENSES/libpng.txt
+- BUILD_LICENSES/libtiff.txt
+- BUILD_LICENSES/llvm-libc.txt
+- BUILD_LICENSES/pdfium-binaries.txt
+- BUILD_LICENSES/pdfium.txt
+- BUILD_LICENSES/simdutf.txt
+- BUILD_LICENSES/zlib.txt
+
+Official sources checked during release preparation:
+
+- https://github.com/pypdfium2-team/pypdfium2
+- https://pdfium.googlesource.com/pdfium/+/main/LICENSE
+
+各文書の条件は同梱した原文を参照してください。
+
+tkinterdnd2 のMITライセンス原文は
+`third_party_licenses/tkinterdnd2-0.4.3/LICENSE` に収録しています。
+同梱されるTkDNDバイナリの原ライセンスは
+`third_party_licenses/tkdnd/license.terms` に収録しています。
+
+=== Dake名前フォルダ中身見ながら変更 (DAKE_Folder_OverviewRename) ===
+DakeFolder_OverviewRename v1.0.0
+Runtime dependencies and bundled license texts:
+pypdfium2 5.13.0
+Pillow 12.3.0
+tkinterdnd2 0.4.3
+See third_party_licenses. Python and Tcl/Tk are bundled by PyInstaller.

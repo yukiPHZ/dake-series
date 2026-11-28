@@ -16,7 +16,8 @@ from tkinter import font as tkfont
 APP_NAME = "Dake築年数"
 WINDOW_TITLE = "築年数"
 DISPLAY_NAME = "築年数"
-COPYRIGHT = "© 2026 しまりす不動産 — Vibe-Coded by Yukihiko Kikuta"
+KAITORI_APP_ID = "dake_year_age"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_year_age"
 
 UI_TEXT = {
     "main_title": "築年数を調べる",
@@ -34,16 +35,13 @@ UI_TEXT = {
     "error_future": "未来の年は築年数を計算できません",
     "error_era": "対応している元号は 令和 / 平成 / 昭和 です",
     "era_first_year": "元",
-    "footer_line1": "シンプルそれDAKEシリーズ",
-    "footer_link_assessment": "戸建買取査定",
-    "footer_link_instagram": "Instagram",
-    "footer_separator": " ｜ ",
-    "footer_copyright": "© 2026 しまりす不動産 — Vibe-Coded by Yukihiko Kikuta",
+    "footer_kaitori": "戸建買取査定",
+    "footer_divider": " ｜ ",
+    "footer_author": "by Yukihiko Kikuta",
 }
 
 URLS = {
-    "assessment": "https://sakurayk.notion.site/22ea54b5298d80928443ec7b4d20143d?pvs=74",
-    "instagram": "https://www.instagram.com/kikuta.shimarisu_fudosan",
+    "footer_kaitori": KAITORI_URL,
 }
 
 COLORS = {
@@ -362,32 +360,16 @@ class DakeYearAgeApp:
         footer = tk.Frame(parent, bg=COLORS["base_bg"])
         footer.pack(side=tk.BOTTOM, fill=tk.X, pady=(4, 0))
 
-        tk.Label(
-            footer,
-            text=UI_TEXT["footer_line1"],
-            font=self.fonts["footer"],
-            fg=COLORS["muted"],
-            bg=COLORS["base_bg"],
-            anchor="center",
-            justify="center",
-        ).pack(fill=tk.X, pady=(4, 1))
-
         line2 = tk.Frame(footer, bg=COLORS["base_bg"])
-        line2.pack(anchor=tk.CENTER, pady=(0, 6))
+        line2.pack(anchor=tk.CENTER, pady=(4, 6))
 
         self.add_footer_link(
             line2,
-            UI_TEXT["footer_link_assessment"],
-            URLS["assessment"],
+            UI_TEXT["footer_kaitori"],
+            URLS["footer_kaitori"],
         )
-        self.add_footer_text(line2, UI_TEXT["footer_separator"])
-        self.add_footer_link(
-            line2,
-            UI_TEXT["footer_link_instagram"],
-            URLS["instagram"],
-        )
-        self.add_footer_text(line2, UI_TEXT["footer_separator"])
-        self.add_footer_text(line2, UI_TEXT["footer_copyright"])
+        self.add_footer_text(line2, UI_TEXT["footer_divider"])
+        self.add_footer_text(line2, UI_TEXT["footer_author"])
 
     def add_footer_text(self, parent: tk.Frame, text: str) -> None:
         tk.Label(

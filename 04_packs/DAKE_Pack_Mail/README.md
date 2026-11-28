@@ -13,7 +13,8 @@
   "product_type": "pack",
   "pack_type": "mail_pack",
   "status": "available",
-  "price": 780,
+  "version": "1.1.0",
+  "price": 980,
   "currency": "JPY",
   "booth_url": "https://peakheadz.booth.pm/items/8457085",
   "included_apps": [

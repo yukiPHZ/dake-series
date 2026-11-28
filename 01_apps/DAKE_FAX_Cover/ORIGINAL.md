@@ -13,7 +13,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - short_title: FAX送付状
 - category: 書類
 - status: available
-- version: 未設定（既存ファイルに明示なし）
+- version: 1.0.1
 - price: 500円
 - distribution: GitHub Release / BOOTH / dakeapp.com / Store（Storeは未確定）
 - target_platform: Windows
@@ -127,7 +127,8 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
   "launcher_description": "送信先と内容を入力してA4縦のFAX送付状PDFを作成します。",
   "site_title": "DakeFAX送付状",
   "site_description": "送信先、FAX情報、送信内容、送信者情報を入力して、FAX送付状PDFを作成できるWindows向けアプリです。",
-  "update_summary": "READMEメタ情報とRelease本文を整備。スクリーンショットをassets/screenshot.webpに作成。",
+  "version": "1.0.1",
+  "update_summary": "フッター表記・ビルド設定・品質チェックを最新DAKE共通仕様へ更新しました。",
   "folder_name": "DAKE_FAX_Cover",
   "exe_name": "DakeFAX_Cover.exe",
   "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_FAX_Cover_v1.0.0",

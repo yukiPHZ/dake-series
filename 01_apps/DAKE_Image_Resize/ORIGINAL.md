@@ -13,7 +13,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - short_title: 画像リサイズ
 - category: 画像 / リサイズ
 - status: available
-- version: 1.0.0
+- version: 1.0.1
 - price: 500円
 - distribution: GitHub ReleaseとBOOTHで配布する。しまりすくん連携CLIあり。
 - target_platform: Windows
@@ -78,7 +78,8 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
   "launcher_description": "スマホ写真を長辺1600px上限のJPEGに整えます。",
   "site_title": "Dake画像リサイズ",
   "site_description": "スマホ写真などの画像を長辺1600px上限のJPEGへ軽量化できるWindows向けアプリです。",
-  "update_summary": "READMEメタ情報とRelease本文を整備。スクリーンショットをassets/screenshot.webpに作成。",
+  "version": "1.0.1",
+  "update_summary": "フッター表記・ビルド設定・品質チェックを最新DAKE共通仕様へ更新しました。",
   "folder_name": "DAKE_Image_Resize",
   "exe_name": "Dake_Image_Resize.exe",
   "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_Image_Resize_v1.0.0",
