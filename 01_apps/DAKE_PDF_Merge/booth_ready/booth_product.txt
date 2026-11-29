@@ -14,7 +14,7 @@ DakePDF結合（無料版）
 ・元のPDFは上書きせず、新しいファイルとして安全に保存
 
 【初回起動時のWindows警告について】
-初回のみWindowsの保護画面（SmartScreen）が表示される場合があります。「詳細情報」→「実行」で起動できます。
+初回のみWindowsの保護画面（SmartScreen）が表示される場合があります。公式BOOTHページから入手したファイルであることを確認のうえ、「詳細情報」→「実行」で起動できます。
 
 ▼ PDFの差し替え・俯瞰リネームなど、他のDAKEアプリ一覧
 https://dakeapp.com/go/booth/?pos=item
