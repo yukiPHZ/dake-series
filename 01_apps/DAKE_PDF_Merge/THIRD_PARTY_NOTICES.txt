@@ -1,5 +1,5 @@
-DakePDF_Merge v1.1.0
-DakePDF分割Select - Third-Party Notices
+DakePDF_Merge v1.1.1
+DakePDF結合 - Third-Party Notices
 
 Windows onefile版は、PDFのサムネイル表示に次を使用します。
 

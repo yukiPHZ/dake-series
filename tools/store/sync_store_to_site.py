@@ -17,11 +17,11 @@ from typing import Any
 
 
 SOURCE_POLICY_MARKER = "ORIGINAL.md is the source of truth"
-DEFAULT_STORE_SITE = Path(r"C:\Users\yukiz\devlop\dake-store-site")
+DEFAULT_STORE_SITE = Path(r"C:\Users\yukiz\devlop\sites\dake-store-site")
 EXPECTED_REFERENCE = {
-    "items": 56,
-    "type_counts": {"app": 52, "pack": 3, "shimarisu_pack": 1},
-    "payment_counts": {"stripe_ready": 54, "booth_only": 1, "preparing": 1},
+    "items": 49,
+    "type_counts": {"app": 46, "pack": 2, "shimarisu_pack": 1},
+    "payment_counts": {"stripe_ready": 49, "booth_only": 0, "preparing": 0},
 }
 
 

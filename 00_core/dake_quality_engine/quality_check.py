@@ -324,25 +324,28 @@ def check_app(app_dir: Path) -> list[CheckResult]:
         results.append(CheckResult("FAIL", "DAKE_META", "README missing"))
         results.append(CheckResult("FAIL", "RELEASE_BODY", "README missing"))
 
+    is_free_booth_doorway = app_dir.name == "DAKE_PDF_Merge"
+
     results.extend(
         [
             _exists(app_dir / "release_body.md", "release_body.md"),
             _exists(app_dir / "assets" / "screenshot.webp", "assets/screenshot.webp"),
             _exists(app_dir / "assets" / "booth_thumbnail.jpg", "assets/booth_thumbnail.jpg"),
-            _exists(app_dir / "booth_ready", "booth_ready/"),
             _exists(app_dir / "build.bat", "build.bat"),
             _exists(app_dir / "main.py", "main.py"),
         ]
     )
 
-    booth_product_candidates = [app_dir / "booth_product.txt", app_dir / "booth_ready" / "booth_product.txt"]
-    results.append(
-        CheckResult(
-            "OK" if any(path.exists() for path in booth_product_candidates) else "FAIL",
-            "booth_product.txt",
-            "present" if any(path.exists() for path in booth_product_candidates) else "missing",
+    if is_free_booth_doorway:
+        results.append(_exists(app_dir / "booth_ready", "booth_ready/"))
+        booth_product_candidates = [app_dir / "booth_product.txt", app_dir / "booth_ready" / "booth_product.txt"]
+        results.append(
+            CheckResult(
+                "OK" if any(path.exists() for path in booth_product_candidates) else "FAIL",
+                "booth_product.txt",
+                "present" if any(path.exists() for path in booth_product_candidates) else "missing",
+            )
         )
-    )
 
     dist_exes = sorted((app_dir / "dist").glob("*.exe")) if (app_dir / "dist").is_dir() else []
     results.append(

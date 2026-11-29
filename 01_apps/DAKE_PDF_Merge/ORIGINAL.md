@@ -13,9 +13,9 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - short_title: DakePDF結合
 - category: PDF
 - status: available
-- version: 1.1.0
-- price: 500円
-- distribution: GitHub Release / BOOTH / dakeapp.com（Storeは未確定）
+- version: 1.1.1
+- price: 無料（BOOTH・GitHub Release無料配布／DAKE Store 500円応援購入版あり）
+- distribution: GitHub Release（無料） / BOOTH（0円無料玄関口） / dakeapp.com / store.dakeapp.com（応援購入版）
 - target_platform: Windows
 
 ## 目的
@@ -101,16 +101,16 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 ```json
 {
   "app_key": "dake_pdf_merge",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "display_name": "DakePDF結合",
   "launcher_title": "PDF結合",
   "launcher_description": "複数PDFを並べ替えて1つに結合します。",
   "site_title": "DakePDF結合",
   "site_description": "追加したPDFを画面上で並べ替え、表示順どおりに1つのPDFへ結合できるWindows向けアプリです。",
-  "update_summary": "v1.1.0: 描画エンジンをpypdfium2へ統一し、サムネ4段階・高解像度プレビュー・LRUキャッシュ上限＆仮想化補強・新共通フッター対応（SHIMARISU CLI互換維持）。",
+  "update_summary": "v1.1.1: 無料看板アプリとしてフッター左端に「すべてのDAKE」恒久リンク（/go/all/?app=dake_pdf_merge）を追加し、THIRD_PARTY_NOTICES表記とBOOTH無料配布ZIP構成を整理。",
   "folder_name": "DAKE_PDF_Merge",
   "exe_name": "DakePDF_Merge.exe",
-  "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Merge_v1.1.0",
+  "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Merge_v1.1.1",
   "screenshot_path": "assets/screenshot.webp",
   "status": "available",
   "show_in_launcher": true,
@@ -123,28 +123,29 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 
 ## release_body生成用情報
 
-# DakePDF結合 v1.0.1
+# DakePDF結合 v1.1.1
 
-- PDF結合アプリ
-- 複数PDFの追加に対応
-- ドラッグ並べ替え対応
-- 小型画面への表示最適化・保存安全性を改善
-- Windows向けexe
+- 複数のPDFを画面上でサムネイル確認・ドラッグ並べ替えし、そのまま1つのPDFへ結合できるWindows向け無料アプリです。
+- v1.1.1: 無料看板アプリとしてフッター左端に「すべてのDAKE」リンクを追加し、同梱ライセンス表記を修正しました。
+- インストール不要（単体exe）・完全ローカル処理で動作します。
 
 ## booth_product生成用情報
 
-- 商品名: DakePDF結合
-- 価格案: 500円
-- 商品紹介文: 複数PDFを並べ替えて1つに結合します。
+- 商品名: DakePDF結合（無料版）
+- 価格案: 0円
+- 商品紹介文: 追加したPDFを画面上で並べ替え、表示順どおりに1つのPDFへ結合できるWindows向け無料アプリです。
 
-・PDF結合アプリ
-・複数PDFの追加に対応
-・ドラッグ並べ替え対応
-・小型画面への表示最適化・保存安全性を改善
-・Windows向けexe
+・完全無料（0円）・インストール不要の単体exe
+・複数PDFの追加とドラッグ＆ドロップ並べ替えに対応
+・サムネイルサイズ4段階切替・高解像度プレビュー対応
+・完全ローカル処理（PDFを外部サーバーへ送信しません）
+・最新バージョン: v1.1.1
 
-実務の流れを、
-少し静かにするための道具です。
+▼ 他のPDF・書類整理アプリ（すべて見る）
+https://dakeapp.com/go/booth/?pos=item
+
+▼ お得なパック・有料ツール一覧（DAKE Store）
+https://dakeapp.com/go/booth/?pos=item_store
 - タグ: PDF
 Windows
 実務
@@ -155,7 +156,7 @@ Windows
 - 商品画像: assets/booth_thumbnail.jpg
 - 補助画像: assets/screenshot.jpg
 - 作品ファイル: booth_ready/DakePDF_Merge.zip
-- GitHub Release: https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Merge_v1.1.0
+- GitHub Release: https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Merge_v1.1.1
 - BOOTH URL: https://peakheadz.booth.pm/items/8448196
 
 ## Store表示用情報
@@ -181,33 +182,30 @@ Windows
 
 ## 価格・販売方針
 
-- BOOTH価格案: 500円
+- BOOTH価格: 0円（無料玄関口として配布）
 - BOOTH URL: https://peakheadz.booth.pm/items/8448196
-- GitHub Release: https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Merge_v1.1.0
-- Store販売: 未確定
+- GitHub Release: https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Merge_v1.1.1
+- Store販売: 応援購入版 500円（Stripe決済＋R2自動配信）
 
 ## 配布・ダウンロード方針
 
-- GitHub Release: https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Merge_v1.1.0
+- GitHub Release: https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Merge_v1.1.1
 - BOOTH: https://peakheadz.booth.pm/items/8448196
 - BOOTH配布zip: booth_ready/DakePDF_Merge.zip
-- Store配布導線: 未確定
+- Store配布導線: R2自動配信（`desktop/dake_pdf_merge/current.zip`）
 
 ## 免責・注意事項
 
-- 【注意事項】
 - Windows向けアプリです
-- ご利用は自己責任でお願いいたします
 - 大切なファイルは事前にバックアップを推奨します
 - 本ソフトウェアの無断転載・再配布を禁止します
-- 環境によっては起動時にWindowsの警告が表示される場合があります
-- https://peakheadz.com
+- 環境によっては初回起動時にWindows SmartScreenの保護画面が表示される場合があります（「詳細情報」→「実行」で起動できます）
 
 ## 同梱ファイル方針
 
 - exe: DakePDF_Merge.exe
-- README.txt: booth_ready/README.txt（存在: あり）
-- 注意事項.txt: booth_ready/注意事項.txt（存在: あり）
+- はじめに.txt: 固定案内ファイル（`https://dakeapp.com/go/booth/` のみ記載）
+- THIRD_PARTY_NOTICES.txt および third_party_licenses/
 - 入れないもの: build/、dist/、*.spec、設定ファイル、個人データ、ソース一式は正式配布zipへ混ぜない。
 
 ## スクリーンショット・画像方針

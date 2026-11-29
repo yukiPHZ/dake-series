@@ -212,25 +212,21 @@ Windows
 - 説明: PDFを開いたまま、選択、抽出、自動選択解除、次の選択を繰り返せるWindows向けアプリです。
 - 価格: 500円
 - 画像: assets/booth_thumbnail.jpg
-- ダウンロード導線: https://peakheadz.booth.pm/items/8746426
-- サポート方針: GitHub ReleaseとBOOTHで配布します。
+- ダウンロード導線: Stripe決済後にprivate R2から自動ダウンロード
+- サポート方針: DAKE Storeサポート方針（contact@peakheadz.com）に準拠
 - Stripe Payment Link: https://buy.stripe.com/eVq6oH43D1RRgl20bf0gw18
 - Store販売状態: stripe_ready
 - Store URL: https://store.dakeapp.com/product/?id=dake_pdf_extract
 
 ## 価格・販売方針
 
-- BOOTH価格案: 500円
-- BOOTH URL: https://peakheadz.booth.pm/items/8746426
-- GitHub Release: https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Extract_v1.0.0
-- Store販売: BOOTH導線で販売
+- 正式販売価格: 500円
+- Store販売: DAKE Store（Stripe決済＋private R2自動配信）一本化
 
 ## 配布・ダウンロード方針
 
-- GitHub Release: https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Extract_v1.0.0
-- BOOTH: https://peakheadz.booth.pm/items/8746426
-- BOOTH配布zip: booth_ready/DakePDF_Extract.zip
-- Store配布導線: https://peakheadz.booth.pm/items/8746426
+- GitHub Release: https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Extract_v1.0.0（タグ・履歴のみ）
+- Store配布導線: Stripe決済後にprivate R2（`desktop/dake_pdf_extract/current.zip`）から自動ダウンロード
 
 ## 免責・注意事項
 

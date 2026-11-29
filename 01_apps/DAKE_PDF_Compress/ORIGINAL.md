@@ -144,9 +144,9 @@ PDFを追加して、画質を保ちながらしっかり軽くします。
 - 説明: PDFを追加するだけで、画質を保ちながら内容に合った方法で軽くした別名PDFを保存できるWindows向けアプリです。
 - 価格: 500円
 - 画像: assets/booth_thumbnail.jpg / assets/screenshot.webp
-- ダウンロード導線: GitHub Release / BOOTH
+- ダウンロード導線: Stripe決済後にprivate R2から自動ダウンロード
 - Store URL: https://store.dakeapp.com/product/?id=dake_pdf_compress
-- サポート方針: READMEと同梱注意事項に従う
+- サポート方針: DAKE Storeサポート方針（contact@peakheadz.com）に準拠
 - Stripe Payment Link: https://buy.stripe.com/aFa6oHeIh3ZZ6Kse250gw02
 - Store販売状態: stripe_ready
 
@@ -168,8 +168,6 @@ Storeは本ファイルから生成される `store_products.generated.json` を
 - Storeでは既存Stripe Payment LinkとBOOTH導線を表示する。
 
 ## 免責・注意事項
-
-BOOTH ready内の注意事項、または既存READMEの注意事項を元にします。
 
 - Windows向けアプリです。
 - ご利用は自己責任でお願いいたします。

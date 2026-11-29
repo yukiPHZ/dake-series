@@ -12,7 +12,7 @@ DAKEシリーズ向けのPDF結合アプリです。追加したPDFを画面上�
 ## アプリ情報
 
 - 表示名: `PDF結合`
-- version: `1.1.0`
+- version: `1.1.1`
 - exe名: `DakePDF_Merge.exe`
 - 設定ファイル: `dake_pdf_merge_config.json`
 - 共通アイコン: `..\..\02_assets\dake_icon.ico`
@@ -60,16 +60,16 @@ build.bat
 ```json
 {
   "app_key": "dake_pdf_merge",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "display_name": "DakePDF結合",
   "launcher_title": "PDF結合",
   "launcher_description": "複数PDFを並べ替えて1つに結合します。",
   "site_title": "DakePDF結合",
   "site_description": "追加したPDFを画面上で並べ替え、表示順どおりに1つのPDFへ結合できるWindows向けアプリです。",
-  "update_summary": "v1.1.0: 描画エンジンをpypdfium2へ統一し、サムネ4段階・高解像度プレビュー・LRUキャッシュ上限＆仮想化補強・新共通フッター対応（SHIMARISU CLI互換維持）。",
+  "update_summary": "v1.1.1: 無料看板アプリとしてフッター左端に「すべてのDAKE」恒久リンク（/go/all/?app=dake_pdf_merge）を追加し、THIRD_PARTY_NOTICES表記とBOOTH無料配布ZIP構成を整理。",
   "folder_name": "DAKE_PDF_Merge",
   "exe_name": "DakePDF_Merge.exe",
-  "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Merge_v1.1.0",
+  "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Merge_v1.1.1",
   "screenshot_path": "assets/screenshot.webp",
   "status": "available",
   "show_in_launcher": true,
@@ -82,10 +82,8 @@ build.bat
 
 ## RELEASE_BODY
 
-# DakePDF結合 v1.0.1
+# DakePDF結合 v1.1.1
 
-- PDF結合アプリ
-- 複数PDFの追加に対応
-- ドラッグ並べ替え対応
-- 小型画面への表示最適化・保存安全性を改善
-- Windows向けexe
+- 複数のPDFを画面上でサムネイル確認・ドラッグ並べ替えし、そのまま1つのPDFへ結合できるWindows向け無料アプリです。
+- v1.1.1: 無料看板アプリとしてフッター左端に「すべてのDAKE」リンクを追加し、同梱ライセンス表記を修正しました。
+- インストール不要（単体exe）・完全ローカル処理で動作します。

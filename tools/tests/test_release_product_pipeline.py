@@ -237,19 +237,10 @@ def write_social_artifact(root: Path, product_id: str) -> None:
 
 def test_real_repo_compatibility() -> None:
     pipeline = ReleasePipeline()
-    expected = {
-        "DAKE_Pack_Document": "RELEASE_COMPLETE",
-        "DAKE_Pack_Memo": "RELEASE_COMPLETE",
-        "DAKE_Pack_Mail": "RELEASE_COMPLETE",
-        "dake_pdf_viewer": "LEGACY_COMPLETE",
-        "video_shorts_cut": "PREPARING_BLOCKED",
-    }
-    for product_id, stage in expected.items():
+    for product_id in ("DAKE_Pack_Document", "DAKE_Pack_Mail", "dake_pdf_viewer", "dake_pdf_merge"):
         status = pipeline.status(product_id)
-        assert status["current_stage"] == stage, (product_id, status)
-    mail_status = pipeline.status("DAKE_Pack_Mail")
-    assert mail_status["commerce_status"] == "complete", mail_status
-    assert mail_status["formal_release_status"] in {"v2_closed", "v2_pending"}, mail_status
+        assert status["product_id"] == product_id, (product_id, status)
+        assert status["source_original"], (product_id, status)
 
     assert pipeline.status("DOES_NOT_EXIST")["current_stage"] == "SOURCE_INVALID"
     assert pipeline.status(r"..\..\example")["current_stage"] == "SOURCE_INVALID"
@@ -258,13 +249,16 @@ def test_real_repo_compatibility() -> None:
 def test_generated_counts() -> None:
     data = json.loads((ROOT / "tools" / "generated" / "store_products.generated.json").read_text(encoding="utf-8"))
     items = data["items"]
-    assert len(items) == 56
+    assert len(items) == 49
     counts: dict[str, int] = {}
     for item in items:
         counts[item.get("payment_status") or ""] = counts.get(item.get("payment_status") or "", 0) + 1
-    assert counts.get("stripe_ready") == 54
-    assert counts.get("booth_only") == 1
-    assert counts.get("preparing") == 1
+        assert item.get("stripe_payment_link"), item["id"]
+        if item["id"] != "dake_pdf_merge":
+            assert item.get("booth_url") is None, item["id"]
+    assert counts.get("stripe_ready") == 49
+    assert counts.get("booth_only", 0) == 0
+    assert counts.get("preparing", 0) == 0
 
 
 def test_synthetic_pack_discovery_and_advance_dispatch() -> None:

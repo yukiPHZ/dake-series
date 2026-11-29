@@ -176,7 +176,7 @@ MVPの推奨構造。
 | `thumbnail` | no | 一覧カード向け画像。未確定なら `null`。 |
 | `download_type` | no | `github_release`, `booth`, `r2`, `store_purchase`, `external`, `none` など。 |
 | `download_url` | no | 取得導線。未確定なら `null`。 |
-| `booth_url` | no | BOOTH商品URL。未登録なら `null`。 |
+| `booth_url` | no | 無料玄関口（`dake_pdf_merge`）のみ任意で保持。有料48商品は自前ストア一本化のため `null` 出力。 |
 | `github_release_url` | no | GitHub Release URL。未作成なら `null`。 |
 | `store_url` | no | Store内URL。生成前なら `null`。 |
 | `support_policy` | no | サポート方針。未確定なら `null`。 |

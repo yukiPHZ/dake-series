@@ -1,38 +1,42 @@
 商品名
-DakePDF結合
+DakePDF結合（無料版）
+
+価格
+0円（無料配布）
 
 概要
-追加したPDFを画面上で並べ替え、表示順どおりに1つのPDFへ結合できるWindows向けアプリです。
+追加したPDFを画面上でサムネイル確認・ドラッグ並べ替えし、表示順どおりに1つのPDFへ結合できるWindows向け無料アプリです（最新 v1.1.1）。
 
 できること
-- PDF結合アプリ
-- 複数PDFの追加に対応
-- ドラッグ並べ替え対応
-- 小型画面への表示最適化・保存安全性を改善
-- Windows向けexe
+- 複数PDFの追加・ドラッグ並べ替え・1ファイルへ結合
+- サムネイルサイズ4段階切替・拡大プレビュー確認
+- インストール不要（単体exe）・完全ローカル処理（外部送信なし）
+- 元のPDFは変更せず、新しいPDFとして安全に保存
 
 使い方
 1. ZIPを解凍します。
 2. DakePDF_Merge.exe を起動します。
-3. 画面の案内に従って処理します。
+3. PDFをドラッグ＆ドロップし、順番を整えて「結合して保存」を押します。
 
-注意事項
-- Windows向けアプリです。
-- 大切なファイルは事前にバックアップしてください。
-- 環境によってはWindowsの保護画面が表示される場合があります。
+初回起動時のWindows警告について
+署名のない個人開発アプリのため、初回のみWindowsの保護画面（SmartScreen）が表示される場合があります。「詳細情報」→「実行」で起動できます。
 
-対象
-日々の実務を少し早く、少し静かに進めたい方向けです。
+他のDAKEシリーズ
+- すべてのDAKEアプリを見る: https://dakeapp.com/go/booth/?pos=item
+- お得なパック・有料アプリ（DAKE Store）: https://dakeapp.com/go/booth/?pos=item_store
 
 配布物
 - DakePDF_Merge.exe
-- README.txt
-- 注意事項.txt
+- はじめに.txt
+- THIRD_PARTY_NOTICES.txt / third_party_licenses/
 
-免責
-本ソフトウェアの利用によって発生した損害について、作者は責任を負いません。
+注意事項・免責
+- Windows向けアプリです。
+- 大切なファイルは事前にバックアップしてください。
+- 本ソフトウェアの無断転載・再配布を禁止します。
+- 本ソフトウェアの利用によって発生した損害について、作者は責任を負いません。
 
 コピーライト
-© 2026 PEAKHEADZ / Vibe-Coded by Yukihiko Kikuta
+© Yukihiko Kikuta / PEAKHEADZ
 
 BOOTH URL: https://peakheadz.booth.pm/items/8448196

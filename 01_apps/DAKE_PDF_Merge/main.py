@@ -42,10 +42,12 @@ def _ensure_dnd() -> None:
 
 
 APP_NAME = "PDF結合"
+APP_VERSION = "1.1.1"
 WINDOW_TITLE = "PDF結合"
 CONFIG_NAME = "dake_pdf_merge_config.json"
 KAITORI_APP_ID = "dake_pdf_merge"
 KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_pdf_merge"
+ALL_DAKE_URL = "https://dakeapp.com/go/all/?app=dake_pdf_merge"
 COMMON_ICON_RELATIVE = os.path.join("..", "..", "02_assets", "dake_icon.ico")
 COMMON_ICON_FILENAME = "dake_icon.ico"
 
@@ -150,6 +152,7 @@ UI_TEXT = {
     "preview_error": "プレビューできません。{reason}",
     "preview_hint": "ホイールで拡大・縮小 ｜ ドラッグで移動 ｜ Escで閉じる",
     "preview_zoom": "プレビュー倍率 {percent}%",
+    "footer_all_dake": "すべてのDAKE",
     "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
@@ -1305,6 +1308,19 @@ class DAKEPDFMergeApp:
 
         self.footer = tk.Frame(shell, bg=BG)
         self.footer.pack(fill="x", padx=24, pady=(0, 10))
+
+        self.footer_all_box = tk.Frame(self.footer, bg=BG)
+        self.footer_all_box.pack(side="left")
+
+        footer_all_dake = tk.Label(
+            self.footer_all_box,
+            text=UI_TEXT["footer_all_dake"],
+            font=(FONT_NAME, 9),
+            bg=BG,
+            fg=SUBTEXT,
+        )
+        footer_all_dake.pack(side="left")
+        bind_footer_link(footer_all_dake, ALL_DAKE_URL)
 
         self.footer_right = tk.Frame(self.footer, bg=BG)
         self.footer_right.pack(side="right")

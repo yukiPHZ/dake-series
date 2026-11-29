@@ -282,12 +282,14 @@ def extract_item(path: Path) -> tuple[dict[str, Any] | None, dict[str, str] | No
         else:
             download_type = "external"
 
-    booth_url = first_non_null(
+    raw_booth_url = first_non_null(
         url_from_text(booth.get("BOOTH URL")),
         url_from_text(distribution.get("BOOTH")),
         url_from_text(distribution.get("BOOTH URL")),
         url_from_text(metadata_line(markdown, "booth_url")),
     )
+    # Paid items are consolidated on DAKE Store; only the free flagship doorway keeps a BOOTH URL.
+    booth_url = raw_booth_url if item_id == "dake_pdf_merge" else None
     github_release_url = first_non_null(
         url_from_text(booth.get("GitHub Release")),
         url_from_text(distribution.get("GitHub Release")),

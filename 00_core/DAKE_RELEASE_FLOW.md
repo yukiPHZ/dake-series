@@ -4,8 +4,8 @@ SHIP / DISTRIBUTION / COMMERCEを別々に扱うための最小フローです�
 
 ## 0. 現行の正式出荷・配布方式（確定正本）
 
-- **無料配布枠**：`DakePDF結合`（`DAKE_PDF_Merge`）のみ GitHub Release に公開アセット（`.exe`）を残す（Store に同機能の応援購入版 500円 も併設）。
-- **有料アプリ・Pack**：DAKE Store（Stripe Payment Link → Cloudflare Pages Functions `/download/` の Stripe Checkout Session 検証 → プライベート Cloudflare R2 `dake-desktop-releases` の `desktop/<id>/current.zip` 自動配信）＋ BOOTH 並行販売（`booth_ready/` 生成を維持）。
+- **無料配布枠（玄関口）**：`DakePDF結合`（`DAKE_PDF_Merge`）のみ GitHub Release 公開アセット（`.exe`）および BOOTH 0円無料配布玄関口を残す（Store に同機能の応援購入版 500円 も併設）。
+- **有料アプリ・Pack（全49商品）**：自前ストア **DAKE Store（`store.dakeapp.com`）へ一本化**（Stripe Payment Link → Cloudflare Pages Functions `/download/` の Stripe Checkout Session 検証 → プライベート Cloudflare R2 `dake-desktop-releases` の `desktop/<id>/current.zip` 自動配信）。有料商品の BOOTH 並行販売は廃止し、BOOTH は無料看板アプリ `DakePDF結合` 1本のみの玄関口とする。
 - **GitHub Releases**：有料化済みアプリ・Pack は公開アセット（`.exe` / `.zip`）を置かず、リリースタグ・リリース本文（履歴テキスト）のみ残す。
 
 ## 1. SHIP
@@ -75,12 +75,14 @@ GitHub Releaseの過去版は原則保持します。patch / minor / majorは `D
 
 販売・配布先への掲載を依頼された時だけ、影響する派生ビューと対象サービスを確認します。BOOTH、Store、Cloudflareの未完了はSHIPへ影響させません。
 
-### BOOTH
+### BOOTH（無料看板アプリ `DakePDF結合` 玄関口のみ）
+
+有料商品の販売は DAKE Store へ一本化しており、BOOTH は無料看板アプリ `DakePDF結合`（0円）1本だけの玄関口として運用する。
 
 ```text
 ORIGINAL
 ↓
-booth_ready生成・確認
+booth_ready生成・確認（無料看板アプリ対象）
 ↓
 BOOTH_PREP = READY
 ↓
@@ -99,13 +101,13 @@ ORIGINAL由来の掲載用派生データを `tools/sync_dakeapp_apps_json.py` �
 
 ### store.dakeapp.com（R2自動配信＋カタログ同期）
 
-有料アプリおよび Pack の正式配信経路は、Stripe Payment Link → Cloudflare Pages Functions（`/download/`・Stripe Checkout Session 検証）→ プライベート Cloudflare R2 バケット `dake-desktop-releases`（`desktop/<id>/current.zip`）の自動配信です。
+有料アプリおよび Pack の正式販売・配信経路は、DAKE Store（Stripe Payment Link → Cloudflare Pages Functions `/download/` の Stripe Checkout Session 検証 → プライベート Cloudflare R2 バケット `dake-desktop-releases` `desktop/<id>/current.zip` の自動配信）一本化です。
 
 1. 配布 ZIP をプライベート R2 バケット `dake-desktop-releases` の `desktop/<id>/current.zip` へ配置（または上書き更新）する。
 2. 新規商品の場合は `dake-store-site/functions/_lib/private-download.mjs` の `DESKTOP_DELIVERIES` ホワイトリストへ登録する。
 3. ORIGINAL由来の `store_products.generated.json` を `tools/store/sync_store_to_site.py` で生成・同期・検証する（`dake-store-site` および `dakeapp-site` 両方へ同期）。自動commit / push / deployは行いません。
 
-BOOTHはStoreとは独立した並行販売経路として維持します（`booth_ready/` 生成を継続）。
+有料商品の BOOTH 並行販売および新規 `booth_ready/` 整備は行いません（無料看板アプリ `DAKE_PDF_Merge` のみ維持）。
 
 ### アプリ新規追加・ブラッシュアップ時の掲載面更新チェックリスト（正式工程）
 
@@ -124,9 +126,8 @@ BOOTHはStoreとは独立した並行販売経路として維持します（`boo
 - [ ] **3. Pack 同梱物更新**
   - 対象アプリが `DAKE_Pack_Document` / `DAKE_Pack_Mail` / `SHIMARISU_Pack` 等の収録アプリに含まれるか確認
   - 含まれる場合は各 Pack ZIP を再生成（`tools/make_pack_ready.py` / `SHIMARISU/tools/build_shimarisu_pack.py`）し、Pack 用 R2 `desktop/<pack_id>/current.zip` および BOOTH 側 Pack 配布物も更新
-- [ ] **4. BOOTH 更新（並行販売）**
-  - `tools/make_booth_ready.py` / `tools/check_booth_ready.py` で `booth_ready/`（ZIP・サムネイル・`booth_product.txt`）を生成・検証
-  - 人間が DakeBOOTHアシスト等で BOOTH 商品を登録・ファイル差し替え・更新し、必要時に `tools/record_booth_registration.py` で URL を ORIGINAL へ記録
+- [ ] **4. BOOTH 更新（無料看板アプリ `DAKE_PDF_Merge` 更新時のみ）**
+  - 有料アプリ・Pack は DAKE Store 一本化のため BOOTH 作業不要。無料看板アプリ `DAKE_PDF_Merge` のみ `booth_ready/DakePDF_Merge.zip`（最小固定構成）および `booth_product.txt` を更新し、人間が BOOTH 画面へ反映する
 - [ ] **5. `peakheadz-project-index` 更新**
   - 新規追加・公開状態変更・アーカイブ／廃止がある場合は `peakheadz-project-index` の一覧・状態記録を整合させる
 

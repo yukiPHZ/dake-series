@@ -62,8 +62,9 @@ Cloudflare Pages Functions（/api/download-status, /api/download）
   - desktop/<id>/current.zip をダウンロード配信
 ```
 
-- 無料配布枠は `DakePDF結合`（`DAKE_PDF_Merge`）のみとし、GitHub Release に公開アセットを残しつつ、Store には同機能の応援購入版（500円・R2自動配信）を併設する。
-- 有料アプリおよび Pack は Store（Stripe Payment Link → R2 `desktop/<id>/current.zip` 自動配信）＋ BOOTH 並行販売を正本とし、GitHub Releases には公開アセット（`.exe` / `.zip`）を置かずタグ・履歴テキストのみ残す。
+- 無料配布枠（玄関口）は `DakePDF結合`（`DAKE_PDF_Merge`）のみとし、GitHub Release 公開アセットおよび BOOTH 0円無料配布玄関口を残しつつ、Store には同機能の応援購入版（500円・R2自動配信）を併設する。
+- 有料アプリおよび Pack（全49商品）は **DAKE Store（Stripe Payment Link → R2 `desktop/<id>/current.zip` 自動配信）へ一本化** し、BOOTH 有料販売は終了する。GitHub Releases には公開アセット（`.exe` / `.zip`）を置かずタグ・履歴テキストのみ残す。
+- 公式サポート連絡先は **`contact@peakheadz.com`**（Cloudflare Email Routing 稼働確認済み）とする。
 - Stripe Secret Key、Webhook Secret、APIキーは、静的Store、generated JSON、ORIGINAL.md、wrangler.toml に保存しない（`STRIPE_SECRET_KEY` は Cloudflare Secret のみ）。
 
 ## Stripe Payment Linkの扱い

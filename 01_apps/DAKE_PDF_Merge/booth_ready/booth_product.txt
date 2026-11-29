@@ -1,20 +1,26 @@
 # 商品名
-DakePDF結合
+DakePDF結合（無料版）
 
-# 価格案
-500円
+# 価格
+0円
 
 # 商品紹介文
-複数PDFを並べ替えて1つに結合します。
+追加したPDFを画面上でサムネイル確認・ドラッグ並べ替えし、表示順どおりに1つのPDFへ結合できるWindows向け無料アプリです（最新 v1.1.1）。
 
-・PDF結合アプリ
-・複数PDFの追加に対応
-・ドラッグ並べ替え対応
-・小型画面への表示最適化・保存安全性を改善
-・Windows向けexe
+・完全無料（0円）・インストール不要の単体exe
+・複数PDFの追加とドラッグ＆ドロップ並べ替えに対応
+・サムネイルサイズ4段階切替・高解像度プレビュー対応
+・完全ローカル処理（社外秘のPDFを外部サーバーへ送信しません）
+・元のPDFは上書きせず、新しいファイルとして安全に保存
 
-実務の流れを、
-少し静かにするための道具です。
+【初回起動時のWindows警告について】
+初回のみWindowsの保護画面（SmartScreen）が表示される場合があります。「詳細情報」→「実行」で起動できます。
+
+▼ PDFの差し替え・俯瞰リネームなど、他のDAKEアプリ一覧
+https://dakeapp.com/go/booth/?pos=item
+
+▼ 書類整理パック・有料ツールの購入はこちら（DAKE Store）
+https://dakeapp.com/go/booth/?pos=item_store
 
 # タグ
 PDF
@@ -35,13 +41,13 @@ assets/screenshot.jpg
 booth_ready/DakePDF_Merge.zip
 
 # GitHub Release
-https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Merge_v1.0.1
+https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Merge_v1.1.1
 
 # 注意事項
 Windows向けアプリです。
-ご利用は自己責任でお願いいたします。
 大切なファイルは事前にバックアップを推奨します。
 本ソフトウェアの無断転載・再配布を禁止します。
+© Yukihiko Kikuta / PEAKHEADZ
 
 # URL
 https://peakheadz.booth.pm/items/8448196

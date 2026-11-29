@@ -520,8 +520,8 @@ Windows
 - 説明: フォルダ内のPDFを1ページ目のサムネイルで俯瞰しながら、PDFごとに新しい名前を入力し、変更分だけまとめて反映するWindows向けアプリです。
 - 価格: 500円
 - 画像: assets/booth_thumbnail.jpg
-- ダウンロード導線: https://peakheadz.booth.pm/items/8798555
-- サポート方針: GitHub ReleaseとBOOTHで配布します。
+- ダウンロード導線: Stripe決済後にprivate R2から自動ダウンロード
+- サポート方針: DAKE Storeサポート方針（contact@peakheadz.com）に準拠
 - Stripe Payment Link: https://buy.stripe.com/28E28r8jTfIHc4M6zD0gw0R
 - Store販売状態: stripe_ready
 - Store URL: https://store.dakeapp.com/product/?id=dake_pdf_overview_rename
@@ -529,19 +529,16 @@ Windows
 ## 価格・販売方針
 
 - 正式販売価格: 500円
-- BOOTH、Store、決済導線の表示価格を500円へ統一します。
-- Store販売: Stripe Payment Linkで販売（BOOTH導線も併記）
+- Store販売: DAKE Store（Stripe決済＋private R2自動配信）一本化
 
 ## 配布・ダウンロード方針
 
-GitHub Release、BOOTH、dakeapp.com、Storeを正式配布先とし、DAKE正式出荷ラインに従います。
+dakeapp.com（案内）および DAKE Store（Stripe決済＋private R2自動配信）を正式販売・配布経路とします。
 
-- GitHub Release: https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_OverviewRename_v1.0.2
-- BOOTH URL: https://peakheadz.booth.pm/items/8798555
-- BOOTH配布zip: booth_ready/DakePDF_OverviewRename.zip
+- GitHub Release: https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_OverviewRename_v1.0.2（タグ・履歴のみ）
 - Store URL: https://store.dakeapp.com/product/?id=dake_pdf_overview_rename
 - Store決済導線: https://buy.stripe.com/28E28r8jTfIHc4M6zD0gw0R
-- Store補助導線: https://peakheadz.booth.pm/items/8798555
+- Store配布導線: Stripe決済後にprivate R2（`desktop/dake_pdf_overview_rename/current.zip`）から自動ダウンロード
 
 ## 免責・注意事項
 

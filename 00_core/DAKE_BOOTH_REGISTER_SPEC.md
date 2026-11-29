@@ -1,10 +1,15 @@
 # DAKE BOOTH準備仕様
 
+## 適用対象（新販売方針）
+
+有料アプリ・Pack の販売は自前ストア **DAKE Store（`store.dakeapp.com`）へ一本化** しています。
+BOOTH の運用対象は、無料看板アプリ **`DakePDF結合`（`DAKE_PDF_Merge`・0円）1本のみの無料玄関口** に限定します（既存有料商品は人間側で非公開化し、新規有料商品の BOOTH 登録は行いません）。
+
 ## 一文での責務
 
 Codexは売る準備まで。BOOTH登録は人間。
 
-BOOTHはDISTRIBUTIONの一導線であり、SHIP、dakeapp.com、Store、Stripeとは独立して扱います。
+BOOTHは無料看板アプリ `DakePDF結合` 向けのDISTRIBUTION導線であり、SHIP、dakeapp.com、Store、Stripeとは独立して扱います。
 
 ## 基本フロー
 

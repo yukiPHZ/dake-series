@@ -36,6 +36,16 @@
       "label": "UIフッター恒久査定URL"
     },
     {
+      "path": "main.py",
+      "text": "すべてのDAKE",
+      "label": "無料看板アプリ左フッター文言"
+    },
+    {
+      "path": "main.py",
+      "text": "https://dakeapp.com/go/all/?app=dake_pdf_merge",
+      "label": "無料看板アプリ左フッター恒久URL"
+    },
+    {
       "path": "build.bat",
       "text": "--onefile",
       "label": "onefile build"
