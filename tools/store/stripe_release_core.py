@@ -25,6 +25,7 @@ except ModuleNotFoundError:  # Imported as tools.store.stripe_release_core in te
 
 
 ROOT = Path(__file__).resolve().parents[2]
+SHIMARISU_V2_ORIGINAL = Path(r"C:\Users\yukiz\devlop\SHIMARISU\ORIGINAL_v2.md")
 STORE_PRODUCTS_JSON = ROOT / "tools" / "generated" / "store_products.generated.json"
 ROLLOUT_REVIEW_CSV = ROOT / "tools" / "reports" / "stripe_payment_link_rollout_review.csv"
 PACK_READY_CSV = ROOT / "tools" / "reports" / "stripe_pack2_manual_delivery_ready.csv"
@@ -281,7 +282,11 @@ def app_delivery_config(original_text: str, product_id: str) -> dict[str, Any]:
         }
 
     errors: list[str] = []
-    expected_key = f"desktop/{product_id}/current.zip"
+    expected_key = (
+        "desktop/SHIMARISU_v2/ShimarisuKun_Setup.exe"
+        if product_id == "SHIMARISU_v2"
+        else f"desktop/{product_id}/current.zip"
+    )
     if method != DESKTOP_PRIVATE_R2_METHOD:
         errors.append(f"{product_id}: unsupported app purchase_delivery_method: {method}")
     if ready != "yes":
@@ -299,7 +304,10 @@ def app_delivery_config(original_text: str, product_id: str) -> dict[str, Any]:
 
 
 def discover_originals() -> list[Path]:
-    return list((ROOT / "01_apps").glob("**/ORIGINAL.md")) + list((ROOT / "04_packs").glob("**/ORIGINAL.md"))
+    paths = list((ROOT / "01_apps").glob("**/ORIGINAL.md")) + list((ROOT / "04_packs").glob("**/ORIGINAL.md"))
+    if SHIMARISU_V2_ORIGINAL.exists():
+        paths.append(SHIMARISU_V2_ORIGINAL)
+    return paths
 
 
 def validate_product_id(product_id: str) -> None:
@@ -313,6 +321,25 @@ def validate_product_id(product_id: str) -> None:
 
 def parse_original_item(path: Path) -> dict[str, Any]:
     text = path.read_text(encoding="utf-8")
+    if path.resolve() == SHIMARISU_V2_ORIGINAL.resolve():
+        product_id = metadata_line(text, "pack_id") or "SHIMARISU_v2"
+        stripe_payment_link = payment_link_metadata_value(text)
+        if is_unset_value(stripe_payment_link):
+            stripe_payment_link = ""
+        return {
+            "id": product_id,
+            "type": "shimarisu_pack",
+            "source_repo": "SHIMARISU",
+            "source_original": path.as_posix(),
+            "title": metadata_line(text, "title") or product_id,
+            "price": parse_price_from_text(text),
+            "currency": "JPY",
+            "booth_url": "",
+            "github_release_url": "",
+            "stripe_payment_link": stripe_payment_link or None,
+            "payment_status": metadata_line(text, "payment_status") or "",
+            "description": "",
+        }
     relative = relative_to_root(path)
     if relative.startswith("04_packs/"):
         product_type = "pack"
@@ -402,16 +429,19 @@ def load_store_items() -> dict[str, dict[str, Any]]:
 
 def resolve_product(product_id: str) -> dict[str, Any]:
     validate_product_id(product_id)
-    original_items = discover_original_items()
     store_items = load_store_items()
     generated_item = store_items.get(product_id)
-    direct_item = original_items.get(product_id)
-    if direct_item is None and generated_item is not None:
-        generated_source = str(generated_item.get("source_original") or "")
-        for item in original_items.values():
-            if item.get("source_original") == generated_source:
-                direct_item = {**item, "id": product_id}
-                break
+    if product_id == "SHIMARISU_v2" and SHIMARISU_V2_ORIGINAL.exists():
+        direct_item = parse_original_item(SHIMARISU_V2_ORIGINAL)
+    else:
+        original_items = discover_original_items()
+        direct_item = original_items.get(product_id)
+        if direct_item is None and generated_item is not None:
+            generated_source = str(generated_item.get("source_original") or "")
+            for item in original_items.values():
+                if item.get("source_original") == generated_source:
+                    direct_item = {**item, "id": product_id}
+                    break
     if direct_item is None:
         raise SafetyStop(f"Product id not found: {product_id}")
     item = {**direct_item}
@@ -424,14 +454,14 @@ def resolve_product(product_id: str) -> dict[str, Any]:
     source_original = str(item.get("source_original") or "")
     if not source_original:
         raise SafetyStop(f"{product_id}: source_original is missing")
-    source_path = ROOT / source_original
+    source_path = Path(source_original) if Path(source_original).is_absolute() else ROOT / source_original
     if not source_path.exists():
         raise SafetyStop(f"{product_id}: source ORIGINAL.md does not exist: {source_original}")
     discovered = {path.resolve() for path in discover_originals()}
     if source_path.resolve() not in discovered:
         raise SafetyStop(f"{product_id}: source_original is outside supported ORIGINAL.md search targets")
     product_type = str(item.get("type") or "")
-    if product_type not in {"app", "pack"}:
+    if product_type not in {"app", "pack", "shimarisu_pack"}:
         raise SafetyStop(f"{product_id}: unsupported product type: {product_type}")
     return {
         "item": item,
@@ -687,6 +717,7 @@ def build_pack_release(context: dict[str, Any]) -> dict[str, Any]:
 
 def build_app_release(context: dict[str, Any]) -> dict[str, Any]:
     product_id = context["product_id"]
+    product_type = context["product_type"]
     item = context["item"]
     source_original = context["source_original"]
     rollout = row_map(ROLLOUT_REVIEW_CSV).get(product_id, {})
@@ -712,7 +743,7 @@ def build_app_release(context: dict[str, Any]) -> dict[str, Any]:
     description = clean_description(item.get("description"), f"{title} / {item.get('category') or ''}")
     product_payload, price_payload, payment_link_payload = base_payload(
         product_id=product_id,
-        product_type="app",
+        product_type=product_type,
         title=str(title),
         description=description,
         price=price,
@@ -730,7 +761,7 @@ def build_app_release(context: dict[str, Any]) -> dict[str, Any]:
         "notice": DRY_RUN_NOTICE,
         "created_at": now_jst(),
         "product_id": product_id,
-        "product_type": "app",
+        "product_type": product_type,
         "source_original": source_original,
         "title": str(title),
         "price": price,

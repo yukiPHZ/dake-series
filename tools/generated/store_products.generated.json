@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T15:47:55+09:00",
+  "generated_at": "2026-12-03T18:44:13+09:00",
   "source_policy": "ORIGINAL.md is the source of truth. This file is generated and must not be edited manually.",
   "schema_version": "1.0.0",
   "do_not_edit": true,
@@ -2078,6 +2078,84 @@
         }
       ],
       "stripe_payment_link": "https://buy.stripe.com/4gM9AT57H7cbc4M3nr0gw04",
+      "payment_status": "stripe_ready",
+      "source_kind": "original",
+      "is_generated": true,
+      "stripe_price_id": null
+    },
+    {
+      "id": "SHIMARISU_v2",
+      "type": "shimarisu_pack",
+      "source_repo": "SHIMARISU",
+      "source_original": "C:/Users/yukiz/devlop/SHIMARISU/ORIGINAL_v2.md",
+      "title": "しまりすくん v2.0",
+      "short_title": "しまりすくん v2.0",
+      "version": "2.0.0",
+      "catch": "書類・日程・メールの「あとちょっと面倒」を、ドロップひとつで片づけるデスクトップの相棒。",
+      "description": "書類・ファイル整理（PDF圧縮・結合・ページ整理・俯瞰リネーム）、日付・工程・カレンダー（2か月連続カレンダー・A4 1枚省インクPDF・工程カレンダーA4・リフォーム進捗A4・マンション工程表A3・築年数目安）、メール準備（連絡先抽出・宛先整形・添付付き下書き作成・自動送信しない安心設計）の3本柱を統合。完全オフライン動作・AGPL/GPL不使用のWindows 11製品版インストーラー（管理者権限不要）で、Alt + Shift + S からいつでも瞬間呼び出しできます。",
+      "price": 7980,
+      "currency": "JPY",
+      "status": "available",
+      "category": "オールインワン実務デスクトップ",
+      "tags": [
+        "Windows 11",
+        "業務効率化",
+        "PDF",
+        "書類整理",
+        "カレンダー",
+        "工程表",
+        "メール準備",
+        "オフライン",
+        "しまりすくん",
+        "デスクトップアプリ"
+      ],
+      "image": "/assets/images/products/SHIMARISU_v2/thumbnail.jpg",
+      "thumbnail": "/assets/images/products/SHIMARISU_v2/thumbnail.jpg",
+      "download_type": null,
+      "download_url": null,
+      "booth_url": null,
+      "github_release_url": null,
+      "store_url": "https://store.dakeapp.com/product/?id=SHIMARISU_v2",
+      "support_policy": "`DAKE_STORE_OPERATION_RULE.md` に準拠",
+      "disclaimer": "注意事項\n\n本製品は Windows 11 向け製品版インストーラー（ShimarisuKun_Setup.exe）です。\n管理者権限不要でインストールできます。アンインストールは Windows の「インストールされているアプリ」から行えます。\n\n初回起動時・インストール時に Windows SmartScreen などの保護画面が表示される場合があります。\nDAKE Store公式のダウンロードページから入手したファイルであることを確認のうえ、画面内の「詳細情報」→「実行」で進めてください。\n\n完全オフラインで動作し、ファイル内容や連絡先情報を外部サーバーやAI等へ自動送信しません。\nAGPL/GPLライセンスのライブラリは使用していません。\n\nメール準備機能は下書き作成までを行い、自動でメールを送信しない安心設計です。最終確認・送信は利用者ご自身で行ってください。\n\n元ファイルは残す設計ですが、重要なファイルは必ず事前にバックアップしてください。\nファイル破損、作業遅延、業務損害、その他利用に伴う損害について、販売者は責任を負いません。\n\n本製品は実務補助ツールです。業務上の判断、法的判断、税務判断、不動産判断、内容の正確性や結果を保証するものではありません。\n\n無断転載・再配布・改変物の配布は禁止です。\n\nサポート・返金について\nデジタルコンテンツの性質上、決済完了後の返金には原則対応しておりません。\nダウンロードや起動でお困りの場合は contact@peakheadz.com までご連絡ください。",
+      "included_items": [
+        {
+          "item": "ShimarisuKun_Setup.exe",
+          "type": "installer",
+          "folder": "desktop/SHIMARISU_v2/ShimarisuKun_Setup.exe",
+          "role": "しまりすくん v2.0 製品版インストーラー（Windows 11・管理者権限不要）。",
+          "original": "SHIMARISU v2 ORIGINAL"
+        },
+        {
+          "item": "書類・ファイル整理モジュール",
+          "type": "core_pillar",
+          "folder": "`ShimarisuKun_Setup.exe` 内",
+          "role": "PDF圧縮・結合・ページ整理・俯瞰リネームを統合提供。",
+          "original": "SHIMARISU v2 ORIGINAL"
+        },
+        {
+          "item": "日付・工程・カレンダーモジュール",
+          "type": "core_pillar",
+          "folder": "`ShimarisuKun_Setup.exe` 内",
+          "role": "2か月連続カレンダー・A4 1枚省インクPDF・工程カレンダーA4・リフォーム進捗A4・マンション工程表A3・築年数目安を提供。",
+          "original": "SHIMARISU v2 ORIGINAL"
+        },
+        {
+          "item": "メール準備モジュール",
+          "type": "core_pillar",
+          "folder": "`ShimarisuKun_Setup.exe` 内",
+          "role": "連絡先抽出・宛先整形・添付付き下書き作成（自動送信しない安心設計）。",
+          "original": "SHIMARISU v2 ORIGINAL"
+        },
+        {
+          "item": "サードパーティライセンス表記",
+          "type": "document",
+          "folder": "インストーラー同梱",
+          "role": "AGPL/GPL不使用の構成に基づく利用ライブラリのライセンス表記。",
+          "original": "SHIMARISU v2 ORIGINAL"
+        }
+      ],
+      "stripe_payment_link": "https://buy.stripe.com/fZu3cvbw5fIH3yg9LP0gw1m",
       "payment_status": "stripe_ready",
       "source_kind": "original",
       "is_generated": true,

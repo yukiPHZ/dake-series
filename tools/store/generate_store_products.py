@@ -38,6 +38,7 @@ REPORT_DIR = ROOT / "tools" / "reports"
 OUTPUT_JSON = GENERATED_DIR / "store_products.generated.json"
 OUTPUT_REPORT = REPORT_DIR / "original_phase52_stripe_payment_link_ready.md"
 SHIMARISU_ORIGINAL = Path(r"C:\Users\yukiz\devlop\SHIMARISU\ORIGINAL.md")
+SHIMARISU_V2_ORIGINAL = Path(r"C:\Users\yukiz\devlop\SHIMARISU\ORIGINAL_v2.md")
 
 
 def read_text(path: Path) -> str:
@@ -356,6 +357,15 @@ def discover_originals() -> tuple[list[Path], list[dict[str, str]]]:
             {
                 "source_original": SHIMARISU_ORIGINAL.as_posix(),
                 "reason": "missing SHIMARISU ORIGINAL",
+            }
+        )
+    if SHIMARISU_V2_ORIGINAL.exists():
+        originals.append(SHIMARISU_V2_ORIGINAL)
+    else:
+        skipped.append(
+            {
+                "source_original": SHIMARISU_V2_ORIGINAL.as_posix(),
+                "reason": "missing SHIMARISU_v2 ORIGINAL",
             }
         )
     return originals, skipped

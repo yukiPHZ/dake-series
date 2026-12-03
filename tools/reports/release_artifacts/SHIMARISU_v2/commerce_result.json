@@ -1,0 +1,22 @@
+{
+  "mode": "live",
+  "status": "completed",
+  "completed_at": "2026-12-03T18:42:47+09:00",
+  "product_id": "SHIMARISU_v2",
+  "title": "しまりすくん v2.0",
+  "amount": 7980,
+  "currency": "jpy",
+  "product_id_on_stripe": "prod_Vk0YWg4zegDHmZ",
+  "price_id": "price_1UiWXAHrsJubFuDOYmScpD5S",
+  "payment_link_id": "plink_1UiWXLHrsJubFuDOP3P7wWJb",
+  "payment_link_url": "https://buy.stripe.com/fZu3cvbw5fIH3yg9LP0gw1m",
+  "actions": {
+    "product": "created",
+    "price": "created",
+    "payment_link": "created",
+    "original": "updated"
+  },
+  "original_verified": true,
+  "commerce_status": "READY",
+  "errors": []
+}

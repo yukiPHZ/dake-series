@@ -1,0 +1,19 @@
+{
+  "mode": "live",
+  "product_id": "SHIMARISU_v2",
+  "source_original": "C:/Users/yukiz/devlop/SHIMARISU/ORIGINAL_v2.md",
+  "started_at": "2026-12-03T18:42:34+09:00",
+  "status": "completed",
+  "actions": {
+    "product": "created",
+    "price": "created",
+    "payment_link": "created",
+    "original": "updated"
+  },
+  "product_id_on_stripe": "prod_Vk0YWg4zegDHmZ",
+  "price_id": "price_1UiWXAHrsJubFuDOYmScpD5S",
+  "payment_link_id": "plink_1UiWXLHrsJubFuDOP3P7wWJb",
+  "payment_link_url": "https://buy.stripe.com/fZu3cvbw5fIH3yg9LP0gw1m",
+  "error": null,
+  "updated_at": "2026-12-03T18:42:47+09:00"
+}

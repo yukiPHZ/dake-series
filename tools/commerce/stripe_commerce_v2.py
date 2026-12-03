@@ -42,6 +42,7 @@ except ModuleNotFoundError:  # Imported as tools.commerce.stripe_commerce_v2.
 
 
 ROOT = Path(__file__).resolve().parents[2]
+ALLOWED_EXTERNAL_ORIGINALS = {Path(r"C:\Users\yukiz\devlop\SHIMARISU\ORIGINAL_v2.md").resolve()}
 ARTIFACT_ROOT = ROOT / "tools" / "reports" / "release_artifacts"
 JST = timezone(timedelta(hours=9))
 BUY_STRIPE_PREFIX = "https://buy.stripe.com/"
@@ -339,11 +340,12 @@ def update_original_atomic(
 ) -> str:
     if not payment_link_url.startswith(BUY_STRIPE_PREFIX) or "test_" in payment_link_url:
         raise SafetyStop("verified Payment Link URL is not a live buy.stripe.com URL")
-    path = (ROOT / source_original).resolve()
-    try:
-        path.relative_to(ROOT.resolve())
-    except ValueError as exc:
-        raise SafetyStop("source ORIGINAL.md is outside the repository") from exc
+    path = Path(source_original).resolve() if Path(source_original).is_absolute() else (ROOT / source_original).resolve()
+    if path not in ALLOWED_EXTERNAL_ORIGINALS:
+        try:
+            path.relative_to(ROOT.resolve())
+        except ValueError as exc:
+            raise SafetyStop("source ORIGINAL.md is outside the repository") from exc
     original = path.read_text(encoding="utf-8")
     current_status = metadata_line(original, "payment_status")
     current_link = payment_link_metadata_value(original)
