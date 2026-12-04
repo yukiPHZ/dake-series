@@ -1,5 +1,7 @@
 # DAKE Mail Pack Creation Review
 
+> This report records the former manual email delivery flow. For current Store purchases, see the [private R2 download policy](../../04_packs/DAKE_Pack_Mail/ORIGINAL.md#store購入後の納品).
+
 ## 目的
 
 Phase 17B-1 creates `DAKE_Pack_Mail` as a real Pack product and places it on the product release pipeline from the beginning.

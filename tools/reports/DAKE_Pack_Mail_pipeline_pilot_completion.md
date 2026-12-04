@@ -1,5 +1,7 @@
 # DAKE Mail Pack Pipeline Pilot Completion
 
+> This report records the former manual email delivery flow. For current Store purchases, see the [private R2 download policy](../../04_packs/DAKE_Pack_Mail/ORIGINAL.md#store購入後の納品).
+
 ## 目的
 
 `DAKE_Pack_Mail` を新規Pack作成からBOOTH登録、Stripe本番作成、Checkout修復、Store公開、本番確認まで通し、商品ID単位の正式出荷pipelineを完走できることを確認した。

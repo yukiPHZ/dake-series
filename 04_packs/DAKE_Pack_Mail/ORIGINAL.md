@@ -174,7 +174,7 @@ DAKE_Pack_Mail.zip
 
 - 配布物: `04_packs/DAKE_Pack_Mail/pack_ready/DAKE_Pack_Mail.zip`
 - BOOTH登録後はBOOTH商品ページで配布する。
-- Stripe販売を始める場合は、既存Packと同じ手動配布ルールを使用する。
+- DAKE Storeで購入した場合は、決済完了後にStoreのダウンロード画面から取得する。詳細は「Store購入後の納品」参照。
 
 ## 免責・注意事項
 
@@ -194,43 +194,20 @@ DAKE_Pack_Mail.zip
 - checkout_notice_version: 1
 - checkout_product_notice: Windows向けです。Dakeメール下書きはWindows版Microsoft Outlook Classicを使用します。New Outlook / Web Outlookでは動作しない場合があります。メールは自動送信されません。作成された下書きの宛先・件名・本文・添付を確認してから、利用者自身で送信してください。
 
-## 手動配布方針
+## Store購入後の納品
 
-Stripe販売を開始する場合は、既存Packと同じ共通ルールを使用する。
-
-- purchase_delivery_method: manual_email_private_download
+- purchase_delivery_method: stripe_session_private_r2
 - purchase_delivery_ready: yes
-- delivery_sla: 決済確認後、次営業日以内
-- delivery_rule: `00_core/DAKE_PACK_MANUAL_DELIVERY_RULE.md`
-- delivery_email_template: `tools/templates/stripe_pack_manual_delivery_email.txt`
-- delivery_log_template: `tools/templates/stripe_pack_manual_delivery_log.example.csv`
+- delivery_rule: [DAKE Store運用ルール](../../00_core/DAKE_STORE_OPERATION_RULE.md#購入後導線ダウンロード導線)
+- R2オブジェクトキー: `desktop/DAKE_Pack_Mail/current.zip`
 
-### Buyer notice
+Stripeでの決済完了後、DAKE Storeのダウンロード画面へ移動します。本番の支払い済みCheckout SessionとPayment Linkのメタデータ（`dake_item_id=DAKE_Pack_Mail`、`purchase_delivery_method=stripe_session_private_r2`）をStoreが検証し、プライベートR2から `DAKE_Pack_Mail.zip` を配信します。
 
-本商品は自動ダウンロードではありません。
+### 再取得・旧手動納品分
 
-Stripeでの決済完了後、購入時に入力されたメールアドレス宛に、次営業日以内にダウンロード方法をご案内します。
+決済完了画面を閉じた場合や、旧手動納品分の再送が必要な場合は、問い合わせ窓口で購入商品、購入時メールアドレス、決済情報を照合して個別に対応します。旧Payment Linkに手動納品の設定が残っている場合、その購入のSessionは自動ダウンロードの検証を通過しません。個別対応時は、旧購入の案内や納品記録も確認します。
 
-This is not automatic download. The standard delivery window is within the next business day after payment confirmation.
-
-購入者から再送依頼があった場合は、購入Pack名、購入時メールアドレス、購入日時、Stripe決済を識別できる情報を確認して対応します。カード番号、セキュリティコード、パスワードなどの機微情報は求めません。
-
-### Manual delivery procedure
-
-1. Confirm the Stripe payment completion in Stripe Dashboard.
-2. Match the payment to this Pack and the expected price.
-3. Confirm the current delivery file path, size, and SHA256.
-4. Send download instructions to the purchase-time email address.
-5. Do not expose private download URLs in public files.
-6. Record delivery status in a secure local delivery log outside Git.
-
-### Resend and failure handling
-
-If the buyer requests resend, verify the original payment, Pack, buyer email address, and previous delivery record before resending. Do not send public download URLs.
-
-If email delivery fails, record `delivery_failed`, confirm the email address and payment information, and handle refund or individual support according to existing DAKE Store policy.
-
-Do not store buyer email addresses, payment IDs, private download URLs, Stripe Secret Keys, Webhook Secrets, card information, or real delivery logs in Git, generated JSON, Store static files, Markdown reports, or public folders.
+カード番号、セキュリティコード、パスワードは求めません。購入者情報、決済ID、Session付きURL、非公開ダウンロードURL、実納品記録はGitや公開ファイルに保存しません。
 
 ## Stripe情報
 

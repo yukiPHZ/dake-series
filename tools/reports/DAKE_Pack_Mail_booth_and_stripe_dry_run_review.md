@@ -1,5 +1,7 @@
 # DAKE Mail Pack BOOTH and Stripe Dry-run Review
 
+> This report records the former manual email delivery flow. For current Store purchases, see the [private R2 download policy](../../04_packs/DAKE_Pack_Mail/ORIGINAL.md#store購入後の納品).
+
 ## BOOTH Registration
 
 - product_id: DAKE_Pack_Mail

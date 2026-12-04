@@ -1,5 +1,7 @@
 # DAKE Mail Pack Checkout Notice Repair Review
 
+> This report records the former manual email delivery flow. For current Store purchases, see the [private R2 download policy](../../04_packs/DAKE_Pack_Mail/ORIGINAL.md#store購入後の納品).
+
 ## Stop Reason
 
 Phase 17B-3 stopped because the live Stripe Checkout page did not show the DAKE_Pack_Mail product-specific purchase notice before payment.
