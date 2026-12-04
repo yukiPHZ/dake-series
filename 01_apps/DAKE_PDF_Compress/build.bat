@@ -10,7 +10,7 @@ if errorlevel 1 (
     set "PYTHON_CMD=py"
     set "PYTHON_ARGS=-3"
 )
-"%PYTHON_CMD%" %PYTHON_ARGS% -c "import pymupdf,tkinterdnd2; from adaptive import VERIFIED_PYMUPDF; assert pymupdf.__version__ == VERIFIED_PYMUPDF; assert callable(pymupdf.Document.rewrite_images)"
+"%PYTHON_CMD%" %PYTHON_ARGS% -c "from importlib.metadata import version; from pathlib import Path; from adaptive import library; import tkinterdnd2; library(); assert all(version(name)==expected for name, expected in (line.strip().split('==') for line in Path('requirements.txt').read_text().splitlines() if line.strip())), 'Install the pinned dependencies from requirements.txt'"
 if errorlevel 1 exit /b 1
 "%PYTHON_CMD%" %PYTHON_ARGS% ..\..\tools\generate_version_info.py --app-dir . --out version_info.txt
 if errorlevel 1 exit /b 1
@@ -24,16 +24,16 @@ rem Do not recursively delete unrelated dist files.
 --paths=..\..\00_core ^
 --icon=..\..\02_assets\dake_icon.ico ^
 --add-data "..\..\02_assets\dake_icon.ico;." ^
+--add-data "THIRD_PARTY_NOTICES.txt;." ^
+--add-data "third_party_licenses;third_party_licenses" ^
 --version-file version_info.txt ^
 --collect-data=tkinterdnd2 ^
 --exclude-module pandas ^
 --exclude-module numpy ^
---exclude-module PIL ^
 --exclude-module openpyxl ^
 --exclude-module lxml ^
 --exclude-module matplotlib ^
 --exclude-module scipy ^
---exclude-module pypdfium2 ^
 --exclude-module pypdf ^
 --exclude-module pytest ^
 --name DakePDF_Compress ^

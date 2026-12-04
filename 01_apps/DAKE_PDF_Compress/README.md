@@ -1,4 +1,4 @@
-# DakePDF圧縮 v1.1.1
+# DakePDF圧縮 v1.2.0
 
 PDFを追加するだけで、画質を保ちながら内容に合った方法で軽くするDAKEのWindowsデスクトップアプリです。
 
@@ -52,10 +52,10 @@ DakePDF_Compress.exe --from-shimarisu --inputs "A.pdf" "B.pdf"
 
 ## ビルド方法
 
-Python 3.10以上を使用し、検証済みの依存をインストールします（Windows / Python 3.12.14で検証、PyMuPDF 1.28.2に固定）。
+Windows x64のPython 3.12.4で検証しています。クリーンな仮想環境に固定依存をインストールしてください。
 
 ```bat
-pip install -r requirements.txt
+python -m pip install --no-deps -r requirements.txt
 ```
 
 その後、以下を実行します。
@@ -65,6 +65,10 @@ build.bat
 ```
 
 `dist\DakePDF_Compress.exe` が作成されます。共通アイコン `..\..\02_assets\dake_icon.ico` を埋め込みます。onefileを維持しています。
+
+圧縮ではXMPメタデータを元のまま保持するため、pikepdfのメタデータ編集用依存である lxml は読み込みません。
+
+サードパーティのライセンスとソース入手先は [THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt) に記載しています。
 
 ## DAKEシリーズ表記
 
@@ -105,10 +109,10 @@ build.bat
   "launcher_description": "PDFを追加して、画質を保ちながらしっかり軽くします。",
   "site_title": "DakePDF圧縮",
   "site_description": "PDFを追加するだけで、画質を保ちながら内容に合った方法で軽くした別名PDFを保存できるWindows向けアプリです。",
-  "update_summary": "v1.1.1。新共通フッター・アイコン・品質検査対応（PyMuPDF圧縮エンジンおよびSHIMARISU CLI互換維持）。",
+  "update_summary": "v1.2.0。pikepdf・PDFium・Pillowによる適応圧縮へ更新し、SHIMARISU CLIを維持。",
   "folder_name": "DAKE_PDF_Compress",
   "exe_name": "DakePDF_Compress.exe",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Compress_v1.1.0",
   "app_type": "market",
   "completion_goal": "formal_release",

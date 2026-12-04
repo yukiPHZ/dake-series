@@ -13,7 +13,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - short_title: PDF圧縮
 - category: PDF / 圧縮
 - status: available
-- version: 1.1.1
+- version: 1.2.0
 - app_type: market
 - completion_goal: formal_release
 - price: 500円
@@ -87,10 +87,10 @@ PDFを追加して、画質を保ちながらしっかり軽くします。
   "launcher_description": "PDFを追加して、画質を保ちながらしっかり軽くします。",
   "site_title": "DakePDF圧縮",
   "site_description": "PDFを追加するだけで、画質を保ちながら内容に合った方法で軽くした別名PDFを保存できるWindows向けアプリです。",
-  "update_summary": "v1.1.1。新共通フッター・アイコン・品質検査対応（PyMuPDF圧縮エンジンおよびSHIMARISU CLI互換維持）。",
+  "update_summary": "v1.2.0。pikepdf・PDFium・Pillowによる適応圧縮へ更新し、SHIMARISU CLIを維持。",
   "folder_name": "DAKE_PDF_Compress",
   "exe_name": "DakePDF_Compress.exe",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Compress_v1.1.0",
   "app_type": "market",
   "completion_goal": "formal_release",
@@ -209,19 +209,20 @@ Storeは本ファイルから生成される `store_products.generated.json` を
 - booth_product.txt: BOOTH登録用ビュー。アプリ直下は 既存、`booth_ready/` は 既存。
 - booth_ready/README.txt: 配布zip同梱用ビュー。既存。
 - booth_ready/注意事項.txt: 配布zip同梱用ビュー。既存。
+- THIRD_PARTY_NOTICES.txt と third_party_licenses/ は配布ZIPとonefile EXEに収録する。
 - Store: `ORIGINAL.md` 由来の `store_products.generated.json` を使用する既存販売ビュー。
 
-## Adaptive Compression / 操作品質（v1.1.0正式仕様）
+## 適応圧縮・操作仕様（v1.2.0）
 
 - 操作は「PDFを追加 → 圧縮して保存」のみ。DPI・品質・モード選択UIを設けない。
 - ページ数、画像数と頁内被覆率、テキスト量、画像色種、元容量と容量/頁を解析する。サンプル解析は最大12頁。全頁高解像度レンダリングをしない。
-- Aロスレス最適化を基準とし、B写真バランス、C文書/スキャン・二値FAX、D任意Ghostscriptを内部比較する。Bは220→150dpi/JPEG82、Cカラー文書は320→300dpi/JPEG92。
-- 検証済み依存はWindows11 / CPython3.12.14 x64 / PyMuPDF==1.28.2。rewrite_imagesを実行時にも確認し、不在を成功扱いしない。無条件の最新版追随はしない。
-- 二値FAXは解像度維持、文字認識による置換なし。検証用PDFは300dpi・全3頁で元のレンダリングと完全一致。今回のfixtureではAがより小さく最終採用。
-- グレー画像の非可逆再圧縮は、検証で描画破損が出たため無効。グレー文書はロスレス、二値はFAXも候補にする。写真を含む場合もグレー画像を書き換えない。
-- 全候補で開けること、非0サイズ、頁数・寸法・回転・全頁テキスト指紋を照合。先頭/中央/末尾＋危険頁最大2頁の中解像度画素差と局所インク消失を検査。不合格候補は採用しない。
+- pikepdf/qpdfでオブジェクト・ストリームと重複画像をロスレス最適化する。画像を含む文書ではB写真（長辺をページの150dpi相当まで、JPEG82）やC文書・スキャン（300dpi相当、JPEG92）を比較する。JPEGは色差サブサンプリングなしで書き換える。
+- 検証環境は Windows x64 / CPython 3.12.4。PDF処理依存は pikepdf 10.18.3、pypdfium2 5.15.2、Pillow 13.0.0 に固定する。
+- 二値FAXは解像度と白黒の画素を維持したCCITT Group 4候補を比較する。
+- 非可逆の対象は標準RGBとグレーの8ビット画像。マスクや特殊な色解釈を持つ画像はロスレス処理に留める。
+- 全候補でページ寸法・回転・全頁の抽出テキスト、リンク、注釈、フォーム、しおり、添付を照合する。ロスレス候補は代表ページ、画像書き換え候補は全ページで画素差と局所インク消失を検査する。
 - 品質を通過し元より小さい候補を、容量・画質・時間の得点で選ぶ。僅差はロスレス優先。Aだけで90%以上削減かつ64KiB/頁未満なら追加の非可逆処理を省く。
-- Ghostscriptは検出時のみ候補。存在するだけでは採用しない。技術事情はdebug logへ記録し、通常UIへ表示しない。
+- 圧縮は内蔵ライブラリで行う。技術的な詳細は開発ログに記録する。
 - 元PDFを変更しない。完成済み一時ファイルをatomicかつ既存名を上書きしない形で公開する。*_compressed.pdf、*_compressed_2.pdfの連番を維持する。
 - 5%未満は「このPDFは、すでにかなり軽いようです。」と短く伝える。効果なしは保存せず、CLIは既存のexit1を維持する。
 - PDF追加直後は「PDFを確認中...」。別プロセスで検証し「圧縮できます」へ移る。常駐worker1個、待機要求は最新1件、世代IDで古い結果を破棄する。圧縮要求は破棄しない。
@@ -229,12 +230,14 @@ Storeは本ファイルから生成される `store_products.generated.json` を
 - 完了は「元サイズ → 保存後サイズ」「xx.x%軽くなりました」を主情報にする。OK後に保存先フォルダを開く。ライブラリ例外は画面へ出さない。
 - SHIMARISU契約維持: --from-shimarisu --inputs、成功exit0/stdout=出力パス（UTF-8、複数時1行1件）、失敗exit1/stderr=短いエラー、Tracebackなし。
 - 初期860x740/min760x720、BIZ UDPGothic優先、共通フッター・アイコンとPyInstaller onefileを維持する。
-- ベンチマーク概要: テキスト・写真・二値・カラー文書・細線・圧縮済・60頁・100頁を試験。合成風景は約94.9%削減、文書系fixtureは多くを画素差ゼロのAで採用。圧縮済は出力しない。元PDFのハッシュを全件確認。
+- 配布EXEの比較は tests/benchmark.py の架空の写真・スキャン・二値FAX・細線・回転付きの複合PDF・圧縮済PDFを用い、元PDFのSHA-256を照合する。
 - 大幅削減は未圧縮/重複画像を含むfixtureでの結果。外部送信や自動比較はしない。
-- 実測値、閾値、旧ロジック比較、試験範囲と制限は [開発用検証記録](dev/ADAPTIVE_BENCHMARK.md) に保存する。
-- Human Gateで確認したfill-only drawingの`width=None`は正常値として扱い、有限の数値かつ0より大きく0.6未満の線だけを細線保護対象にする。解析失敗時はGUI文言を短く保ち、stage・page index・candidate・例外型・例外メッセージを開発ログへ残す。
+- 旧エンジンの検証履歴は [開発用検証記録](dev/ADAPTIVE_BENCHMARK.md) を参照。
+- PDFiumで描画オブジェクトのストローク有無と幅を確認し、0.6pt未満の線を細線として扱う。塗りつぶしのみのオブジェクトは細線扱いしない。
 
 ## バージョンの整理
+
+v1.2.0 は適応圧縮エンジンの刷新。GUIとSHIMARISU向けCLIの契約を維持する。
 
 既存v1.0.0 Releaseは維持する。過去の「v2」は圧縮ロジック更新の説明で、正式SemVerの2.0.0ではない。Adaptive Compression版はHuman Gateを通過し、互換CLIを維持した正式版v1.1.0として出荷する。tagは `DAKE_PDF_Compress_v1.1.0`。
 

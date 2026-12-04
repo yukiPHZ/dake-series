@@ -1,5 +1,6 @@
-DakePDF圧縮 v1.1.0
+DakePDF圧縮 v1.2.0
 
+* pikepdf、PDFium、Pillow を使う圧縮エンジンへ更新
 * PDFの内容に応じて圧縮方法を自動選択
 * 圧縮後の品質確認を強化
 * 写真・スキャン・図面系PDFへの対応を改善

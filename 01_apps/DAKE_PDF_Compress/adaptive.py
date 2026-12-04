@@ -1,15 +1,17 @@
-"""Local adaptive PDF compression. No UI, network, or optional imaging dependencies."""
+"""Local adaptive PDF compression. Local PDF analysis, compression, and verification."""
 from __future__ import annotations
 
+from contextlib import closing
+import ctypes
+from io import BytesIO
+from math import ceil
 import hashlib
 import multiprocessing as mp
 import os
 from pathlib import Path
-import subprocess
 import tempfile
 import time
 
-VERIFIED_PYMUPDF = "1.28.2"
 ANALYSIS_SAMPLE_LIMIT = 12
 VISUAL_DPI = 96
 # Calibrated with tests/benchmark.py, including deliberately damaged controls.
@@ -34,23 +36,12 @@ class AdaptiveStageError(RuntimeError):
         self.exception_message = str(exc)
 
 
-def is_thin_stroke(drawing):
-    """Return true only for a finite numeric stroke width below 0.6 pt."""
-    width = drawing.get("width")
-    return (
-        isinstance(width, (int, float))
-        and not isinstance(width, bool)
-        and 0 < width < 0.6
-    )
-
-
 def library():
-    import pymupdf as pdf
-    pdf.TOOLS.mupdf_display_errors(False)
-    pdf.TOOLS.mupdf_display_warnings(False)
-    if not callable(getattr(pdf.Document, "rewrite_images", None)):
-        raise RuntimeError("rewrite_images unavailable; reinstall verified dependencies")
-    return pdf
+    import pikepdf
+    import pypdfium2
+    from PIL import Image
+
+    return pikepdf, pypdfium2, Image
 
 
 def sample_pages(count, limit):
@@ -58,188 +49,332 @@ def sample_pages(count, limit):
                    for i in range(min(count, limit))}) if count > 1 else [0]
 
 
-def text_digest(page):
-    # Ignore extraction whitespace; keep every character and its order per page.
-    text = "".join(page.get_text(sort=True).split())
-    return hashlib.sha256(text.encode("utf-8")).hexdigest(), len(text)
-
-
-def geometry(page):
-    return tuple(page.mediabox) + tuple(page.cropbox) + (page.rotation,)
-
-
-def render(page):
-    pdf = library()
-    scale = min(VISUAL_DPI / 72, 1400 / max(page.rect.width, page.rect.height))
-    return page.get_pixmap(matrix=pdf.Matrix(scale, scale), colorspace=pdf.csRGB, alpha=False)
+def render(page, scale=None):
+    if scale is None:
+        scale = min(VISUAL_DPI / 72, 1400 / max(page.get_size()))
+    with closing(page.render(scale=scale)) as bitmap:
+        return bitmap.to_pil().convert("RGB")
 
 
 def visual_difference(before, after):
-    if (before.width, before.height, before.n) != (after.width, after.height, after.n):
+    from PIL import ImageChops
+
+    if before.size != after.size:
         raise ValueError("render dimensions differ")
-    a, b = before.samples, after.samples
-    if a == b:
-        return {"mae": 0.0, "changed": 0.0, "ink_loss": 0.0, "tile_ink_loss": 0.0}
-    total = changed = ink = lost = 0
-    tiles_w = (before.width + 63)//64
-    tile_ink = [0] * (tiles_w * ((before.height + 63)//64))
-    tile_lost = [0] * len(tile_ink)
-    # Every rendered pixel, at bounded resolution. Foreground loss catches thin
-    # lines / small stamps that a whole-page average can conceal.
-    for i in range(0, len(a), 3):
-        delta = max(abs(a[i] - b[i]), abs(a[i+1] - b[i+1]), abs(a[i+2] - b[i+2]))
-        total += delta
-        changed += delta > 32
-        if min(a[i:i+3]) < 160:
-            ink += 1
-            erased = min(b[i:i+3]) > min(a[i:i+3]) + 60
-            lost += erased
-            pixel = i//3
-            tile = (pixel//before.width//64)*tiles_w + (pixel%before.width//64)
-            tile_ink[tile] += 1
-            tile_lost[tile] += erased
-    count = len(a) // 3
-    return {"mae": total / (count * 255), "changed": changed / count,
-            "ink_loss": lost / max(1, ink),
-            "tile_ink_loss": max((l/n for l,n in zip(tile_lost,tile_ink) if n >= 8), default=0)}
+    with ImageChops.difference(before, after) as delta:
+        if not delta.getbbox():
+            return {"mae": 0.0, "changed": 0.0, "ink_loss": 0.0, "tile_ink_loss": 0.0}
+        red, green, blue = delta.split()
+        maximum = ImageChops.lighter(ImageChops.lighter(red, green), blue)
+    hist = maximum.histogram()
+    pixels = before.width * before.height
+    a = ImageChops.darker(ImageChops.darker(*before.split()[:2]), before.getchannel("B"))
+    b = ImageChops.darker(ImageChops.darker(*after.split()[:2]), after.getchannel("B"))
+    ink = a.point(lambda value: 255 if value < 160 else 0)
+    lighter = ImageChops.subtract(b, a).point(lambda value: 255 if value > 60 else 0)
+    lost = ImageChops.multiply(ink, lighter)
+    tile_loss = 0.0
+    for y in range(0, before.height, 64):
+        for x in range(0, before.width, 64):
+            region = (x, y, min(x+64, before.width), min(y+64, before.height))
+            count = ink.crop(region).histogram()[255]
+            if count >= 8:
+                tile_loss = max(tile_loss, lost.crop(region).histogram()[255] / count)
+    return {
+        "mae": sum(i * count for i, count in enumerate(hist)) / (pixels * 255),
+        "changed": sum(hist[33:]) / pixels,
+        "ink_loss": lost.histogram()[255] / max(1, ink.histogram()[255]),
+        "tile_ink_loss": tile_loss,
+    }
+
+
+def is_thin_stroke(obj):
+    from pypdfium2 import raw
+
+    fill = ctypes.c_int()
+    stroke = ctypes.c_int()
+    width = ctypes.c_float()
+    return bool(raw.FPDFPath_GetDrawMode(obj, fill, stroke) and stroke.value
+                and raw.FPDFPageObj_GetStrokeWidth(obj, width) and 0 <= width.value < 0.6)
+
+
+def pdf_value(value, page_numbers, depth=0):
+    """Compare PDF values across saves, where indirect object numbers may change."""
+    import pikepdf
+
+    number = page_numbers.get(getattr(value, "objgen", (0, 0)))
+    if number is not None:
+        return ("page", number)
+    if depth > 12:
+        raise ValueError("PDF structure is too deeply nested to verify")
+    if isinstance(value, pikepdf.Stream):
+        try:
+            data = value.read_bytes()
+        except pikepdf.PdfError:
+            data = value.read_raw_bytes()
+        attrs = tuple((key, pdf_value(value.get(key), page_numbers, depth+1))
+                      for key in ("/Subtype", "/BBox", "/Matrix") if key in value)
+        return ("stream", hashlib.sha256(data).hexdigest(), attrs)
+    if isinstance(value, pikepdf.Dictionary):
+        return tuple((key, pdf_value(child, page_numbers, depth+1))
+                     for key, child in sorted(value.items()) if key not in ("/Parent", "/P"))
+    if isinstance(value, pikepdf.Array):
+        return tuple(pdf_value(child, page_numbers, depth+1) for child in value)
+    return str(value)
+
+
+def structure(pdf, renderer):
+    page_numbers = {page.obj.objgen: index for index, page in enumerate(pdf.pages)}
+    structure_pages = []
+    for page, rendered in zip(pdf.pages, renderer, strict=True):
+        with closing(rendered), closing(rendered.get_textpage()) as text:
+            extracted = "".join(text.get_text_bounded().split())
+            boxes = (page.mediabox, page.cropbox, page.bleedbox, page.trimbox, page.artbox)
+            annotations = page.obj.get("/Annots")
+            structure_pages.append({
+                "geometry": tuple(tuple(float(v) for v in box) for box in boxes) + (rendered.get_rotation(),),
+                "text": hashlib.sha256(extracted.encode("utf-8")).hexdigest(),
+                "chars": len(extracted),
+                "annotations": pdf_value(annotations, page_numbers),
+            })
+
+    def outline_items(items, depth=0):
+        if depth > 12:
+            raise ValueError("PDF outline is too deeply nested to verify")
+        return tuple((item.title, item.is_closed, pdf_value(item.destination, page_numbers),
+                      pdf_value(item.action, page_numbers), outline_items(item.children, depth+1))
+                     for item in items)
+
+    toc = outline_items(pdf.open_outline(max_depth=13, strict=True).root)
+    attachments = tuple((name, hashlib.sha256(pdf.attachments[name].get_file().read_bytes()).hexdigest())
+                        for name in sorted(pdf.attachments))
+    return {
+        "page_info": structure_pages,
+        "toc": toc,
+        "attachments": attachments,
+        "forms": pdf_value(pdf.Root.get("/AcroForm"), page_numbers),
+        "metadata": pdf_value(pdf.Root.get("/Metadata"), page_numbers),
+        "destinations": pdf_value(pdf.Root.get("/Dests"), page_numbers),
+        "named_destinations": pdf_value(pdf.Root.get("/Names", {}).get("/Dests"), page_numbers),
+    }
 
 
 def analyze(path):
-    pdf = library()
-    size = Path(path).stat().st_size
-    with pdf.open(path) as doc:
-        if not doc.is_pdf or doc.needs_pass or not len(doc):
+    from pypdfium2 import raw
+
+    pikepdf, pdfium, _ = library()
+    with pikepdf.open(path) as pdf, pdfium.PdfDocument(str(path)) as renderer:
+        if pdf.is_encrypted or not len(pdf.pages):
             raise ValueError("unreadable or encrypted PDF")
-        page_info, unique, occurrences, areas, modes = [], set(), 0, [], {"color": 0, "gray": 0, "bitonal": 0}
-        sampled = sample_pages(len(doc), ANALYSIS_SAMPLE_LIMIT)
-        scan_pages, photo_pages, protected_pages = [], [], []
-        for index, page in enumerate(doc):
-            digest, chars = text_digest(page)
-            page_info.append({"geometry": geometry(page), "text": digest, "chars": chars,
-                              "links": len(page.get_links()),
-                              "annots": sum(1 for _ in page.annots() or []),
-                              "widgets": sum(1 for _ in page.widgets() or [])})
-            # Metadata only: no image decoding and no full-page raster analysis.
-            images = page.get_images(full=True)
-            occurrences += len(images)
-            for img in images:
-                if img[0] in unique:
+        summary = structure(pdf, renderer)
+        modes = {"color": 0, "gray": 0, "bitonal": 0}
+        unique = set()
+        for page in pdf.pages:
+            for image in page.get_images(recursive=False).values():
+                if image.objgen in unique:
                     continue
-                unique.add(img[0])
-                modes["bitonal" if img[4] == 1 else "gray" if img[5] == "DeviceGray" else "color"] += 1
-            if index not in sampled:
-                continue
-            placements = page.get_image_info()
-            area = min(1.0, sum((pdf.Rect(im["bbox"]) & page.rect).get_area()
-                                for im in placements) / max(1, page.rect.get_area()))
-            areas.append(area)
-            try:
-                drawings = page.get_drawings()
-            except Exception as exc:
-                raise AdaptiveStageError("analysis.drawings", exc, page_index=index) from exc
-            if any(is_thin_stroke(drawing) for drawing in drawings):
-                protected_pages.append(index)
-            if area >= 0.45:
-                thumb = page.get_pixmap(matrix=pdf.Matrix(0.35, 0.35), colorspace=pdf.csGRAY)
-                white = sum(v > 225 for v in thumb.samples) / len(thumb.samples)
-                if white >= 0.55 or modes["bitonal"]:
-                    scan_pages.append(index)
-                else:
-                    photo_pages.append(index)
-        coverage = sum(areas) / max(1, len(areas))
-        kind = "text" if not unique or coverage < 0.15 else "scan" if scan_pages else "photo" if photo_pages else "mixed"
-        if protected_pages:
-            kind = "drawing"
-        visual_pages = sorted(set([0, len(doc)//2, len(doc)-1] + (scan_pages + protected_pages + photo_pages)[:2]))
-        return {"pages": len(doc), "bytes": size, "bytes_per_page": size / len(doc),
-                "images": len(unique), "image_occurrences": occurrences,
-                "image_page_ratio": sum(bool(doc[i].get_images()) for i in sampled) / len(sampled),
-                "sampled_image_coverage": coverage, "image_modes": modes,
-                "text_chars": sum(p["chars"] for p in page_info), "kind": kind,
-                "analysis_pages": sampled, "visual_pages": visual_pages,
-                "protected_pages": protected_pages, "page_info": page_info,
-                "interactive": any(p["links"] or p["annots"] or p["widgets"] for p in page_info),
-                "embedded_files": doc.embfile_count(), "toc": doc.get_toc()}
+                unique.add(image.objgen)
+                if image.get("/ImageMask", False):
+                    continue
+                color_space = image.get("/ColorSpace")
+                if color_space not in (pikepdf.Name.DeviceGray, pikepdf.Name.DeviceRGB):
+                    continue
+                mode = "bitonal" if image.get("/BitsPerComponent") == 1 else (
+                    "gray" if color_space == pikepdf.Name.DeviceGray else "color")
+                modes[mode] += 1
+
+        sampled = sample_pages(len(pdf.pages), ANALYSIS_SAMPLE_LIMIT)
+        areas, scan_pages, photo_pages, protected_pages = [], [], [], []
+        for index in sampled:
+            with closing(renderer[index]) as page:
+                width, height = page.get_size()
+                area = sum(max(0, min(width, right)-max(0, left)) * max(0, min(height, top)-max(0, bottom))
+                           for left, bottom, right, top in
+                           (image.get_bounds() for image in page.get_objects(filter=(raw.FPDF_PAGEOBJ_IMAGE,))))
+                coverage = min(1.0, area / (width * height))
+                areas.append(coverage)
+                if any(is_thin_stroke(obj) for obj in page.get_objects(filter=(raw.FPDF_PAGEOBJ_PATH,))):
+                    protected_pages.append(index)
+                if coverage >= 0.45:
+                    with render(page, scale=min(0.35, 350 / max(width, height))) as image:
+                        white = sum(image.convert("L").histogram()[226:]) / (image.width * image.height)
+                    (scan_pages if white >= 0.55 else photo_pages).append(index)
+
+        coverage = sum(areas) / len(areas)
+        kind = "drawing" if protected_pages else "text"
+        if not protected_pages and unique and coverage >= 0.15:
+            kind = "scan" if scan_pages else "photo" if photo_pages else "mixed"
+        num_pages = len(pdf.pages)
+        visual_pages = sorted({0, num_pages//2, num_pages-1,
+                               *(scan_pages + protected_pages + photo_pages)[:2]})
+        return {**summary, "pages": num_pages, "bytes": Path(path).stat().st_size,
+                "images": len(unique), "image_modes": modes, "sampled_image_coverage": coverage,
+                "kind": kind, "visual_pages": visual_pages, "protected_pages": protected_pages}
 
 
-def candidate_plan(profile, ghostscript=None):
+def candidate_plan(profile):
     names = ["A_lossless"]
     if profile["image_modes"]["bitonal"]:
         names.append("C_bitonal_fax")
-    if profile["images"] and profile["sampled_image_coverage"] >= 0.15:
-        if profile["kind"] == "photo" and profile["image_modes"]["color"] and not profile["image_modes"]["bitonal"]:
-            names.append("B_balanced")
-        elif profile["image_modes"]["color"]:
-            names.append("C_document")
-    # pdfwrite can flatten or remove interactive features. Keep those in MuPDF.
-    if ghostscript and not profile["interactive"] and not profile["embedded_files"]:
-        names.append("D_ghostscript")
+    if (profile["image_modes"]["color"] or profile["image_modes"]["gray"]) and profile["sampled_image_coverage"] >= 0.15:
+        names.append("B_balanced" if profile["kind"] == "photo" else "C_document")
     return names
 
 
-def create_candidate(source, output, name, ghostscript=None):
-    pdf = library()
-    if name == "D_ghostscript":
-        subprocess.run([str(ghostscript), "-dSAFER", "-dBATCH", "-dNOPAUSE", "-dQUIET",
-                        "-sDEVICE=pdfwrite", "-dCompatibilityLevel=1.7", "-dPDFSETTINGS=/ebook",
-                        "-dAutoRotatePages=/None", "-dDetectDuplicateImages=true",
-                        f"-sOutputFile={output}", "-f", str(source)],
-                       capture_output=True, check=True, timeout=CANDIDATE_TIMEOUT - 5,
-                       creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-        return
-    with pdf.open(source) as doc:
-        if name == "B_balanced":
-            doc.rewrite_images(dpi_threshold=220, dpi_target=150, quality=82, bitonal=False, gray=False)
-        elif name == "C_document":
-            # Preserve scan glyphs / stamps: 300 dpi, high quality, original color.
-            # Gray JPEG rewriting is disabled: benchmark E exposed raster
-            # corruption in the pinned library. Lossless / bitonal stay enabled.
-            doc.rewrite_images(dpi_threshold=320, dpi_target=300, quality=92, bitonal=False, gray=False)
-        elif name == "C_bitonal_fax":
-            opts = pdf.mupdf.PdfImageRewriterOptions()
-            opts.bitonal_image_recompress_method = pdf.mupdf.FZ_RECOMPRESS_FAX
-            # No downsampling and no symbol substitution (JBIG2).
-            doc.rewrite_images(options=opts)
+def group4(image):
+    """Encode one TIFF strip, then use only its raw T.6 payload in the PDF."""
+    from PIL import Image, TiffImagePlugin
+
+    buf = BytesIO()
+    width, height = image.size
+    image.save(buf, format="TIFF", compression="group4", strip_size=((width+7)//8)*height)
+    with Image.open(buf) as tiff:
+        tags = tiff.tag_v2
+        offsets = tags[TiffImagePlugin.STRIPOFFSETS]
+        sizes = tags[TiffImagePlugin.STRIPBYTECOUNTS]
+        if len(offsets) != 1 or tags.get(266, 1) != 1:
+            return None, None
+        buf.seek(offsets[0])
+        return buf.read(sizes[0]), tags[TiffImagePlugin.PHOTOMETRIC_INTERPRETATION] == 1
+
+
+def image_resources(pdf):
+    """Visit image names in page and form resource dictionaries exactly once."""
+    import pikepdf
+
+    visited = set()
+
+    def walk(resources):
+        if not isinstance(resources, pikepdf.Dictionary):
+            return
+        xobjects = resources.get("/XObject", {})
+        for key, stream in list(xobjects.items()):
+            subtype = stream.get("/Subtype")
+            if subtype == pikepdf.Name.Image:
+                yield xobjects, key, stream
+            elif subtype == pikepdf.Name.Form and stream.objgen not in visited:
+                visited.add(stream.objgen)
+                yield from walk(stream.get("/Resources"))
+
+    for page in pdf.pages:
+        yield from walk(page.obj.get("/Resources"))
+
+
+def deduplicate_images(pdf):
+    import pikepdf
+
+    seen = {}
+    keys = {}
+    for resources, key, stream in image_resources(pdf):
+        identity = stream.objgen
+        if identity not in keys:
+            attrs = pikepdf.Dictionary({k: v for k, v in stream.items() if k != "/Length"})
+            keys[identity] = hashlib.sha256(attrs.unparse() + stream.read_raw_bytes()).digest()
+        digest = keys[identity]
+        canonical = seen.setdefault(digest, stream)
+        if canonical.objgen != identity:
+            resources[key] = canonical
+
+
+def recompress_images(pdf, name):
+    """Use the SHIMARISU in-place image rewrite, preserving page content/resources."""
+    import pikepdf
+    from PIL import Image
+
+    bitonal = name == "C_bitonal_fax"
+    dpi, quality = (150, 82) if name == "B_balanced" else (300, 92)
+    images = {}
+    for page in pdf.pages:
+        # Use the largest page that draws a shared image; never reduce it twice.
+        box = page.cropbox
+        edge = max(float(box[2])-float(box[0]), float(box[3])-float(box[1]))
+        max_edge = ceil(max(edge, 72) * dpi / 72)
+        for stream in page.get_images(recursive=False).values():
+            previous = images.get(stream.objgen, (None, 0))[1]
+            images[stream.objgen] = (stream, max(max_edge, previous))
+    for stream, max_edge in images.values():
+        if (stream.get("/ImageMask", False) or any(key in stream for key in
+                ("/Mask", "/SMask", "/SMaskInData", "/Decode", "/Alternates", "/Intent"))):
+            continue
+        bpc = stream.get("/BitsPerComponent")
+        space = stream.get("/ColorSpace")
+        if bpc != (1 if bitonal else 8) or space not in (pikepdf.Name.DeviceGray, pikepdf.Name.DeviceRGB):
+            continue
+        if not bitonal and int(stream.Width) * int(stream.Height) < 100_000:
+            continue
+        if bitonal and stream.get("/Filter") == pikepdf.Name.CCITTFaxDecode:
+            continue
+        try:
+            with pikepdf.PdfImage(stream).as_pil_image() as image:
+                if bitonal:
+                    if image.mode != "1":
+                        continue
+                    payload, black_is_one = group4(image)
+                    size = image.size
+                else:
+                    if image.mode not in ("RGB", "L"):
+                        continue
+                    buf = BytesIO()
+                    image.thumbnail((max_edge, max_edge), Image.Resampling.LANCZOS)
+                    image.save(buf, format="JPEG", quality=quality, subsampling=0, optimize=True)
+                    payload, size = buf.getvalue(), image.size
+        except (pikepdf.PdfError, OSError, ValueError, NotImplementedError):
+            continue
+        if not payload or len(payload) >= int(stream.get("/Length", 0)):
+            continue
+        if bitonal:
+            stream.write(payload, filter=pikepdf.Name.CCITTFaxDecode, decode_parms=pikepdf.Dictionary(
+                K=-1, Columns=size[0], Rows=size[1], BlackIs1=black_is_one))
+        else:
+            stream.write(payload, filter=pikepdf.Name.DCTDecode)
+            stream.Width, stream.Height = size
+
+
+def create_candidate(source, output, name):
+    import pikepdf
+
+    with pikepdf.open(source) as doc:
+        if name in ("B_balanced", "C_document", "C_bitonal_fax"):
+            recompress_images(doc, name)
         elif name != "A_lossless":
             raise ValueError("unknown candidate")
-        doc.save(output, garbage=4, clean=True, deflate=True, deflate_images=True,
-                 deflate_fonts=True, use_objstms=1)
+        deduplicate_images(doc)
+        pikepdf.settings.set_flate_compression_level(9)
+        doc.save(output, object_stream_mode=pikepdf.ObjectStreamMode.generate,
+                 compress_streams=True, recompress_flate=True, fix_metadata_version=False)
 
 
 def verify_candidate(source, output, profile, name):
-    pdf = library()
+    pikepdf, pdfium, _ = library()
     if not Path(output).is_file() or Path(output).stat().st_size <= 0:
         raise ValueError("empty output")
-    with pdf.open(source) as original, pdf.open(output) as result:
-        if not result.is_pdf or result.needs_pass or len(result) != profile["pages"]:
+    with (pikepdf.open(output) as pdf, pdfium.PdfDocument(str(source)) as original,
+          pdfium.PdfDocument(str(output)) as result):
+        if pdf.is_encrypted or len(result) != profile["pages"]:
             raise ValueError("page count or PDF format changed")
-        if result.embfile_count() != profile["embedded_files"] or result.get_toc() != profile["toc"]:
-            raise ValueError("document navigation changed")
-        for index, page in enumerate(result):
-            expected = profile["page_info"][index]
-            if any(abs(a-b) > 0.01 for a,b in zip(geometry(page), expected["geometry"])):
-                raise ValueError(f"geometry changed on page {index+1}")
-            if text_digest(page)[0] != expected["text"]:
-                raise ValueError(f"text changed on page {index+1}")
-            if (len(page.get_links()), sum(1 for _ in page.annots() or []), sum(1 for _ in page.widgets() or [])) != (expected["links"], expected["annots"], expected["widgets"]):
-                raise ValueError(f"interactive content changed on page {index+1}")
-        differences = [dict(page=i+1, **visual_difference(render(original[i]), render(result[i])))
-                       for i in profile["visual_pages"]]
-        worst = {key: max(d[key] for d in differences) for key in ("mae", "changed", "ink_loss")}
+        for key, value in structure(pdf, result).items():
+            if value != profile[key]:
+                raise ValueError(f"PDF structure changed: {key}")
         level = "lossless" if name in ("A_lossless", "C_bitonal_fax") else "photo" if profile["kind"] == "photo" else "document"
         limits = QUALITY_LIMITS[level]
-        if any(worst[k] > limit for k,limit in zip(worst, limits)):
-            raise ValueError(f"visual quality rejected: {worst}")
-        tile_loss = max(d["tile_ink_loss"] for d in differences)
-        if tile_loss > (0.45 if level == "photo" else 0.2):
-            raise ValueError(f"local ink loss rejected: {tile_loss}")
+        differences = []
+        # When rewriting image pixels, check all pages including repeated images.
+        pages = profile["visual_pages"] if name == "A_lossless" else range(len(result))
+        for index in pages:
+            with closing(original[index]) as before, closing(result[index]) as after, render(before) as a, render(after) as b:
+                delta = visual_difference(a, b)
+            if (any(delta[key] > limit for key, limit in zip(("mae", "changed", "ink_loss"), limits))
+                    or delta["tile_ink_loss"] > (0.45 if level == "photo" else 0.2)):
+                raise ValueError(f"visual quality rejected on page {index+1}: {delta}")
+            differences.append(dict(page=index+1, **delta))
+        worst = {key: max(d[key] for d in differences) for key in ("mae", "changed", "ink_loss", "tile_ink_loss")}
         return {"checks": "passed", "visual": differences, "worst": worst, "quality_level": level}
 
 
-def _candidate_worker(connection, source, output, profile, name, gs):
+def _candidate_worker(connection, source, output, profile, name):
     try:
         start = time.monotonic()
-        create_candidate(source, output, name, gs)
+        create_candidate(source, output, name)
         connection.send(("phase", "status_verifying"))
         check = verify_candidate(source, output, profile, name)
         connection.send(("result", {"name": name, "size": Path(output).stat().st_size,
@@ -250,11 +385,11 @@ def _candidate_worker(connection, source, output, profile, name, gs):
         connection.close()
 
 
-def run_candidate(source, output, profile, name, gs, phase, timeout):
-    # Bound native calls as well as Ghostscript. A bad PDF cannot hang the GUI.
+def run_candidate(source, output, profile, name, phase, timeout):
+    # Bound native calls. A bad PDF cannot hang the GUI.
     ctx = mp.get_context("spawn")
     receive, send = ctx.Pipe(duplex=False)
-    process = ctx.Process(target=_candidate_worker, args=(send, source, output, profile, name, gs))
+    process = ctx.Process(target=_candidate_worker, args=(send, source, output, profile, name))
     start = time.monotonic()
     process.start()
     send.close()
@@ -293,7 +428,7 @@ def choose_candidate(candidates, original_size):
     return max(acceptable, key=lambda c: c["score"]) if acceptable else None
 
 
-def compress(source, ghostscript=None, phase=lambda key: None):
+def compress(source, phase=lambda key: None):
     source = Path(source).absolute()
     start = time.monotonic()
     fingerprint = (source.stat().st_size, source.stat().st_mtime_ns)
@@ -302,9 +437,9 @@ def compress(source, ghostscript=None, phase=lambda key: None):
     candidates = []
     with tempfile.TemporaryDirectory(prefix=".dake_pdf_compress_", dir=source.parent) as folder:
         paths = {}
-        for name in candidate_plan(profile, ghostscript):
+        for name in candidate_plan(profile):
             base = next((c for c in candidates if c["name"] == "A_lossless" and c.get("checks") == "passed"), None)
-            if name in ("B_balanced", "C_document", "D_ghostscript") and base and base["size"] < profile["bytes"] * 0.1 and base["size"] / profile["pages"] < 65536:
+            if name in ("B_balanced", "C_document") and base and base["size"] < profile["bytes"] * 0.1 and base["size"] / profile["pages"] < 65536:
                 candidates.append({"name": name, "skipped": "lossless already compact (<64 KiB/page, >90% reduction)"})
                 continue
             remaining = TOTAL_CANDIDATE_BUDGET - (time.monotonic()-start)
@@ -315,7 +450,7 @@ def compress(source, ghostscript=None, phase=lambda key: None):
             path = Path(folder) / (name + ".pdf")
             paths[name] = path
             try:
-                candidates.append(run_candidate(source, path, profile, name, ghostscript, phase,
+                candidates.append(run_candidate(source, path, profile, name, phase,
                                                 min(CANDIDATE_TIMEOUT, remaining)))
             except Exception as exc:
                 candidates.append({

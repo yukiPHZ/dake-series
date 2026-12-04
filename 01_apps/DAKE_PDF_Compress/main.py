@@ -3,8 +3,6 @@ from __future__ import annotations
 
 import os
 import multiprocessing as mp
-import shutil
-import subprocess
 import sys
 import time
 import webbrowser
@@ -24,15 +22,14 @@ filedialog = None
 tkfont = None
 messagebox = None
 ttk = None
-fitz = None
 DND_FILES = None
 TkinterDnD = None
 DND_ENABLED = False
-FITZ_IMPORT_ATTEMPTED = False
 DND_IMPORT_ATTEMPTED = False
 
 
 APP_NAME = "DakePDF圧縮"
+APP_VERSION = "1.2.0"
 WINDOW_TITLE = "DakePDF圧縮"
 KAITORI_APP_ID = "dake_pdf_compress"
 KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_pdf_compress"
@@ -181,23 +178,7 @@ class PdfResult:
     low_reduction: bool
     engine: str
     used_fallback: bool = False
-    ghostscript_path: str | None = None
     diagnostics: dict = field(default_factory=dict)
-
-
-def get_fitz() -> Any:
-    global fitz, FITZ_IMPORT_ATTEMPTED
-    if not FITZ_IMPORT_ATTEMPTED:
-        try:
-            import pymupdf as fitz_module
-
-            fitz_module.TOOLS.mupdf_display_errors(False)
-            fitz_module.TOOLS.mupdf_display_warnings(False)
-            fitz = fitz_module
-        except Exception:
-            fitz = None
-        FITZ_IMPORT_ATTEMPTED = True
-    return fitz
 
 
 def ensure_tkinter() -> None:
@@ -370,54 +351,26 @@ def debug_log(message: str) -> None:
         write_app_debug_log(message)
 
 
-def find_ghostscript() -> Path | None:
-    for command_name in ("gswin64c.exe", "gswin32c.exe"):
-        found = shutil.which(command_name)
-        if found:
-            return Path(found)
-
-    search_roots = [
-        (Path("C:/Program Files/gs"), "gswin64c.exe"),
-        (Path("C:/Program Files (x86)/gs"), "gswin32c.exe"),
-    ]
-    for root, executable_name in search_roots:
-        if not root.exists():
-            continue
-        candidates = sorted(root.glob(f"*/bin/{executable_name}"), reverse=True)
-        for candidate in candidates:
-            if candidate.exists():
-                return candidate
-    return None
-
-
 def validate_pdf(path: Path) -> None:
-    pdf_lib = get_fitz()
-    if pdf_lib is None:
-        raise CompressError("error_dependency_missing")
-    if not path.exists() or not path.is_file():
+    import pikepdf
+
+    if not path.is_file():
         raise CompressError("error_read_failed")
     if path.suffix.lower() != ".pdf":
         raise CompressError("error_not_pdf")
 
-    doc = None
     try:
-        doc = pdf_lib.open(str(path))
-        if getattr(doc, "needs_pass", False):
-            raise CompressError("error_encrypted")
-        if not doc.is_pdf or doc.page_count < 1:
-            raise CompressError("error_read_failed")
-    except CompressError:
-        raise
+        with pikepdf.open(path) as doc:
+            if doc.is_encrypted:
+                raise CompressError("error_encrypted")
+            if len(doc.pages) < 1:
+                raise CompressError("error_read_failed")
+    except pikepdf.PasswordError as exc:
+        raise CompressError("error_encrypted", str(exc)) from exc
     except PermissionError as exc:
         raise CompressError("error_file_in_use", str(exc)) from exc
-    except Exception as exc:
+    except (OSError, pikepdf.PdfError) as exc:
         raise CompressError("error_read_failed", str(exc)) from exc
-    finally:
-        if doc is not None:
-            try:
-                doc.close()
-            except Exception:
-                pass
 
 
 def compress_pdf(source_path: Path, phase=lambda key: None) -> PdfResult:
@@ -427,11 +380,9 @@ def compress_pdf(source_path: Path, phase=lambda key: None) -> PdfResult:
     except (ImportError, RuntimeError) as exc:
         raise CompressError("error_dependency_missing", str(exc)) from exc
     validate_pdf(source_path)
-    gs = find_ghostscript()
     try:
-        selected, profile, candidates = compress(source_path, gs, phase)
-        diagnostics = {"profile": profile, "candidates": candidates,
-                       "ghostscript": str(gs) if gs else None}
+        selected, profile, candidates = compress(source_path, phase)
+        diagnostics = {"app_version": APP_VERSION, "profile": profile, "candidates": candidates}
         write_app_debug_log("adaptive compression", context=diagnostics)
         if selected is None:
             key = "error_no_reduction" if any(c.get("checks") == "passed" for c in candidates) else "error_unknown"
@@ -446,7 +397,7 @@ def compress_pdf(source_path: Path, phase=lambda key: None) -> PdfResult:
         rate = (1 - selected["size"] / profile["bytes"]) * 100
         return PdfResult(Path(selected["path"]), profile["bytes"], selected["size"],
                          rate, rate < LOW_REDUCTION_THRESHOLD, selected["name"],
-                         ghostscript_path=str(gs) if gs else None, diagnostics=diagnostics)
+                         diagnostics=diagnostics)
     except CompressError:
         raise
     except PermissionError as exc:
@@ -1259,8 +1210,6 @@ class DakePdfCompressApp:
 
 
 def check_runtime_dependencies() -> None:
-    if get_fitz() is None:
-        raise CompressError("error_dependency_missing")
     from adaptive import library
     library()
 
