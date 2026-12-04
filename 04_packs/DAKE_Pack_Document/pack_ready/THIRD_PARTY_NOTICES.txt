@@ -4,8 +4,8 @@ DAKE_Pack_Document - Third-Party Notices
 原文ライセンスファイルは third_party_licenses/ 配下に収録しています。
 
 === DakePDF結合 (DAKE_PDF_Merge) ===
-DakePDF_Merge v1.1.0
-DakePDF分割Select - Third-Party Notices
+DakePDF_Merge v1.1.1
+DakePDF結合 - Third-Party Notices
 
 Windows onefile版は、PDFのサムネイル表示に次を使用します。
 
@@ -85,6 +85,35 @@ EXE単体をコピーした場合の起動に隣接するライセンスフォ�
 
 各文書の条件は同梱した原文を参照してください。
 参照: https://github.com/pypdfium2-team/pypdfium2
+
+=== DakePDF圧縮 (DAKE_PDF_Compress) ===
+DakePDF圧縮 v1.2.0 — Third-party notices for the Windows x64 distribution
+
+License texts and copyright notices are provided in third_party_licenses/.
+The terms for DakePDF圧縮 do not limit any rights granted by these component licenses.
+
+PDF processing
+- pikepdf 10.18.3: Mozilla Public License 2.0 (MPL-2.0), © James R. Barlow and contributors.
+  Unmodified MPL-covered source is available at https://pypi.org/project/pikepdf/10.18.3/#files
+  (select the source distribution). A copy may also be requested from contact@peakheadz.com.
+  The Windows wheel's notices cover qpdf 12.4.2 (Apache-2.0), libjpeg-turbo
+  (IJG/BSD-3-Clause/Zlib), OpenSSL (Apache-2.0), zlib (Zlib), Microsoft Visual
+  C++ redistributable code, and the wheel's ancillary data.
+- pypdfium2 5.15.2: BSD-3-Clause or Apache-2.0. PDFium 159.0.8149.0:
+  BSD-style, with individual Windows source-build library notices.
+- Pillow 13.0.0: MIT-CMU. Its Windows wheel license identifies its bundled
+  components, including libjpeg-turbo, libtiff and the FreeType Project.
+  Portions are copyright © 2026 The FreeType Project (https://freetype.org).
+  FreeType is used under the FreeType License.
+- packaging 26.4: Apache-2.0 or BSD-2-Clause.
+
+Windows runtime
+- CPython 3.12.4: Python Software Foundation License and accompanying notices.
+- Tcl/Tk: Tcl/Tk license terms. tkinterdnd2 0.4.3: MIT. TkDND: Tcl/Tk-style
+  license terms and the upstream TkDND copyright notices.
+- PyInstaller 6.22.3 packages the onefile executable using its bootloader
+  distribution exception documented in COPYING.txt. Bootloader source:
+  https://pypi.org/project/pyinstaller/6.22.3/#files
 
 === DakePDFページ並べ替え (DAKE_PDF_Reorder) ===
 DakePDF_Reorder v1.1.0

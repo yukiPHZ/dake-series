@@ -17,7 +17,7 @@ Pack側の `ORIGINAL.md` は、複数アプリ・素材・説明・価格・zip�
 - short_title: DAKE 書類整理パック
 - category: 書類整理Pack
 - status: available
-- version: 2.0.0
+- version: 2.0.1
 - price: 2980円
 - distribution: Store（Stripe Payment Link + R2自動配信） / BOOTH並行販売
 - target_platform: Windows
@@ -86,8 +86,8 @@ PDFの結合・選択分割・圧縮・ページ並べ替え・差し込み・�
 
 - zip名: `DAKE_Pack_Document.zip`
 - Pack zip path: `04_packs/DAKE_Pack_Document/pack_ready/DAKE_Pack_Document.zip`
-- Pack zip size: 197543383 bytes
-- Pack zip sha256: `a9236f89ca0f0602fb09948a7193a24738374974de18fd79fd0199fcb30bb3cd`
+- Pack zip size: 193712199 bytes
+- Pack zip sha256: `7ebc82eb1a105b6d95ff1d25f211ddd124221d83796379376db7838a3beb48c9`
 - 同梱exe: 収録アプリZIP内の最新onefile exeを使用
 - 同梱README: `README.txt`
 - 注意事項: `注意事項.txt`
@@ -115,12 +115,12 @@ PDF結合・分割・圧縮・並べ替え・差し込み・俯瞰リネーム�
 
 ### できること
 
-- 複数PDFをひとつにまとめる（DakePDF結合）
+- 複数PDFをひとつにまとめる（DakePDF結合 v1.1.1）
 - 画像ファイルをPDFにする（DakeImageToPDF）
 - 画像サイズをまとめて調整する（Dake画像リサイズ）
 - 画像をA4用紙に配置して印刷しやすくする（貼る）
 - 必要なページだけ選んでPDF分割する（DakePDF分割Select）
-- 画質を保ちながらPDFを軽くする（DakePDF圧縮）
+- 画質を保ちながらPDFを軽くする（DakePDF圧縮 v1.2.0）
 - PDFのページ順を並べ替える（DakePDFページ並べ替え）
 - 元PDFの好きなページ間に別PDFを差し込む（DakePDF差し込み）
 - PDFの中身を一覧しながらファイル名を変更する（DakePDF俯瞰名前変更）
@@ -154,7 +154,7 @@ PDF結合・分割・圧縮・並べ替え・差し込み・俯瞰リネーム�
   "display_name": "DAKE 書類整理パック",
   "product_type": "pack",
   "status": "available",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "price": 2980,
   "booth_url": "https://peakheadz.booth.pm/items/8448353",
   "included_apps": [
@@ -248,7 +248,7 @@ https://peakheadz.com
 - apps/: 収録アプリ10本の配布ZIPを配置する。
 - README.txt: Pack概要、収録アプリ10本、使い方を記載する。
 - 注意事項.txt: Windows向け、バックアップ推奨、無断転載禁止、Windows警告の可能性を記載する。
-- THIRD_PARTY_NOTICES.txt / third_party_licenses/: pypdfium2 等のサードパーティライセンスを集約同梱する。
+- THIRD_PARTY_NOTICES.txt / third_party_licenses/: pikepdf、qpdf、pypdfium2、PDFium、Pillow 等のサードパーティライセンスを集約同梱する。
 - 画像: Pack商品画像をPack素材として保持する。
 - 入れないもの: ソースコード、build、dist、spec、個人設定、APIキー、個人情報。
 
@@ -259,10 +259,11 @@ https://peakheadz.com
 - purchase_delivery_method: stripe_session_private_r2
 - delivery_file: `DAKE_Pack_Document.zip`
 - delivery_path: `04_packs/DAKE_Pack_Document/pack_ready/DAKE_Pack_Document.zip`
-- delivery_file_size: 197543383 bytes
-- delivery_file_sha256: `a9236f89ca0f0602fb09948a7193a24738374974de18fd79fd0199fcb30bb3cd`
+- delivery_file_size: 193712199 bytes
+- delivery_file_sha256: `7ebc82eb1a105b6d95ff1d25f211ddd124221d83796379376db7838a3beb48c9`
 - included_apps: DAKE_PDF_Merge, DAKE_Image_ToPDF, DAKE_Image_Resize, DAKE_Image_PasteA4, DAKE_PDF_SplitSelect, DAKE_PDF_Compress, DAKE_PDF_Reorder, DAKE_PDF_Insert, DAKE_PDF_OverviewRename, DAKE_Folder_OverviewRename
 
 ## 更新履歴
 
 - 2026-11-29: v2.0.0 収録10本構成（主力PDF群＋第2弾2本追加）および価格2,980円へ改定。pypdfium2ライセンス集約同梱・最新onefile exe再梱包。
+- 2026-12-04: v2.0.1 DakePDF結合を v1.1.1、DakePDF圧縮を v1.2.0 に差し替え、集約ライセンスを更新。収録10本と価格を維持。

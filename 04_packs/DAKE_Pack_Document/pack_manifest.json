@@ -1,6 +1,6 @@
 {
   "schema": "dake_pack_manifest_v1",
-  "generated_at": "2026-11-29T08:06:21+09:00",
+  "generated_at": "2026-12-04T11:24:07+09:00",
   "folder_name": "DAKE_Pack_Document",
   "display_name": "DAKE 書類整理パック",
   "status": "available",
@@ -11,12 +11,12 @@
       "folder": "DAKE_PDF_Merge",
       "display_name": "DakePDF結合",
       "status": "available",
-      "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Merge_v1.0.1",
+      "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Merge_v1.1.1",
       "booth_url": "https://peakheadz.booth.pm/items/8448196",
       "source_zip": "01_apps/DAKE_PDF_Merge/booth_ready/DakePDF_Merge.zip",
       "source_zip_name": "DakePDF_Merge.zip",
-      "source_zip_size": 16064241,
-      "source_zip_sha256": "e87a088c79712fe180014cf5652d3edf4e49e911ddfa9f494d5b3e38350df97d"
+      "source_zip_size": 16065284,
+      "source_zip_sha256": "c14c1df19c3d0413924e73775ea39fda1f94355ca295f67683a1a28b86820052"
     },
     {
       "folder": "DAKE_Image_ToPDF",
@@ -70,8 +70,8 @@
       "booth_url": "https://peakheadz.booth.pm/items/8448178",
       "source_zip": "01_apps/DAKE_PDF_Compress/booth_ready/DakePDF_Compress.zip",
       "source_zip_name": "DakePDF_Compress.zip",
-      "source_zip_size": 30987396,
-      "source_zip_sha256": "f7f5dd54361f3a838fb183360bd0180ffac13ae62cbda818e4417f626239e557"
+      "source_zip_size": 27028503,
+      "source_zip_sha256": "ed0f18cc2bbd9d1f800a059f0173b350114e698eefdfd16be0dc3c05a41d439f"
     },
     {
       "folder": "DAKE_PDF_Reorder",
@@ -119,8 +119,8 @@
     }
   ],
   "pack_zip": "04_packs/DAKE_Pack_Document/pack_ready/DAKE_Pack_Document.zip",
-  "pack_zip_size": 197543383,
+  "pack_zip_size": 193712199,
   "thumbnail": "assets/booth_thumbnail.jpg",
   "ready_thumbnail": "pack_ready/booth_thumbnail.jpg",
-  "pack_zip_sha256": "a9236f89ca0f0602fb09948a7193a24738374974de18fd79fd0199fcb30bb3cd"
+  "pack_zip_sha256": "7ebc82eb1a105b6d95ff1d25f211ddd124221d83796379376db7838a3beb48c9"
 }

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T18:44:13+09:00",
+  "generated_at": "2026-12-04T11:25:10+09:00",
   "source_policy": "ORIGINAL.md is the source of truth. This file is generated and must not be edited manually.",
   "schema_version": "1.0.0",
   "do_not_edit": true,
@@ -875,7 +875,7 @@
       "source_original": "01_apps/DAKE_PDF_Compress/ORIGINAL.md",
       "title": "DakePDF圧縮",
       "short_title": "PDF圧縮",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "catch": "PDFを追加して、画質を保ちながらしっかり軽くします。",
       "description": "PDFを追加するだけで、画質を保ちながら内容に合った方法で軽くした別名PDFを保存できるWindows向けアプリです。",
       "price": 500,
@@ -1805,7 +1805,7 @@
       "source_original": "04_packs/DAKE_Pack_Document/ORIGINAL.md",
       "title": "DAKE 書類整理パック",
       "short_title": "DAKE 書類整理パック",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "catch": "PDF・画像・フォルダの書類整理10本を、まとめて静かに進めるPack。",
       "description": "PDF結合・選択分割・圧縮・ページ並べ替え・PDF差し込み・PDF俯瞰リネーム・フォルダ中身リネームに加え、画像PDF化・リサイズ・A4貼り付けの全10本を収録した書類整理向けパックです（有料9本合計4,500円相当 → 2,980円・1,520円お得／無料版「DakePDF結合」も同梱の計10本）。",
       "price": 2980,
@@ -1971,119 +1971,6 @@
       "stripe_price_id": null
     },
     {
-      "id": "SHIMARISU_Pack",
-      "type": "shimarisu_pack",
-      "source_repo": "SHIMARISU",
-      "source_original": "C:/Users/yukiz/devlop/SHIMARISU/ORIGINAL.md",
-      "title": "しまりすくん 実務判断Pack",
-      "short_title": "SHIMARISU Pack v1.1",
-      "version": "1.1.0",
-      "catch": "PDFや画像を投げて、次にできることを静かに出す実務判断Pack。",
-      "description": "SHIMARISU本体と、PDF・画像処理に必要なDAKE実行ファイル6本（結合・圧縮・1ページ分割・画像化・画像PDF化・リサイズ）を同梱したPack。",
-      "price": 3000,
-      "currency": "JPY",
-      "status": "available",
-      "category": "実務判断Pack",
-      "tags": [
-        "Windows",
-        "PDF",
-        "画像変換",
-        "業務効率化",
-        "実務ツール",
-        "DAKE",
-        "しまりすくん",
-        "不動産実務",
-        "書類整理",
-        "デスクトップアプリ"
-      ],
-      "image": "booth_ready/images/booth_thumbnail.jpg",
-      "thumbnail": "booth_ready/images/booth_thumbnail.jpg",
-      "download_type": null,
-      "download_url": null,
-      "booth_url": null,
-      "github_release_url": null,
-      "store_url": null,
-      "support_policy": "`DAKE_STORE_OPERATION_RULE.md` に準拠",
-      "disclaimer": "注意事項\n\n本Packは Windows 向けです。\n\nZIPファイルは、必ずすべて展開（解凍）してから使ってください。\nZIPの中から直接 exe を起動すると、正しく動作しない場合があります。\n\n初回起動時に Windows SmartScreen などの保護画面が表示される場合があります。\n「詳細情報」→「実行」で起動できます。\n\n元ファイルは残す設計ですが、重要なファイルは必ず事前にバックアップしてください。\nファイル破損、作業遅延、業務損害、その他利用に伴う損害について、販売者は責任を負いません。\n\nPC環境、セキュリティソフト、Windowsの設定によって、動作が異なる場合があります。\n\n本Packは実務補助ツールです。\n業務上の判断、法的判断、税務判断、不動産判断、内容の正確性や結果を保証するものではありません。\n\n通常利用は完全ローカル処理で動作し、ファイル内容をAI等へ自動送信しません。\n\n無断転載・再配布・改変物の配布は禁止です。\n\n利用範囲について\n購入者本人、または購入された事業者・法人内での業務利用が可能です。\n別法人・第三者への再配布や共有はご遠慮ください。\n\nサポート・返金について\nデジタルコンテンツの性質上、決済完了後の返金には原則対応しておりません。\n購入前に商品説明・動作環境・注意事項をご確認ください。\nダウンロードや起動でお困りの場合は contact@peakheadz.com までご連絡ください。",
-      "included_items": [
-        {
-          "item": "ShimarisuKun.exe",
-          "type": "app",
-          "folder": "`booth_ready/SHIMARISU_Pack.zip` 内",
-          "role": "SHIMARISU本体。PDFや画像を受け取り、次にできることを静かに提示する。",
-          "original": "SHIMARISU Pack ORIGINAL"
-        },
-        {
-          "item": "apps/DakePDF_Merge.exe",
-          "type": "bundled_dake_app",
-          "folder": "`booth_ready/SHIMARISU_Pack.zip` 内",
-          "role": "PDF結合の実処理を担う同梱DAKE exe。",
-          "original": "SHIMARISU Pack ORIGINAL"
-        },
-        {
-          "item": "apps/DakePDF_Compress.exe",
-          "type": "bundled_dake_app",
-          "folder": "`booth_ready/SHIMARISU_Pack.zip` 内",
-          "role": "PDF圧縮の実処理を担う同梱DAKE exe。",
-          "original": "SHIMARISU Pack ORIGINAL"
-        },
-        {
-          "item": "apps/DakePDF_Split_One.exe",
-          "type": "bundled_dake_app",
-          "folder": "`booth_ready/SHIMARISU_Pack.zip` 内",
-          "role": "PDF1ページずつ分割の実処理を担う同梱DAKE exe。",
-          "original": "SHIMARISU Pack ORIGINAL"
-        },
-        {
-          "item": "apps/DakePDF_ToImages.exe",
-          "type": "bundled_dake_app",
-          "folder": "`booth_ready/SHIMARISU_Pack.zip` 内",
-          "role": "PDF画像化の実処理を担う同梱DAKE exe。",
-          "original": "SHIMARISU Pack ORIGINAL"
-        },
-        {
-          "item": "apps/DakeImage_ToPDF.exe",
-          "type": "bundled_dake_app",
-          "folder": "`booth_ready/SHIMARISU_Pack.zip` 内",
-          "role": "画像PDF化の実処理を担う同梱DAKE exe。",
-          "original": "SHIMARISU Pack ORIGINAL"
-        },
-        {
-          "item": "apps/DakeImage_Resize.exe",
-          "type": "bundled_dake_app",
-          "folder": "`booth_ready/SHIMARISU_Pack.zip` 内",
-          "role": "画像リサイズの実処理を担う同梱DAKE exe。",
-          "original": "SHIMARISU Pack ORIGINAL"
-        },
-        {
-          "item": "README.txt",
-          "type": "document",
-          "folder": "`booth_ready/SHIMARISU_Pack.zip` 内",
-          "role": "購入者向けの短い使い方。",
-          "original": "SHIMARISU Pack ORIGINAL"
-        },
-        {
-          "item": "START_HERE.txt",
-          "type": "document",
-          "folder": "`booth_ready/SHIMARISU_Pack.zip` 内",
-          "role": "最初に見る案内ファイル。",
-          "original": "SHIMARISU Pack ORIGINAL"
-        },
-        {
-          "item": "THIRD_PARTY_NOTICES.txt` / `third_party_licenses/",
-          "type": "document",
-          "folder": "`booth_ready/SHIMARISU_Pack.zip` 内",
-          "role": "同梱アプリ（pypdfium2 / pypdf等）のサードパーティライセンス表記一式。",
-          "original": "SHIMARISU Pack ORIGINAL"
-        }
-      ],
-      "stripe_payment_link": "https://buy.stripe.com/4gM9AT57H7cbc4M3nr0gw04",
-      "payment_status": "stripe_ready",
-      "source_kind": "original",
-      "is_generated": true,
-      "stripe_price_id": null
-    },
-    {
       "id": "SHIMARISU_v2",
       "type": "shimarisu_pack",
       "source_repo": "SHIMARISU",
@@ -2201,6 +2088,10 @@
     },
     {
       "source_original": "04_packs/DAKE_Pack_Memo/ORIGINAL.md",
+      "reason": "status=discontinued"
+    },
+    {
+      "source_original": "C:/Users/yukiz/devlop/SHIMARISU/ORIGINAL.md",
       "reason": "status=discontinued"
     }
   ]

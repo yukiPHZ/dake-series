@@ -10,7 +10,7 @@ PDFや画像・フォルダの日常業務をまとめて片づける、DAKEシ�
   "display_name": "DAKE 書類整理パック",
   "product_type": "pack",
   "status": "available",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "price": 2980,
   "booth_url": "https://peakheadz.booth.pm/items/8448353",
   "included_apps": [
@@ -50,12 +50,12 @@ PDFと画像の書類整理でよく使う10本のDAKE単体アプリをひと�
 
 ### できること
 
-- 複数PDFをひとつにまとめる（DakePDF結合）
+- 複数PDFをひとつにまとめる（DakePDF結合 v1.1.1）
 - 画像ファイルをPDFにする（DakeImageToPDF）
 - 画像サイズをまとめて調整する（Dake画像リサイズ）
 - 画像をA4用紙に配置して印刷しやすくする（貼る）
 - サムネイルを見ながら必要なページだけ選んでPDF分割する（DakePDF分割Select）
-- 画質を保ちながらPDFを軽くする（DakePDF圧縮）
+- 画質を保ちながらPDFを軽くする（DakePDF圧縮 v1.2.0）
 - PDFのページ順を並べ替える（DakePDFページ並べ替え）
 - 元PDFの好きなページ間に別PDFを差し込む（DakePDF差し込み）
 - PDFの中身を一覧しながらファイル名を整理する（DakePDF俯瞰名前変更）
