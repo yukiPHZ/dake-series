@@ -48,7 +48,7 @@ DakePDF_Compress.exe --from-shimarisu --inputs "A.pdf" "B.pdf"
 - 追加すると「PDFを確認中...」、準備ができると「圧縮できます」と表示します。
 - 処理中は現在の作業を表示し、完了するとサイズの変化と削減率が分かります。
 - 元PDFは変更せず、同じフォルダへ別名保存します。十分に軽いPDFは保存しない場合があります。
-- Adaptive Compression版はHuman Gateを通過した正式版v1.1.0です。
+- v1.2.0では圧縮エンジンを刷新し、pikepdf・PDFium・Pillowによる適応圧縮へ移行しました（SHIMARISU連携CLI互換を維持）。
 
 ## ビルド方法
 
@@ -113,7 +113,7 @@ build.bat
   "folder_name": "DAKE_PDF_Compress",
   "exe_name": "DakePDF_Compress.exe",
   "version": "1.2.0",
-  "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Compress_v1.1.0",
+  "release_url": "",
   "app_type": "market",
   "completion_goal": "formal_release",
   "screenshot_path": "assets/screenshot.webp",

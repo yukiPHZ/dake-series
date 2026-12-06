@@ -91,7 +91,7 @@ PDFを追加して、画質を保ちながらしっかり軽くします。
   "folder_name": "DAKE_PDF_Compress",
   "exe_name": "DakePDF_Compress.exe",
   "version": "1.2.0",
-  "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Compress_v1.1.0",
+  "release_url": "",
   "app_type": "market",
   "completion_goal": "formal_release",
   "screenshot_path": "assets/screenshot.webp",
@@ -133,7 +133,7 @@ PDFを追加して、画質を保ちながらしっかり軽くします。
 - 商品画像: assets/booth_thumbnail.jpg
 - 補助画像: assets/screenshot.jpg
 - 作品ファイル: booth_ready/DakePDF_Compress.zip
-- GitHub Release: https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Compress_v1.1.0
+- GitHub Release: 未設定（DAKE Store / private R2 配信）
 - BOOTH URL: https://peakheadz.booth.pm/items/8448178
 
 ## Store表示用情報
@@ -156,7 +156,7 @@ Storeは本ファイルから生成される `store_products.generated.json` を
 
 - BOOTH価格案: 500円
 - BOOTH URL: https://peakheadz.booth.pm/items/8448178
-- GitHub Release: https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_Compress_v1.1.0
+- GitHub Release: 未設定（DAKE Store / private R2 配信。過去履歴タグ: DAKE_PDF_Compress_v1.1.0）
 - Store URL: https://store.dakeapp.com/product/?id=dake_pdf_compress
 - Store販売: stripe_ready
 
@@ -237,9 +237,9 @@ Storeは本ファイルから生成される `store_products.generated.json` を
 
 ## バージョンの整理
 
-v1.2.0 は適応圧縮エンジンの刷新。GUIとSHIMARISU向けCLIの契約を維持する。
+v1.2.0（2026-12-04）は適応圧縮エンジンの刷新（PyMuPDF非依存、pikepdf・PDFium・Pillow採用）。GUIとSHIMARISU向けCLIの契約を維持し、DAKE Store / private R2 経由で配布する。
 
-既存v1.0.0 Releaseは維持する。過去の「v2」は圧縮ロジック更新の説明で、正式SemVerの2.0.0ではない。Adaptive Compression版はHuman Gateを通過し、互換CLIを維持した正式版v1.1.0として出荷する。tagは `DAKE_PDF_Compress_v1.1.0`。
+既存v1.0.0 / v1.1.0（tag: `DAKE_PDF_Compress_v1.1.0`）は過去のリリース履歴として維持する。過去の「v2」は圧縮ロジック更新の説明で、正式SemVerの2.0.0ではない。Adaptive Compression版はHuman Gateを通過し、互換CLIを維持した正式版v1.1.0として出荷した。
 
 ## Human Gate ACCEPT（2026-09-30）
 
