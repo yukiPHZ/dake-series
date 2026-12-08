@@ -167,8 +167,6 @@ PDF編集ソフトを開かずに、「このPDFの、このページとこの�
 ## Store情報欄
 
 - Store URL: 未設定
-- Stripe Payment Link: 未設定
-- payment_status: 未設定
 
 ## README生成用情報
 
