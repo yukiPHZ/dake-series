@@ -22,6 +22,15 @@ https://dakeapp.com/go/booth/?pos=item
 ▼ 書類整理パック・有料ツールの購入はこちら（DAKE Store）
 https://dakeapp.com/go/booth/?pos=item_store
 
+▼ PDF・書類整理を10本まとめて効率化（DAKE 書類整理パック・2,980円）
+https://store.dakeapp.com/product/?id=DAKE_Pack_Document
+
+▼ 書類整理・日程管理・メール下書き準備まで1画面で完結（しまりすくん v2.0・7,980円）
+https://shimarisu.dakeapp.com/
+
+▼ 単体アプリ・パック・しまりすくんの選び方ガイド
+https://dakeapp.com/guide/
+
 # タグ
 PDF
 Windows
