@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import re
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable
@@ -319,19 +320,45 @@ def validate_product_id(product_id: str) -> None:
         raise SafetyStop("product_id must not contain control characters")
 
 
-def parse_original_item(path: Path) -> dict[str, Any]:
+@dataclass(frozen=True)
+class OriginalSource:
+    path: Path
+    label: str
+    item_id: str
+    product_type: str
+    text: str
+
+
+def read_original_source(path: Path) -> OriginalSource:
     text = path.read_text(encoding="utf-8")
     if path.resolve() == SHIMARISU_V2_ORIGINAL.resolve():
-        product_id = metadata_line(text, "pack_id") or "SHIMARISU_v2"
+        item_id = metadata_line(text, "pack_id") or "SHIMARISU_v2"
+        return OriginalSource(path, path.as_posix(), item_id, "shimarisu_pack", text)
+    label = relative_to_root(path)
+    if label.startswith("04_packs/"):
+        item_id = metadata_line(text, "pack_id") or json_like_value(text, "folder_name") or path.parent.name
+        return OriginalSource(path, label, item_id, "pack", text)
+    item_id = metadata_line(text, "app_id") or path.parent.name
+    return OriginalSource(path, label, item_id, "app", text)
+
+
+def parse_original_item(path: Path) -> dict[str, Any]:
+    return parse_original_source(read_original_source(path))
+
+
+def parse_original_source(source: OriginalSource) -> dict[str, Any]:
+    text = source.text
+    try:
         stripe_payment_link = payment_link_metadata_value(text)
-        if is_unset_value(stripe_payment_link):
-            stripe_payment_link = ""
+    except SafetyStop as exc:
+        raise SafetyStop(f"{source.label}: {exc}") from exc
+    if source.product_type == "shimarisu_pack":
         return {
-            "id": product_id,
-            "type": "shimarisu_pack",
+            "id": source.item_id,
+            "type": source.product_type,
             "source_repo": "SHIMARISU",
-            "source_original": path.as_posix(),
-            "title": metadata_line(text, "title") or product_id,
+            "source_original": source.label,
+            "title": metadata_line(text, "title") or source.item_id,
             "price": parse_price_from_text(text),
             "currency": "JPY",
             "booth_url": "",
@@ -340,25 +367,19 @@ def parse_original_item(path: Path) -> dict[str, Any]:
             "payment_status": metadata_line(text, "payment_status") or "",
             "description": "",
         }
-    relative = relative_to_root(path)
-    if relative.startswith("04_packs/"):
-        product_type = "pack"
-        product_id = metadata_line(text, "pack_id") or json_like_value(text, "folder_name") or path.parent.name
+    if source.product_type == "pack":
         title = (
             metadata_line(text, "pack_title")
             or metadata_line(text, "title")
             or json_like_value(text, "display_name")
-            or product_id
+            or source.item_id
         )
         payment_status = metadata_line(text, "payment_status") or "booth_only"
-        stripe_payment_link = payment_link_metadata_value(text)
-        if is_unset_value(stripe_payment_link):
-            stripe_payment_link = ""
         return {
-            "id": product_id,
-            "type": product_type,
+            "id": source.item_id,
+            "type": source.product_type,
             "source_repo": "DAKE_series",
-            "source_original": relative,
+            "source_original": source.label,
             "title": title,
             "price": parse_price_from_text(text),
             "currency": "JPY",
@@ -369,38 +390,41 @@ def parse_original_item(path: Path) -> dict[str, Any]:
             "description": "",
         }
 
-    product_id = metadata_line(text, "app_id") or path.parent.name
     return {
-        "id": product_id,
-        "type": "app",
+        "id": source.item_id,
+        "type": source.product_type,
         "source_repo": "DAKE_series",
-        "source_original": relative,
-        "title": metadata_line(text, "title") or path.parent.name,
+        "source_original": source.label,
+        "title": metadata_line(text, "title") or source.path.parent.name,
         "price": parse_price_from_text(text),
         "currency": "JPY",
         "booth_url": metadata_line(text, "booth_url") or first_url_after(text, "BOOTH URL"),
         "github_release_url": metadata_line(text, "release_url") or first_url_after(text, "Release"),
-        "stripe_payment_link": payment_link_metadata_value(text) or None,
+        "stripe_payment_link": stripe_payment_link or None,
         "payment_status": metadata_line(text, "payment_status") or "",
         "description": "",
     }
 
 
-def discover_original_items() -> dict[str, dict[str, Any]]:
-    result: dict[str, dict[str, Any]] = {}
+def discover_original_sources() -> dict[str, OriginalSource]:
+    result: dict[str, OriginalSource] = {}
     duplicates: dict[str, list[str]] = {}
     for path in discover_originals():
-        item = parse_original_item(path)
-        item_id = str(item.get("id") or "")
+        source = read_original_source(path)
+        item_id = source.item_id
         if not item_id:
             continue
         if item_id in result:
-            duplicates.setdefault(item_id, [result[item_id]["source_original"]]).append(item["source_original"])
-        result[item_id] = item
+            duplicates.setdefault(item_id, [result[item_id].label]).append(source.label)
+        result[item_id] = source
     if duplicates:
         detail = "; ".join(f"{item_id}: {', '.join(paths)}" for item_id, paths in sorted(duplicates.items()))
         raise SafetyStop("duplicate product id in ORIGINAL.md files: " + detail)
     return result
+
+
+def discover_original_items() -> dict[str, dict[str, Any]]:
+    return {item_id: parse_original_source(source) for item_id, source in discover_original_sources().items()}
 
 
 def load_store_items() -> dict[str, dict[str, Any]]:
@@ -431,34 +455,29 @@ def resolve_product(product_id: str) -> dict[str, Any]:
     validate_product_id(product_id)
     store_items = load_store_items()
     generated_item = store_items.get(product_id)
-    if product_id == "SHIMARISU_v2" and SHIMARISU_V2_ORIGINAL.exists():
-        direct_item = parse_original_item(SHIMARISU_V2_ORIGINAL)
-    else:
-        original_items = discover_original_items()
-        direct_item = original_items.get(product_id)
-        if direct_item is None and generated_item is not None:
-            generated_source = str(generated_item.get("source_original") or "")
-            for item in original_items.values():
-                if item.get("source_original") == generated_source:
-                    direct_item = {**item, "id": product_id}
-                    break
-    if direct_item is None:
+    original_sources = discover_original_sources()
+    source = original_sources.get(product_id)
+    if product_id == "SHIMARISU_v2":
+        source = next((entry for entry in original_sources.values() if entry.path == SHIMARISU_V2_ORIGINAL), source)
+    if source is None and generated_item is not None:
+        generated_source = str(generated_item.get("source_original") or "")
+        source = next((entry for entry in original_sources.values() if entry.label == generated_source), None)
+    if source is None:
         raise SafetyStop(f"Product id not found: {product_id}")
-    item = {**direct_item}
+    item = parse_original_source(source)
     if generated_item:
         for key, value in generated_item.items():
             if item.get(key) in (None, "", []) and value not in (None, "", []):
                 item[key] = value
         item["id"] = product_id
-        item["source_original"] = direct_item["source_original"]
+        item["source_original"] = source.label
     source_original = str(item.get("source_original") or "")
     if not source_original:
         raise SafetyStop(f"{product_id}: source_original is missing")
     source_path = Path(source_original) if Path(source_original).is_absolute() else ROOT / source_original
     if not source_path.exists():
         raise SafetyStop(f"{product_id}: source ORIGINAL.md does not exist: {source_original}")
-    discovered = {path.resolve() for path in discover_originals()}
-    if source_path.resolve() not in discovered:
+    if source_path.resolve() != source.path.resolve():
         raise SafetyStop(f"{product_id}: source_original is outside supported ORIGINAL.md search targets")
     product_type = str(item.get("type") or "")
     if product_type not in {"app", "pack", "shimarisu_pack"}:
@@ -469,7 +488,7 @@ def resolve_product(product_id: str) -> dict[str, Any]:
         "product_type": product_type,
         "source_original": source_original,
         "source_path": source_path,
-        "original_text": source_path.read_text(encoding="utf-8"),
+        "original_text": source.text,
     }
 
 

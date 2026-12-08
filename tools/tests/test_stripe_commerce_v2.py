@@ -13,6 +13,8 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
 import release_product  # noqa: E402
+from commerce import stripe_commerce_v2 as cli_commerce  # noqa: E402
+from store import stripe_release_core as cli_release_core  # noqa: E402
 from tools.commerce import stripe_commerce_v2 as commerce  # noqa: E402
 from tools.store import generate_store_products as store_generator  # noqa: E402
 from tools.store.stripe_release_core import (  # noqa: E402
@@ -238,6 +240,7 @@ def test_app_release_payload_uses_original_delivery_fields() -> None:
     result = build_app_release(
         {
             "product_id": product_id,
+            "product_type": "app",
             "source_original": f"01_apps/{product_id}/ORIGINAL.md",
             "original_text": """
 - purchase_delivery_method: stripe_session_private_r2
@@ -582,6 +585,7 @@ def test_mail_draft_private_delivery_reuses_product_and_price_and_replaces_old_l
     data = build_app_release(
         {
             "product_id": product_id,
+            "product_type": "app",
             "source_original": f"01_apps/{product_id}/ORIGINAL.md",
             "original_text": """
 - purchase_delivery_method: stripe_session_private_r2
@@ -764,3 +768,90 @@ def test_cli_default_remains_dry_run(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(release_product, "execute_live", lambda _: called.append("live"))
     assert release_product.main() == 0
     assert called == []
+
+
+CONFLICTING_LINKS = (
+    "- stripe_payment_link: https://example.test/first\n"
+    "- Stripe Payment Link: https://example.test/second\n"
+)
+
+
+@pytest.fixture
+def release_catalog(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
+    monkeypatch.setattr(cli_release_core, "ROOT", tmp_path)
+    monkeypatch.setattr(cli_release_core, "STORE_PRODUCTS_JSON", tmp_path / "store_products.generated.json")
+    monkeypatch.setattr(cli_release_core, "SHIMARISU_V2_ORIGINAL", tmp_path / "SHIMARISU" / "ORIGINAL_v2.md")
+    monkeypatch.setattr(cli_release_core, "ROLLOUT_REVIEW_CSV", tmp_path / "rollout.csv")
+    monkeypatch.setattr(cli_commerce, "ARTIFACT_ROOT", tmp_path / "release_artifacts")
+    return tmp_path
+
+
+def write_catalog_app(root: Path, folder: str, item_id: str, *, extra: str = "") -> Path:
+    path = root / "01_apps" / folder / "ORIGINAL.md"
+    path.parent.mkdir(parents=True)
+    path.write_text(
+        f"# ORIGINAL\n\n- app_id: `{item_id}`\n- title: Example App\n- price: 500\n{extra}",
+        encoding="utf-8",
+    )
+    return path
+
+
+@pytest.mark.parametrize("product_id", ["target", "generated_alias"])
+def test_single_product_ignores_other_original_payment_conflict(
+    release_catalog: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], product_id: str,
+) -> None:
+    target = write_catalog_app(release_catalog, "Target", "target")
+    write_catalog_app(release_catalog, "Other", "other", extra=CONFLICTING_LINKS)
+    source_original = target.relative_to(release_catalog).as_posix()
+    cli_release_core.STORE_PRODUCTS_JSON.write_text(
+        json.dumps({"items": [{"id": "generated_alias", "source_original": source_original}]}), encoding="utf-8",
+    )
+    monkeypatch.setattr(sys, "argv", ["release_product.py", product_id])
+
+    assert release_product.main() == 0
+    assert "COMMERCE: PLAN READY" in capsys.readouterr().out
+    plan = json.loads(cli_commerce.plan_path(product_id).read_text(encoding="utf-8"))
+    assert (plan["product_id"], plan["source_original"]) == (product_id, source_original)
+
+
+def test_single_product_stops_on_its_own_payment_conflict(
+    release_catalog: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+) -> None:
+    write_catalog_app(release_catalog, "Target", "target", extra=CONFLICTING_LINKS)
+    monkeypatch.setattr(sys, "argv", ["release_product.py", "target"])
+
+    assert release_product.main() == 1
+    output = capsys.readouterr().out
+    assert "conflicting Payment Link metadata" in output
+    assert "example.test" not in output
+    assert not cli_commerce.plan_path("target").exists()
+
+
+@pytest.mark.parametrize("product_id", ["target", "SHIMARISU_v2"])
+def test_single_product_checks_duplicate_ids_before_payment_fields(
+    release_catalog: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], product_id: str,
+) -> None:
+    write_catalog_app(release_catalog, "Target", "target")
+    write_catalog_app(release_catalog, "Other", "shared", extra=CONFLICTING_LINKS)
+    write_catalog_app(release_catalog, "Duplicate", "shared")
+    if product_id == "SHIMARISU_v2":
+        shim = cli_release_core.SHIMARISU_V2_ORIGINAL
+        shim.parent.mkdir()
+        shim.write_text("# ORIGINAL\n\n- title: Shimarisu\n- price: 500\n", encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", ["release_product.py", product_id])
+
+    assert release_product.main() == 1
+    output = capsys.readouterr().out
+    assert "duplicate product id in ORIGINAL.md files: shared" in output
+    assert "01_apps/Other/ORIGINAL.md" in output
+    assert "01_apps/Duplicate/ORIGINAL.md" in output
+    assert "conflicting Payment Link metadata" not in output
+    assert not cli_commerce.plan_path(product_id).exists()
+
+
+def test_full_original_discovery_still_rejects_payment_conflicts(release_catalog: Path) -> None:
+    write_catalog_app(release_catalog, "Target", "target")
+    write_catalog_app(release_catalog, "Other", "other", extra=CONFLICTING_LINKS)
+
+    with pytest.raises(cli_release_core.SafetyStop, match=r"01_apps/Other/ORIGINAL\.md: .*conflicting Payment Link metadata"):
+        cli_release_core.discover_original_items()
