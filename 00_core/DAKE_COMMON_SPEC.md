@@ -82,6 +82,12 @@ Checkout目視は必要時のsmoke check、Store本番確認はDISTRIBUTION側�
 
 「正式出荷」は完了判定の総称として使いません。既存の `formal_release` 等の機械値はLegacy互換名として残せますが、SHIPをDISTRIBUTIONやCOMMERCEの完了で再判定しません。
 
+## 価格方針
+
+- 今後の有料単体アプリの標準価格は税込500円（買い切り）とする。
+- Packや既存商品を一括改定しない。
+- 無料配布の玄関口である `DakePDF結合`（`DAKE_PDF_Merge`）の無料配布枠は維持する。
+
 ## 変更内容に応じた確認
 
 - 通常の小修正: build、生成された配布exeの主要動作、GitHub Release。
