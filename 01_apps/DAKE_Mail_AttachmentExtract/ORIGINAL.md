@@ -103,7 +103,7 @@ PDF全ページを300dpi（標準）または600dpiで直接描画し、AI解析
 - キャッチ: メールをドロップして、添付ファイルをまとめて保存。
 - 説明: OutlookクラシックのメールやMSG・EMLから添付を一括保存。送信者名の付加、メール情報の保存、PDFの300・600dpi画像化にも対応。Windowsでローカル処理。
 - 価格: 500円
-- 画像: assets/screenshot.webp
+- 画像: https://dakeapp.com/assets/images/apps/mail-attachment-extract/screenshot-01.webp
 - ダウンロード導線: Stripe決済後にprivate R2から配布。
 - payment_status: preparing
 
@@ -112,6 +112,9 @@ PDF全ページを300dpi（標準）または600dpiで直接描画し、AI解析
 
 ## 配布・ダウンロード方針
 GitHub Releaseにリリース履歴を掲載。配布ZIPは決済後にDAKE Store経由で提供。
+- purchase_delivery_method: stripe_session_private_r2
+- purchase_delivery_ready: yes
+- delivery_object_key: desktop/dake_mail_attachmentextract/current.zip
 
 ## 免責・注意事項
 拡大で失われた情報は復元できない。600dpiでは容量やAI利用枠が増える場合がある。原本と照合し、個人情報の共有範囲を確認する。
