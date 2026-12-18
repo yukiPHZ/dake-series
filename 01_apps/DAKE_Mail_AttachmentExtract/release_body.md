@@ -1,0 +1,3 @@
+- Outlookクラシックのドロップ、MSG・EMLに対応
+- 送信者名の付加、メール情報の保存、PDFのPNG出力
+- Windows向け単独exe

@@ -1,0 +1,5 @@
+pywin32==311
+olefile==0.47
+pypdfium2==5.13.0
+Pillow==12.3.0
+PyInstaller==6.19.0
