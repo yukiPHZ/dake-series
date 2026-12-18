@@ -105,7 +105,7 @@ PDF全ページを300dpi（標準）または600dpiで直接描画し、AI解析
 - 価格: 500円
 - 画像: https://dakeapp.com/assets/images/apps/mail-attachment-extract/screenshot-01.webp
 - ダウンロード導線: Stripe決済後にprivate R2から配布。
-- payment_status: preparing
+- payment_status: stripe_ready
 
 ## 価格・販売方針
 税込500円の買い切り。販売先はDAKE Store。
@@ -138,3 +138,7 @@ README.md（DAKE_METAとRELEASE_BODYを含む）、release_body.md。公式サ�
 - Windows上で単独exeの起動、合成MSG・EMLの同時入力（起動引数）、保存、Explorer自動表示を確認。OLE登録、Shellの複数ファイル、仮想ファイルのHGLOBAL・IStream・IStorageを検証。Outlookクラシック実機テストは菊田本人が実施し、合格と報告。
 - A4相当2ページの合成PDF 1,918バイトに細線と4ptの数字を配置。補正なしでPNG合計300dpi 72,106バイト、600dpi 248,477バイト。300dpiで数字を判読でき、600dpiで交差部を拡大確認できた。実査定書やAI認識率は未検証。
 - メモリ保護のため1ページ8,500万画素超は画像化をスキップする。原本は残す。
+
+## Commerce
+
+- stripe_payment_link: https://buy.stripe.com/6oU28r0Rr9kj2uc5vz0gw1n

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T05:30:14+09:00",
+  "generated_at": "2026-12-19T06:10:58+09:00",
   "source_policy": "ORIGINAL.md is the source of truth. This file is generated and must not be edited manually.",
   "schema_version": "1.0.0",
   "do_not_edit": true,
@@ -774,8 +774,8 @@
       "support_policy": null,
       "disclaimer": "拡大で失われた情報は復元できない。600dpiでは容量やAI利用枠が増える場合がある。原本と照合し、個人情報の共有範囲を確認する。",
       "included_items": [],
-      "stripe_payment_link": null,
-      "payment_status": "preparing",
+      "stripe_payment_link": "https://buy.stripe.com/6oU28r0Rr9kj2uc5vz0gw1n",
+      "payment_status": "stripe_ready",
       "source_kind": "original",
       "is_generated": true,
       "stripe_price_id": null
