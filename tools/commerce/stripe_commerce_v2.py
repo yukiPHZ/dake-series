@@ -17,6 +17,7 @@ from typing import Any, Callable
 
 try:
     from store.stripe_release_core import (
+        REQUIRED_PRIVATE_R2_DELIVERY_PRODUCT_IDS,
         SafetyStop,
         build_release_payload,
         contains_secret_like_value,
@@ -31,6 +32,7 @@ try:
     )
 except ModuleNotFoundError:  # Imported as tools.commerce.stripe_commerce_v2.
     from tools.store.stripe_release_core import (
+        REQUIRED_PRIVATE_R2_DELIVERY_PRODUCT_IDS,
         SafetyStop,
         build_release_payload,
         contains_secret_like_value,
@@ -48,6 +50,7 @@ except ModuleNotFoundError:  # Imported as tools.commerce.stripe_commerce_v2.
 ROOT = Path(__file__).resolve().parents[2]
 ALLOWED_EXTERNAL_ORIGINALS = {Path(r"C:\Users\yukiz\devlop\SHIMARISU\ORIGINAL_v2.md").resolve()}
 ARTIFACT_ROOT = ROOT / "tools" / "reports" / "release_artifacts"
+EXISTING_PRODUCT_ONLY_IDS = REQUIRED_PRIVATE_R2_DELIVERY_PRODUCT_IDS
 JST = timezone(timedelta(hours=9))
 BUY_STRIPE_PREFIX = "https://buy.stripe.com/"
 PRODUCT_PLACEHOLDER = "__PRODUCT_ID_FROM_LIVE_PRODUCT__"
@@ -102,7 +105,9 @@ def safe_error_message(exc: BaseException) -> str:
     message = str(exc)
     if contains_secret_like_value(message):
         return "redacted secret-like value"
-    return message[:500]
+    if isinstance(exc, SafetyStop):
+        return message[:500]
+    return "external error redacted"
 
 
 def assert_artifact_safe(data: Any) -> None:
@@ -165,7 +170,14 @@ def product_mismatches(product: dict[str, Any], expected: dict[str, Any]) -> lis
     return errors
 
 
-def select_product(products: list[dict[str, Any]], product_id: str, expected: dict[str, Any]) -> tuple[dict[str, Any] | None, str]:
+def select_product(
+    products: list[dict[str, Any]],
+    product_id: str,
+    expected: dict[str, Any],
+    *,
+    allow_create: bool | None = None,
+) -> tuple[dict[str, Any] | None, str]:
+    can_create = (product_id not in EXISTING_PRODUCT_ONLY_IDS) if allow_create is None else allow_create
     matches = [
         item
         for item in products
@@ -173,6 +185,8 @@ def select_product(products: list[dict[str, Any]], product_id: str, expected: di
         and item["metadata"].get("dake_item_id") == product_id
     ]
     if not matches:
+        if not can_create:
+            raise SafetyStop("existing Stripe Product is required; Product.create is blocked for this product")
         return None, "created"
     if len(matches) > 1:
         raise SafetyStop("ambiguous Stripe Products: multiple metadata.dake_item_id matches")
@@ -180,6 +194,33 @@ def select_product(products: list[dict[str, Any]], product_id: str, expected: di
     if errors:
         raise SafetyStop("existing Stripe Product does not exactly match: " + "; ".join(errors))
     return matches[0], "reused"
+
+
+def resolve_existing_product_from_link(stripe: Any, payment_link_url: str) -> dict[str, Any]:
+    url = normalize_payment_link_value(payment_link_url)
+    if not url.startswith(BUY_STRIPE_PREFIX) or "test_" in url:
+        raise SafetyStop("current Payment Link URL is missing or non-live")
+    links = [link for link in iter_list(stripe.PaymentLink.list(active=True, limit=100)) if str(link.get("url") or "").strip() == url]
+    if len(links) != 1:
+        raise SafetyStop(f"expected exactly 1 active Payment Link for current URL, found {len(links)}")
+    link = links[0]
+    if link.get("livemode") is not True or link.get("active") is not True:
+        raise SafetyStop("current Payment Link is not active live")
+    lines = iter_list(stripe.PaymentLink.list_line_items(str(link.get("id") or ""), limit=100))
+    if len(lines) != 1:
+        raise SafetyStop("current Payment Link must have exactly 1 line item")
+    old_price_id, quantity = line_item_values(lines[0])
+    if not old_price_id or quantity != 1:
+        raise SafetyStop("current Payment Link line item is invalid")
+    old_price = object_to_dict(stripe.Price.retrieve(old_price_id))
+    prod_ref = old_price.get("product")
+    prod_id = str(prod_ref.get("id") if isinstance(prod_ref, dict) else prod_ref or "")
+    if not prod_id:
+        raise SafetyStop("current Price has no associated Product")
+    product = object_to_dict(stripe.Product.retrieve(prod_id))
+    if product.get("livemode") is not True or product.get("active") is not True:
+        raise SafetyStop("linked Stripe Product is not active live")
+    return product
 
 
 def price_mismatches(price: dict[str, Any], product_id: str, expected: dict[str, Any]) -> list[str]:
@@ -383,7 +424,14 @@ def save_state(product_id: str, state: dict[str, Any], status: str) -> None:
     write_safe_json(state_path(product_id), state)
 
 
-def execute_live(payload: dict[str, Any], *, stripe_client: Any | None = None, secret_key: str | None = None) -> dict[str, Any]:
+def execute_live(
+    payload: dict[str, Any],
+    *,
+    stripe_client: Any | None = None,
+    secret_key: str | None = None,
+    allow_product_create: bool | None = None,
+    reuse_linked_product: bool = False,
+) -> dict[str, Any]:
     errors = validate_dry_run_payload(payload)
     if errors:
         raise SafetyStop("dry-run plan is not live-ready: " + "; ".join(errors))
@@ -392,6 +440,7 @@ def execute_live(payload: dict[str, Any], *, stripe_client: Any | None = None, s
     stripe.api_key = key
 
     product_id = payload["product_id"]
+    can_create_product = (product_id not in EXISTING_PRODUCT_ONLY_IDS) if allow_product_create is None else allow_product_create
     state: dict[str, Any] = {
         "mode": "live",
         "product_id": product_id,
@@ -408,18 +457,30 @@ def execute_live(payload: dict[str, Any], *, stripe_client: Any | None = None, s
     save_state(product_id, state, "reconciling")
     step = "product"
     try:
-        product, product_action = select_product(list_products(stripe), product_id, payload["product_payload"])
-        if product is None:
-            product = create_with_idempotency(stripe.Product.create, payload["product_payload"], payload["product_idempotency_key"])
-        product_id_on_stripe = str(product.get("id") or "")
-        if not product_id_on_stripe:
-            raise SafetyStop("Stripe Product id is missing")
-        product = retrieve_and_verify(
-            stripe.Product.retrieve,
-            product_id_on_stripe,
-            lambda item: product_mismatches(item, payload["product_payload"]),
-            "Product",
-        )
+        if reuse_linked_product:
+            product = resolve_existing_product_from_link(stripe, str(payload.get("stripe_payment_link_before") or ""))
+            product_action = "reused"
+            product_id_on_stripe = str(product.get("id") or "")
+            if not product_id_on_stripe:
+                raise SafetyStop("Stripe Product id is missing")
+        else:
+            product, product_action = select_product(
+                list_products(stripe),
+                product_id,
+                payload["product_payload"],
+                allow_create=can_create_product,
+            )
+            if product is None:
+                product = create_with_idempotency(stripe.Product.create, payload["product_payload"], payload["product_idempotency_key"])
+            product_id_on_stripe = str(product.get("id") or "")
+            if not product_id_on_stripe:
+                raise SafetyStop("Stripe Product id is missing")
+            product = retrieve_and_verify(
+                stripe.Product.retrieve,
+                product_id_on_stripe,
+                lambda item: product_mismatches(item, payload["product_payload"]),
+                "Product",
+            )
         state["actions"]["product"] = product_action
         state["product_id_on_stripe"] = product_id_on_stripe
         save_state(product_id, state, "product_verified")
@@ -498,4 +559,4 @@ def execute_live(payload: dict[str, Any], *, stripe_client: Any | None = None, s
         save_state(product_id, state, "stopped")
         if isinstance(exc, SafetyStop):
             raise
-        raise SafetyStop(safe_error_message(exc)) from exc
+        raise SafetyStop(safe_error_message(exc)) from None

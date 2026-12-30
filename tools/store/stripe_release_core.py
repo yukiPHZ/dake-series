@@ -51,6 +51,13 @@ DESKTOP_PRIVATE_R2_METHOD = "stripe_session_private_r2"
 DESKTOP_DOWNLOAD_REDIRECT_URL = (
     "https://store.dakeapp.com/download/?session_id={CHECKOUT_SESSION_ID}"
 )
+REQUIRED_PRIVATE_R2_DELIVERY_PRODUCT_IDS = frozenset(
+    {
+        "dake_mansion_schedule",
+        "dake_mail_attachmentextract",
+        "dake_folder_overviewrename",
+    }
+)
 MANUAL_DELIVERY_CHECKOUT_NOTICE = (
     "本商品は自動ダウンロードではありません。"
     "決済確認後、購入時に入力されたメールアドレス宛に、"
@@ -149,6 +156,7 @@ def canonical_git_relative_path(root: Path, rel_posix: str) -> str:
                 capture_output=True,
                 text=True,
                 encoding="utf-8",
+                env={k: v for k, v in os.environ.items() if k != "STRIPE_SECRET_KEY"},
                 check=False,
             )
             if proc.returncode == 0:
@@ -302,7 +310,7 @@ def app_delivery_config(original_text: str, product_id: str) -> dict[str, Any]:
     method = metadata_line(original_text, "purchase_delivery_method")
     ready = metadata_line(original_text, "purchase_delivery_ready").lower()
     object_key = metadata_line(original_text, "delivery_object_key")
-    if not method:
+    if not method and product_id not in REQUIRED_PRIVATE_R2_DELIVERY_PRODUCT_IDS:
         return {
             "method": "",
             "ready": "not_applicable",

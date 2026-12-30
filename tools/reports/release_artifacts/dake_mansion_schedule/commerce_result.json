@@ -1,0 +1,22 @@
+{
+  "mode": "live",
+  "status": "completed",
+  "completed_at": "2026-12-30T22:21:03+09:00",
+  "product_id": "dake_mansion_schedule",
+  "title": "マンション工程表",
+  "amount": 1980,
+  "currency": "jpy",
+  "product_id_on_stripe": "prod_Uhd56gJWgVfp58",
+  "price_id": "price_1UsMoBHrsJubFuDOArUGTxsd",
+  "payment_link_id": "plink_1UsMoNHrsJubFuDOUAnWUonK",
+  "payment_link_url": "https://buy.stripe.com/bJe9ATbw56872uc1fj0gw1o",
+  "actions": {
+    "product": "reused",
+    "price": "created",
+    "payment_link": "created",
+    "original": "updated"
+  },
+  "original_verified": true,
+  "commerce_status": "READY",
+  "errors": []
+}

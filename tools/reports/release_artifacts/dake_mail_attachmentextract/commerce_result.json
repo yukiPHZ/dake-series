@@ -1,0 +1,22 @@
+{
+  "mode": "live",
+  "status": "completed",
+  "completed_at": "2026-12-30T22:21:17+09:00",
+  "product_id": "dake_mail_attachmentextract",
+  "title": "Dakeメール添付抽出",
+  "amount": 1980,
+  "currency": "jpy",
+  "product_id_on_stripe": "prod_Vpo1r5sPrrEpuz",
+  "price_id": "price_1UsMoPHrsJubFuDO4Qq7lC9S",
+  "payment_link_id": "plink_1UsMobHrsJubFuDOgu0OXQ24",
+  "payment_link_url": "https://buy.stripe.com/28E28r7fP543fgY1fj0gw1p",
+  "actions": {
+    "product": "reused",
+    "price": "created",
+    "payment_link": "created",
+    "original": "updated"
+  },
+  "original_verified": true,
+  "commerce_status": "READY",
+  "errors": []
+}

@@ -1,0 +1,19 @@
+{
+  "mode": "live",
+  "product_id": "dake_folder_overviewrename",
+  "source_original": "01_apps/DAKE_Folder_OverviewRename/ORIGINAL.md",
+  "started_at": "2026-12-30T22:21:17+09:00",
+  "status": "completed",
+  "actions": {
+    "product": "reused",
+    "price": "created",
+    "payment_link": "created",
+    "original": "updated"
+  },
+  "product_id_on_stripe": "prod_ViLKaJunuY7Tuj",
+  "price_id": "price_1UsModHrsJubFuDOd1atFf4B",
+  "payment_link_id": "plink_1UsMooHrsJubFuDO6PiEPECw",
+  "payment_link_url": "https://buy.stripe.com/cNicN52Zzcwv2ucbTX0gw1q",
+  "error": null,
+  "updated_at": "2026-12-30T22:21:31+09:00"
+}

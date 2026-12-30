@@ -217,7 +217,7 @@ Windows
 - 画像: assets/booth_thumbnail.jpg（存在: あり）
 - ダウンロード導線: Stripe決済後にprivate R2から自動ダウンロード
 - サポート方針: 既存ファイルに記載なし
-- Stripe Payment Link: https://buy.stripe.com/bJebJ143D2VV0m41fj0gw17
+- Stripe Payment Link: https://buy.stripe.com/bJe9ATbw56872uc1fj0gw1o
 - payment_status: stripe_ready
 ## 価格・販売方針
 

@@ -923,8 +923,11 @@ def test_repriced_target_apps_have_verified_r2_delivery_contract(product_id: str
     assert "delivery_object_key" not in json.dumps(link)
 
 
-@pytest.mark.parametrize("product_id", ["dake_mansion_schedule", "dake_folder_overviewrename"])
-def test_missing_r2_delivery_fields_omit_redirect_and_method(product_id: str) -> None:
+@pytest.mark.parametrize(
+    "product_id",
+    ["dake_mansion_schedule", "dake_mail_attachmentextract", "dake_folder_overviewrename"],
+)
+def test_required_r2_delivery_targets_stop_when_delivery_fields_missing(product_id: str) -> None:
     result = build_app_release(
         {
             "product_id": product_id,
@@ -941,10 +944,53 @@ def test_missing_r2_delivery_fields_omit_redirect_and_method(product_id: str) ->
             },
         }
     )
-    assert result["purchase_delivery_method"] == ""
-    assert result["purchase_delivery_ready"] == "not_applicable"
-    assert "after_completion" not in result["payment_link_payload"]
-    assert "purchase_delivery_method" not in result["payment_link_payload"]["metadata"]
+    assert result["ready_for_live_execution"] == "no"
+    assert result["purchase_delivery_ready"] == "no"
+    assert result["errors"]
+    assert cli_release_core.validate_dry_run_payload(result)
+
+
+@pytest.mark.parametrize(
+    ("product_id", "amount"),
+    [
+        ("dake_mansion_schedule", 1980),
+        ("dake_mail_attachmentextract", 1980),
+        ("dake_folder_overviewrename", 980),
+    ],
+)
+def test_required_targets_never_create_product_when_missing(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    product_id: str,
+    amount: int,
+) -> None:
+    data = build_app_release(
+        {
+            "product_id": product_id,
+            "product_type": "app",
+            "source_original": f"01_apps/{product_id}/ORIGINAL.md",
+            "original_text": (
+                f"- app_id: {product_id}\n"
+                f"- price: {amount}円\n"
+                "- purchase_delivery_method: stripe_session_private_r2\n"
+                "- purchase_delivery_ready: yes\n"
+                f"- delivery_object_key: desktop/{product_id}/current.zip\n"
+            ),
+            "item": {
+                "title": product_id,
+                "description": "Existing product only target.",
+                "price": amount,
+                "currency": "JPY",
+                "payment_status": "stripe_ready",
+                "stripe_payment_link": "https://buy.stripe.com/existing",
+            },
+        }
+    )
+    fake = FakeStripe()
+    prepare_root(monkeypatch, tmp_path, data)
+    with pytest.raises(commerce.SafetyStop, match="Product.create is blocked"):
+        commerce.execute_live(data, stripe_client=fake, secret_key="rk_live_fixture_1234567890")
+    assert "Product.create" not in fake.api_calls
 
 
 def test_repricing_changes_payment_link_idempotency_key_while_retry_reuses_it(
@@ -982,6 +1028,7 @@ def test_repricing_changes_payment_link_idempotency_key_while_retry_reuses_it(
     assert plan_1980_a["payment_link_idempotency_key"] == plan_1980_b["payment_link_idempotency_key"]
 
     fake = FakeStripe()
+    add_product(fake, plan_500, "prod_mail_attachmentextract")
     prepare_root(monkeypatch, tmp_path, plan_500)
     res_500 = commerce.execute_live(plan_500, stripe_client=fake, secret_key="sk_live_fixture_1234567890")
     link_key_500 = fake.idempotency_keys[-1]

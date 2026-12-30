@@ -106,7 +106,6 @@ PDF全ページを300dpi（標準）または600dpiで直接描画し、AI解析
 - 画像: https://dakeapp.com/assets/images/apps/mail-attachment-extract/screenshot-01.webp
 - ダウンロード導線: Stripe決済後にprivate R2から配布。
 - payment_status: stripe_ready
-
 ## 価格・販売方針
 税込1,980円の買い切り（2026-12-30改定予定／発売時2026-12-19は税込500円）。販売先はDAKE Store。
 
@@ -141,4 +140,4 @@ README.md（DAKE_METAとRELEASE_BODYを含む）、release_body.md。公式サ�
 
 ## Commerce
 
-- stripe_payment_link: https://buy.stripe.com/6oU28r0Rr9kj2uc5vz0gw1n
+- stripe_payment_link: https://buy.stripe.com/28E28r7fP543fgY1fj0gw1p

@@ -124,7 +124,7 @@ Store生成物は手編集しない。
 - 画像: assets/booth_thumbnail.jpg
 - ダウンロード導線: Stripe Checkout Session検証後にprivate R2から自動ダウンロード
 - サポート方針: `DAKE_STORE_OPERATION_RULE.md` に準拠
-- Stripe Payment Link: https://buy.stripe.com/fZudR98jT1RR5Go3nr0gw1k
+- Stripe Payment Link: https://buy.stripe.com/cNicN52Zzcwv2ucbTX0gw1q
 - payment_status: stripe_ready
 - purchase_delivery_method: stripe_session_private_r2
 - purchase_delivery_ready: yes

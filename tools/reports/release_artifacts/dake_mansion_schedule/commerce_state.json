@@ -1,0 +1,19 @@
+{
+  "mode": "live",
+  "product_id": "dake_mansion_schedule",
+  "source_original": "01_apps/DAKE_Mansion_Schedule/ORIGINAL.md",
+  "started_at": "2026-12-30T22:20:49+09:00",
+  "status": "completed",
+  "actions": {
+    "product": "reused",
+    "price": "created",
+    "payment_link": "created",
+    "original": "updated"
+  },
+  "product_id_on_stripe": "prod_Uhd56gJWgVfp58",
+  "price_id": "price_1UsMoBHrsJubFuDOArUGTxsd",
+  "payment_link_id": "plink_1UsMoNHrsJubFuDOUAnWUonK",
+  "payment_link_url": "https://buy.stripe.com/bJe9ATbw56872uc1fj0gw1o",
+  "error": null,
+  "updated_at": "2026-12-30T22:21:03+09:00"
+}

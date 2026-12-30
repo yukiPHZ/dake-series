@@ -1,0 +1,24 @@
+{
+  "mode": "dry-run",
+  "created_at": "2026-12-30T22:20:42+09:00",
+  "product_id": "dake_mansion_schedule",
+  "source_original": "01_apps/DAKE_Mansion_Schedule/ORIGINAL.md",
+  "title": "マンション工程表",
+  "amount": 1980,
+  "currency": "jpy",
+  "ready": true,
+  "secret_read": "no",
+  "live_api_called": "no",
+  "operations": {
+    "product": "create_if_missing_else_reuse_exact",
+    "price": "create_if_no_exact_match_else_reuse_exact",
+    "payment_link": "create_if_no_exact_match_else_reuse_exact",
+    "original": "update_only_after_verified_read_back"
+  },
+  "idempotency_keys": {
+    "product": "dake-release-product-v1-dake_mansion_schedule-349ed44d853b",
+    "price": "dake-release-price-v1-dake_mansion_schedule-f5177e30cdab",
+    "payment_link": "dake-release-link-v1-dake_mansion_schedule-298e35dbb321"
+  },
+  "errors": []
+}

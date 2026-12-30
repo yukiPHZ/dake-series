@@ -1,0 +1,19 @@
+{
+  "mode": "live",
+  "product_id": "dake_mail_attachmentextract",
+  "source_original": "01_apps/DAKE_Mail_AttachmentExtract/ORIGINAL.md",
+  "started_at": "2026-12-30T22:21:03+09:00",
+  "status": "completed",
+  "actions": {
+    "product": "reused",
+    "price": "created",
+    "payment_link": "created",
+    "original": "updated"
+  },
+  "product_id_on_stripe": "prod_Vpo1r5sPrrEpuz",
+  "price_id": "price_1UsMoPHrsJubFuDO4Qq7lC9S",
+  "payment_link_id": "plink_1UsMobHrsJubFuDOgu0OXQ24",
+  "payment_link_url": "https://buy.stripe.com/28E28r7fP543fgY1fj0gw1p",
+  "error": null,
+  "updated_at": "2026-12-30T22:21:17+09:00"
+}
