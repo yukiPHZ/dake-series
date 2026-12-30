@@ -503,13 +503,37 @@ def test_dry_run_reads_no_secret_and_calls_no_api(monkeypatch: pytest.MonkeyPatc
     assert fake.api_calls == []
 
 
-def test_test_key_is_rejected_before_api(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+@pytest.mark.parametrize(("key", "error"), [
+    ("sk_test_fixture_1234567890", "test mode"),
+    ("rk_test_fixture_1234567890", "test mode"),
+    ("pk_live_fixture_1234567890", "valid"),
+    ("rk_live_", "valid"),
+    ("rk_live_bad key", "valid"),
+    ("", "not set"),
+])
+def test_invalid_live_key_is_rejected_before_api(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, key: str, error: str) -> None:
     data = payload()
     fake = FakeStripe()
     prepare_root(monkeypatch, tmp_path, data)
-    with pytest.raises(commerce.SafetyStop, match="test mode"):
-        commerce.execute_live(data, stripe_client=fake, secret_key="sk_test_fixture_1234567890")
+    with pytest.raises(commerce.SafetyStop, match=error):
+        commerce.execute_live(data, stripe_client=fake, secret_key=key)
     assert fake.api_calls == []
+
+
+def test_restricted_key_from_environment_runs_catalog_only(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    data = payload()
+    fake = FakeStripe()
+    prepare_root(monkeypatch, tmp_path, data)
+    key = "rk_live_" + "fixture_1234567890"
+    monkeypatch.setenv("STRIPE_SECRET_KEY", key)
+    with pytest.raises(commerce.SafetyStop, match="sk_live_"):
+        commerce.validate_live_secret_key()
+    result = commerce.execute_live(data, stripe_client=fake)
+    assert fake.api_key == key
+    assert result["commerce_status"] == "READY"
+    assert {call.split(".")[0] for call in fake.api_calls} == {"Product", "Price", "PaymentLink"}
+    rerun = commerce.execute_live(data, stripe_client=fake)
+    assert rerun["actions"] == {"product": "reused", "price": "reused", "payment_link": "reused", "original": "unchanged"}
 
 
 def test_product_none_creates_all_and_updates_only_on_success(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -701,11 +725,12 @@ def test_no_checkout_or_production_review_is_needed_and_no_other_layer_runs(monk
     assert not any(name in json.dumps(result) for name in ("SHIP", "BOOTH", "Cloudflare", "Buffer", "production_review", "checkout_review"))
 
 
-def test_secret_like_error_is_redacted_from_state(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+@pytest.mark.parametrize("prefix", ["sk_live_", "rk_live_", "rk_test_"])
+def test_secret_like_error_is_redacted_from_state(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, prefix: str) -> None:
     data = payload()
     fake = FakeStripe()
     prepare_root(monkeypatch, tmp_path, data)
-    secret = "sk_live_" + "1234567890abcdef"
+    secret = prefix + "fixture_1234567890abcdef"
     fake.Product.list = lambda **_: (_ for _ in ()).throw(RuntimeError(secret))  # type: ignore[method-assign]
     with pytest.raises(commerce.SafetyStop):
         commerce.execute_live(data, stripe_client=fake, secret_key="sk_live_fixture_1234567890")
@@ -855,3 +880,136 @@ def test_full_original_discovery_still_rejects_payment_conflicts(release_catalog
 
     with pytest.raises(cli_release_core.SafetyStop, match=r"01_apps/Other/ORIGINAL\.md: .*conflicting Payment Link metadata"):
         cli_release_core.discover_original_items()
+
+
+def test_discover_originals_ignores_nested_build_copies_but_keeps_duplicate_check(release_catalog: Path) -> None:
+    write_catalog_app(release_catalog, "AppA", "app_a")
+    nested = release_catalog / "01_apps" / "AppA" / "build" / "ship-series" / "01_apps" / "AppA" / "ORIGINAL.md"
+    nested.parent.mkdir(parents=True)
+    nested.write_text("# ORIGINAL\n\n- app_id: `app_a`\n- title: Nested Copy\n- price: 500\n", encoding="utf-8")
+
+    sources = cli_release_core.discover_original_sources()
+    assert list(sources.keys()) == ["app_a"]
+    assert sources["app_a"].label == "01_apps/AppA/ORIGINAL.md"
+
+    write_catalog_app(release_catalog, "AppA_Copy", "app_a")
+    with pytest.raises(cli_release_core.SafetyStop, match="duplicate product id in ORIGINAL.md files: app_a"):
+        cli_release_core.discover_original_sources()
+
+
+@pytest.mark.parametrize(
+    ("product_id", "expected_price"),
+    [
+        ("dake_mansion_schedule", 1980),
+        ("dake_mail_attachmentextract", 1980),
+        ("dake_folder_overviewrename", 980),
+    ],
+)
+def test_repriced_target_apps_have_verified_r2_delivery_contract(product_id: str, expected_price: int) -> None:
+    result = cli_release_core.build_release_payload(product_id)
+    assert result["errors"] == []
+    assert result["ready_for_live_execution"] == "yes"
+    assert result["price"] == expected_price
+    assert result["purchase_delivery_method"] == "stripe_session_private_r2"
+    assert result["purchase_delivery_ready"] == "yes"
+    assert result["delivery_object_key"] == f"desktop/{product_id}/current.zip"
+    link = result["payment_link_payload"]
+    assert link["after_completion"] == {
+        "type": "redirect",
+        "redirect": {"url": DESKTOP_DOWNLOAD_REDIRECT_URL},
+    }
+    assert link["metadata"]["dake_item_id"] == product_id
+    assert link["metadata"]["purchase_delivery_method"] == "stripe_session_private_r2"
+    assert "delivery_object_key" not in json.dumps(link)
+
+
+@pytest.mark.parametrize("product_id", ["dake_mansion_schedule", "dake_folder_overviewrename"])
+def test_missing_r2_delivery_fields_omit_redirect_and_method(product_id: str) -> None:
+    result = build_app_release(
+        {
+            "product_id": product_id,
+            "product_type": "app",
+            "source_original": f"01_apps/{product_id}/ORIGINAL.md",
+            "original_text": f"# ORIGINAL\n\n- app_id: {product_id}\n- price: 1980円\n",
+            "item": {
+                "title": product_id,
+                "description": "Fixture without delivery metadata.",
+                "price": 1980,
+                "currency": "JPY",
+                "payment_status": "stripe_ready",
+                "stripe_payment_link": "https://buy.stripe.com/existing",
+            },
+        }
+    )
+    assert result["purchase_delivery_method"] == ""
+    assert result["purchase_delivery_ready"] == "not_applicable"
+    assert "after_completion" not in result["payment_link_payload"]
+    assert "purchase_delivery_method" not in result["payment_link_payload"]["metadata"]
+
+
+def test_repricing_changes_payment_link_idempotency_key_while_retry_reuses_it(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    def make_app_plan(amount: int) -> dict[str, Any]:
+        return build_app_release(
+            {
+                "product_id": "dake_mail_attachmentextract",
+                "product_type": "app",
+                "source_original": "01_apps/DAKE_Mail_AttachmentExtract/ORIGINAL.md",
+                "original_text": (
+                    "- purchase_delivery_method: stripe_session_private_r2\n"
+                    "- purchase_delivery_ready: yes\n"
+                    "- delivery_object_key: desktop/dake_mail_attachmentextract/current.zip\n"
+                ),
+                "item": {
+                    "title": "Dakeメール添付抽出",
+                    "description": "添付抽出",
+                    "price": amount,
+                    "currency": "JPY",
+                    "payment_status": "stripe_ready",
+                    "stripe_payment_link": "https://buy.stripe.com/old_link",
+                },
+            }
+        )
+
+    plan_500 = make_app_plan(500)
+    plan_1980_a = make_app_plan(1980)
+    plan_1980_b = make_app_plan(1980)
+    assert plan_500["price_idempotency_key"] != plan_1980_a["price_idempotency_key"]
+    assert plan_500["payment_link_idempotency_key"] != plan_1980_a["payment_link_idempotency_key"]
+    assert plan_1980_a["price_idempotency_key"] == plan_1980_b["price_idempotency_key"]
+    assert plan_1980_a["payment_link_idempotency_key"] == plan_1980_b["payment_link_idempotency_key"]
+
+    fake = FakeStripe()
+    prepare_root(monkeypatch, tmp_path, plan_500)
+    res_500 = commerce.execute_live(plan_500, stripe_client=fake, secret_key="sk_live_fixture_1234567890")
+    link_key_500 = fake.idempotency_keys[-1]
+
+    plan_1980_a["stripe_payment_link_before"] = res_500["payment_link_url"]
+    res_1980 = commerce.execute_live(plan_1980_a, stripe_client=fake, secret_key="sk_live_fixture_1234567890")
+    link_key_1980 = fake.idempotency_keys[-1]
+    assert res_500["product_id_on_stripe"] == res_1980["product_id_on_stripe"]
+    assert res_500["price_id"] != res_1980["price_id"]
+    assert res_500["payment_link_id"] != res_1980["payment_link_id"]
+    assert link_key_500 != link_key_1980
+
+    # Retrying identical payload + price_id reuses the exact same Payment Link idempotency key.
+    expected_link = {
+        **plan_1980_a["payment_link_payload"],
+        "line_items": [{"price": res_1980["price_id"], "quantity": 1}],
+    }
+    retry_key = cli_release_core.idempotency_key(
+        "link",
+        "dake_mail_attachmentextract",
+        cli_release_core.sha256_payload(expected_link),
+    )
+    assert link_key_1980 == retry_key
+
+
+def test_store_generated_uses_canonical_git_tracked_casing() -> None:
+    data = json.loads((ROOT / "tools" / "generated" / "store_products.generated.json").read_text(encoding="utf-8"))
+    by_id = {item["id"]: item for item in data["items"]}
+    assert by_id["dake_screenshot_print"]["source_original"] == "01_apps/Dake_Screenshot_Print/ORIGINAL.md"
+    assert by_id["dake_work_calendar"]["source_original"] == "01_apps/Dake_Work_Calendar/ORIGINAL.md"
+    assert len(data["items"]) == 50

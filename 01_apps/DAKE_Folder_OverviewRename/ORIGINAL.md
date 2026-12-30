@@ -11,7 +11,7 @@
 - version: 1.0.0
 - target_platform: Windows 10/11 デスクトップ
 - status: available
-- price: 500円
+- price: 980円
 - distribution: Store / BOOTH / dakeapp.com（GitHub Releaseはタグ・履歴のみ）
 
 ## 目的・対象ユーザー
@@ -98,7 +98,7 @@ Store生成物は手編集しない。
 
 ## booth_product生成用情報
 - 商品名: Dake名前フォルダ中身見ながら変更
-- 価格案: 500円
+- 価格案（旧BOOTH記録・未出品）: 500円
 - 商品紹介文: フォルダを一つずつ開かず、PDFや画像の中身を見ながらフォルダ名をまとめて整理できるWindows向け単機能アプリです。
 - タグ:
   - フォルダ
@@ -120,12 +120,15 @@ Store生成物は手編集しない。
 - 商品名: Dake名前フォルダ中身見ながら変更
 - キャッチ: フォルダを一つずつ開かず、PDFや画像の中身を見ながら名前をまとめて整理できるWindows向けアプリです。
 - 説明: デスクトップ等に溜まったフォルダを一つずつ開く手間を省き、PDF先頭ページや画像の中身を見ながら一括でフォルダ名を変更できます。ファイル自体は一切変更せず、検証付きUndoにも対応しています。
-- 価格: 500円
+- 価格: 980円
 - 画像: assets/booth_thumbnail.jpg
 - ダウンロード導線: Stripe Checkout Session検証後にprivate R2から自動ダウンロード
 - サポート方針: `DAKE_STORE_OPERATION_RULE.md` に準拠
 - Stripe Payment Link: https://buy.stripe.com/fZudR98jT1RR5Go3nr0gw1k
-- Store販売状態: stripe_ready
+- payment_status: stripe_ready
+- purchase_delivery_method: stripe_session_private_r2
+- purchase_delivery_ready: yes
+- delivery_object_key: desktop/dake_folder_overviewrename/current.zip
 
 ## 免責・注意事項
 - 【注意事項】

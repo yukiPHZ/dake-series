@@ -15,22 +15,22 @@
 
 ## 参照したORIGINAL
 
-- discovered: 57
+- discovered: 61
 
 ## 生成対象件数
 
-- generated_at: 2026-11-27T18:12:12+09:00
-- items: 47
+- generated_at: 2026-12-30T10:19:59+09:00
+- items: 50
 
 ## type別件数
 
-- app: 44
+- app: 47
 - pack: 2
 - shimarisu_pack: 1
 
 ## skipped件数
 
-- skipped: 10
+- skipped: 11
 
 | source_original | reason |
 |---|---|
@@ -44,22 +44,22 @@
 | `01_apps/DAKE_PDF_Merge_Mini/ORIGINAL.md` | status=discontinued |
 | `01_apps/DAKE_Video_Shorts_Cut/ORIGINAL.md` | status=discontinued |
 | `04_packs/DAKE_Pack_Memo/ORIGINAL.md` | status=discontinued |
+| `C:/Users/yukiz/devlop/SHIMARISU/ORIGINAL.md` | status=discontinued |
 
 ## payment_status別件数
 
-- stripe_ready: 45
-- booth_only: 1
-- preparing: 1
+- stripe_ready: 50
+- booth_only: 0
+- preparing: 0
 - free_download: 0
 - not_for_sale: 0
 
 ## 主な未確定項目
 
-- download_url: 45
-- store_url: 44
-- support_policy: 43
-- stripe_price_id: 47
-- stripe_payment_link: 2
+- download_url: 50
+- store_url: 46
+- support_policy: 38
+- stripe_price_id: 50
 
 ## SHIMARISU Pack参照結果
 

@@ -46,7 +46,7 @@ def site_pages(site_root: Path) -> dict[str, str]:
 
 def source_by_slug(site_root: Path) -> dict[str, Any]:
     mapping: dict[str, Any] = {}
-    for app_dir in sorted(path for path in APPS_DIR.iterdir() if path.is_dir() and path.name.startswith("DAKE_")):
+    for app_dir in sorted(path for path in APPS_DIR.iterdir() if path.is_dir() and path.name.lower().startswith("dake_")):
         source = read_app_source(app_dir, ROOT)
         if source.meta:
             slug = app_url_for(app_dir, source.meta, site_root).rstrip("/").split("/")[-1]

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -126,9 +127,37 @@ def generated_store_items(root: Path) -> dict[str, dict[str, Any]]:
     }
 
 
+_GIT_TRACKED_CACHE: dict[Path, dict[str, str]] = {}
+
+
+def canonical_git_relative_path(root: Path, rel_posix: str) -> str:
+    resolved_root = root.resolve()
+    mapping = _GIT_TRACKED_CACHE.get(resolved_root)
+    if mapping is None:
+        mapping = {}
+        try:
+            proc = subprocess.run(
+                ["git", "-C", str(resolved_root), "ls-files", "01_apps", "04_packs"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+            )
+            if proc.returncode == 0:
+                for line in proc.stdout.splitlines():
+                    item = line.strip()
+                    if item:
+                        mapping[item.lower()] = item
+        except OSError:
+            mapping = {}
+        _GIT_TRACKED_CACHE[resolved_root] = mapping
+    return mapping.get(rel_posix.lower(), rel_posix)
+
+
 def source_label(path: Path, root: Path) -> str:
     try:
-        return path.relative_to(root).as_posix()
+        rel = path.resolve().relative_to(root.resolve()).as_posix()
+        return canonical_git_relative_path(root, rel)
     except ValueError:
         return path.as_posix()
 
@@ -267,7 +296,7 @@ def read_product_source(product_dir: Path, root: Path | None = None) -> AppSourc
 
 
 def app_dirs(apps_dir: Path) -> list[Path]:
-    return sorted(path for path in apps_dir.iterdir() if path.is_dir() and path.name.startswith("DAKE_"))
+    return sorted(path for path in apps_dir.iterdir() if path.is_dir() and path.name.lower().startswith("dake_"))
 
 
 def pack_dirs(packs_dir: Path) -> list[Path]:

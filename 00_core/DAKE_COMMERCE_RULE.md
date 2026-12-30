@@ -28,7 +28,8 @@ python tools\release_product.py <product_id> --apply-live
 ## Safety invariants
 
 - dry-runをデフォルトにし、dry-runでは `STRIPE_SECRET_KEY` を読まず、Stripe APIを呼ばない。
-- liveは `sk_live_` だけを受け付け、test keyや不明な形式を拒否する。
+- 通常Commerceのliveは本番の制限付きキー `rk_live_` を推奨し、既存の `sk_live_` とも互換。test keyや不明な形式は拒否する。他のLegacy入口に制限付きキー対応は広げない。
+- 商品登録用キーは商品・価格・決済リンクの作成と照合に必要な権限に限り、納品用キーと分ける。キーは安全な保管先から実行時に渡し、チャット・コマンド本文・履歴には貼らない。
 - Secretらしい値をrepo、JSON、Markdown、HTML、JavaScript、CLI出力へ保存・表示しない。
 - Product、Price、Payment Linkのcreateには安定したidempotency keyを使う。
 - `metadata.dake_item_id`、商品固有metadata、Product / Price / Payment Linkの対応を照合する。

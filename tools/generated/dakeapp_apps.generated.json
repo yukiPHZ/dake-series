@@ -2,7 +2,7 @@
   "schema": "dakeapp.apps.v1",
   "do_not_edit": true,
   "source_policy": "ORIGINAL.md is the source of truth. README.md and DAKE_META are derived views. Generated JSON must not be edited manually.",
-  "generated_at": "2026-12-19T05:29:08+09:00",
+  "generated_at": "2026-12-30T10:20:46+09:00",
   "apps": [
     {
       "slug": "advanced-timer",
@@ -247,6 +247,25 @@
       "social_release_path": "release_artifacts/social_release.json",
       "source_kind": "original",
       "source_original": "01_apps/DAKE_Image_HEICtoJPG/ORIGINAL.md",
+      "source_readme": "",
+      "original_missing": false,
+      "meta_derivative_mismatch": []
+    },
+    {
+      "slug": "image-batch-pdf",
+      "app_key": "DAKE_Image_BatchPDF",
+      "folder_name": "DAKE_Image_BatchPDF",
+      "display_name": "画像まとめPDF",
+      "detail_url": "https://dakeapp.com/apps/image-batch-pdf/",
+      "release_url": "https://store.dakeapp.com/product/?id=DAKE_Image_BatchPDF",
+      "screenshot_path": "../../assets/images/apps/image-batch-pdf/screenshot-01.webp",
+      "demo_video_path": "release_artifacts/demo.mp4",
+      "demo_video_url": "",
+      "video_cloudinary_url": "",
+      "video_r2_url": "",
+      "social_release_path": "release_artifacts/social_release.json",
+      "source_kind": "original",
+      "source_original": "01_apps/DAKE_Image_BatchPDF/ORIGINAL.md",
       "source_readme": "",
       "original_missing": false,
       "meta_derivative_mismatch": []
@@ -892,7 +911,7 @@
       "video_r2_url": "",
       "social_release_path": "release_artifacts/social_release.json",
       "source_kind": "original",
-      "source_original": "01_apps/DAKE_Screenshot_Print/ORIGINAL.md",
+      "source_original": "01_apps/Dake_Screenshot_Print/ORIGINAL.md",
       "source_readme": "",
       "original_missing": false,
       "meta_derivative_mismatch": []
@@ -968,7 +987,7 @@
       "video_r2_url": "",
       "social_release_path": "release_artifacts/social_release.json",
       "source_kind": "original",
-      "source_original": "01_apps/DAKE_Work_Calendar/ORIGINAL.md",
+      "source_original": "01_apps/Dake_Work_Calendar/ORIGINAL.md",
       "source_readme": "",
       "original_missing": false,
       "meta_derivative_mismatch": []

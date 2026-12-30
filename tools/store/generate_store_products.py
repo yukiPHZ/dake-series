@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -45,9 +46,37 @@ def read_text(path: Path) -> str:
     return path.read_text(encoding="utf-8")
 
 
+_GIT_TRACKED_CACHE: dict[Path, dict[str, str]] = {}
+
+
+def canonical_git_relative_path(root: Path, rel_posix: str) -> str:
+    resolved_root = root.resolve()
+    mapping = _GIT_TRACKED_CACHE.get(resolved_root)
+    if mapping is None:
+        mapping = {}
+        try:
+            proc = subprocess.run(
+                ["git", "-C", str(resolved_root), "ls-files", "01_apps", "04_packs"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+            )
+            if proc.returncode == 0:
+                for line in proc.stdout.splitlines():
+                    item = line.strip()
+                    if item:
+                        mapping[item.lower()] = item
+        except OSError:
+            mapping = {}
+        _GIT_TRACKED_CACHE[resolved_root] = mapping
+    return mapping.get(rel_posix.lower(), rel_posix)
+
+
 def source_label(path: Path, source_repo: str) -> str:
     if source_repo == "DAKE_series":
-        return path.relative_to(ROOT).as_posix()
+        rel = path.resolve().relative_to(ROOT.resolve()).as_posix()
+        return canonical_git_relative_path(ROOT, rel)
     return path.as_posix()
 
 

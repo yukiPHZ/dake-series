@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -44,7 +45,7 @@ PAYMENT_LINK_METADATA_KEYS = (
 STORE_PRODUCT_BASE_URL = "https://store.dakeapp.com/product/"
 PACK_TAX_CODE_CANDIDATE = "txcd_10202003"
 JST = timezone(timedelta(hours=9))
-SECRET_PATTERN = re.compile(r"sk_(?:test|live)_[A-Za-z0-9]{16,}|whsec_[A-Za-z0-9]{16,}")
+SECRET_PATTERN = re.compile(r"(?:sk|rk)_(?:test|live)_[A-Za-z0-9_]{16,}|whsec_[A-Za-z0-9]{16,}")
 CHECKOUT_NOTICE_MAX_LENGTH = 1200
 DESKTOP_PRIVATE_R2_METHOD = "stripe_session_private_r2"
 DESKTOP_DOWNLOAD_REDIRECT_URL = (
@@ -134,9 +135,37 @@ def contains_secret_like_value(value: Any) -> bool:
     return bool(SECRET_PATTERN.search(canonical_json(value)))
 
 
+_GIT_TRACKED_CACHE: dict[Path, dict[str, str]] = {}
+
+
+def canonical_git_relative_path(root: Path, rel_posix: str) -> str:
+    resolved_root = root.resolve()
+    mapping = _GIT_TRACKED_CACHE.get(resolved_root)
+    if mapping is None:
+        mapping = {}
+        try:
+            proc = subprocess.run(
+                ["git", "-C", str(resolved_root), "ls-files", "01_apps", "04_packs"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+            )
+            if proc.returncode == 0:
+                for line in proc.stdout.splitlines():
+                    item = line.strip()
+                    if item:
+                        mapping[item.lower()] = item
+        except OSError:
+            mapping = {}
+        _GIT_TRACKED_CACHE[resolved_root] = mapping
+    return mapping.get(rel_posix.lower(), rel_posix)
+
+
 def relative_to_root(path: Path) -> str:
     try:
-        return path.resolve().relative_to(ROOT).as_posix()
+        rel = path.resolve().relative_to(ROOT.resolve()).as_posix()
+        return canonical_git_relative_path(ROOT, rel)
     except ValueError:
         return str(path)
 
@@ -208,7 +237,7 @@ def first_url_after(text: str, label: str) -> str:
 
 
 def parse_price_from_text(text: str) -> int | None:
-    for label in ["price", "萓｡譬ｼ"]:
+    for label in ["price", "価格"]:
         pattern = re.compile(rf"{re.escape(label)}\s*[:：]\s*([0-9][0-9,]*)")
         match = pattern.search(text)
         if match:
@@ -305,7 +334,7 @@ def app_delivery_config(original_text: str, product_id: str) -> dict[str, Any]:
 
 
 def discover_originals() -> list[Path]:
-    paths = list((ROOT / "01_apps").glob("**/ORIGINAL.md")) + list((ROOT / "04_packs").glob("**/ORIGINAL.md"))
+    paths = sorted((ROOT / "01_apps").glob("*/ORIGINAL.md")) + sorted((ROOT / "04_packs").glob("*/ORIGINAL.md"))
     if SHIMARISU_V2_ORIGINAL.exists():
         paths.append(SHIMARISU_V2_ORIGINAL)
     return paths
@@ -597,12 +626,18 @@ def finalize_payload_hashes(product_id: str, data: dict[str, Any]) -> None:
     product_hash = sha256_payload(data["product_payload"])
     price_hash = sha256_payload(data["price_payload"])
     link_hash = sha256_payload(data["payment_link_payload"])
+    link_key_hash = sha256_payload(
+        {
+            "price_payload_sha256": price_hash,
+            "payment_link_payload_sha256": link_hash,
+        }
+    )
     data["product_payload_sha256"] = product_hash
     data["price_payload_sha256"] = price_hash
     data["payment_link_payload_sha256"] = link_hash
     data["product_idempotency_key"] = idempotency_key("product", product_id, product_hash)
     data["price_idempotency_key"] = idempotency_key("price", product_id, price_hash)
-    data["payment_link_idempotency_key"] = idempotency_key("link", product_id, link_hash)
+    data["payment_link_idempotency_key"] = idempotency_key("link", product_id, link_key_hash)
 
 
 def build_pack_release(context: dict[str, Any]) -> dict[str, Any]:
@@ -1021,14 +1056,16 @@ def validate_live_confirmation(args: Any, payload: dict[str, Any]) -> None:
         raise SafetyStop(f'--confirmation-text must be "{expected}"')
 
 
-def validate_live_secret_key() -> str:
-    value = os.environ.get("STRIPE_SECRET_KEY", "").strip()
+def validate_live_secret_key(secret_key: str | None = None, *, allow_restricted: bool = False) -> str:
+    value = (os.environ.get("STRIPE_SECRET_KEY", "") if secret_key is None else secret_key).strip()
     if not value:
         raise SafetyStop("STRIPE_SECRET_KEY is not set")
-    if value.startswith("sk_test_"):
+    if value.startswith(("sk_test_", "rk_test_")):
         raise SafetyStop("Refusing to run: test mode secret keys are not allowed for live execution")
-    if not value.startswith("sk_live_"):
-        raise SafetyStop("Refusing to run: STRIPE_SECRET_KEY must start with sk_live_")
+    prefixes = r"(?:sk|rk)" if allow_restricted else r"sk"
+    if not re.fullmatch(prefixes + r"_live_[A-Za-z0-9_]+", value):
+        expected = "sk_live_ or rk_live_" if allow_restricted else "sk_live_"
+        raise SafetyStop(f"Refusing to run: STRIPE_SECRET_KEY must be a valid {expected} key")
     return value
 
 

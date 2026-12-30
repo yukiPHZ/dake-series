@@ -21,7 +21,9 @@ try:
         build_release_payload,
         contains_secret_like_value,
         create_with_idempotency,
+        idempotency_key,
         object_to_dict,
+        sha256_payload,
         validate_dry_run_payload,
         validate_live_secret_key,
         write_json_atomic,
@@ -33,7 +35,9 @@ except ModuleNotFoundError:  # Imported as tools.commerce.stripe_commerce_v2.
         build_release_payload,
         contains_secret_like_value,
         create_with_idempotency,
+        idempotency_key,
         object_to_dict,
+        sha256_payload,
         validate_dry_run_payload,
         validate_live_secret_key,
         write_json_atomic,
@@ -383,11 +387,7 @@ def execute_live(payload: dict[str, Any], *, stripe_client: Any | None = None, s
     errors = validate_dry_run_payload(payload)
     if errors:
         raise SafetyStop("dry-run plan is not live-ready: " + "; ".join(errors))
-    key = validate_live_secret_key() if secret_key is None else secret_key.strip()
-    if key.startswith("sk_test_"):
-        raise SafetyStop("Refusing to run: test mode secret keys are not allowed for live execution")
-    if not key.startswith("sk_live_"):
-        raise SafetyStop("Refusing to run: STRIPE_SECRET_KEY must start with sk_live_")
+    key = validate_live_secret_key(secret_key, allow_restricted=True)
     stripe = stripe_client or import_stripe_module()
     stripe.api_key = key
 
@@ -446,9 +446,10 @@ def execute_live(payload: dict[str, Any], *, stripe_client: Any | None = None, s
         step = "payment_link"
         expected_link = copy.deepcopy(payload["payment_link_payload"])
         expected_link["line_items"] = [{**line, "price": price_id} for line in expected_link.get("line_items", [])]
+        live_link_idempotency_key = idempotency_key("link", product_id, sha256_payload(expected_link))
         link, link_action = select_payment_link(list_payment_links(stripe), price_id, expected_link)
         if link is None:
-            link = create_with_idempotency(stripe.PaymentLink.create, expected_link, payload["payment_link_idempotency_key"])
+            link = create_with_idempotency(stripe.PaymentLink.create, expected_link, live_link_idempotency_key)
         link_id = str(link.get("id") or "")
         if not link_id:
             raise SafetyStop("Stripe Payment Link id is missing")

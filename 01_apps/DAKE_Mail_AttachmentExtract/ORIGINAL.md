@@ -13,7 +13,7 @@ Dakeメール添付抽出の製品仕様の正本。READMEとリリース文は�
 - category: メール
 - status: available
 - version: 1.0.0
-- price: 500円
+- price: 1980円
 - distribution: DAKE Store
 - target_platform: Windows
 
@@ -102,13 +102,13 @@ PDF全ページを300dpi（標準）または600dpiで直接描画し、AI解析
 - 商品名: Dakeメール添付抽出
 - キャッチ: メールをドロップして、添付ファイルをまとめて保存。
 - 説明: OutlookクラシックのメールやMSG・EMLから添付を一括保存。送信者名の付加、メール情報の保存、PDFの300・600dpi画像化にも対応。Windowsでローカル処理。
-- 価格: 500円
+- 価格: 1980円
 - 画像: https://dakeapp.com/assets/images/apps/mail-attachment-extract/screenshot-01.webp
 - ダウンロード導線: Stripe決済後にprivate R2から配布。
 - payment_status: stripe_ready
 
 ## 価格・販売方針
-税込500円の買い切り。販売先はDAKE Store。
+税込1,980円の買い切り（2026-12-30改定予定／発売時2026-12-19は税込500円）。販売先はDAKE Store。
 
 ## 配布・ダウンロード方針
 GitHub Releaseにリリース履歴を掲載。配布ZIPは決済後にDAKE Store経由で提供。
