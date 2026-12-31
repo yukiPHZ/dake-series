@@ -362,4 +362,7 @@ def test_build_uses_common_icon_for_exe_and_onefile_data() -> None:
     assert "--onefile" in build
     assert "--noconsole" in build
     assert "--icon=..\\..\\02_assets\\dake_icon.ico" in build
-    assert "--add-data=..\\..\\02_assets\\dake_icon.ico;." in build
+    icon_data = r"..\..\02_assets\dake_icon.ico;."
+    assert any(option in build for option in (
+        f'--add-data="{icon_data}"', f'--add-data "{icon_data}"', f"--add-data={icon_data}"
+    ))
