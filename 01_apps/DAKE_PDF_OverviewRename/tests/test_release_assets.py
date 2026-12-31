@@ -64,7 +64,7 @@ def test_readme_meta_matches_original_and_has_formal_release_flags() -> None:
     assert meta["status"] == "available"
     assert meta["release_url"] == (
         "https://github.com/yukiPHZ/dake-series/releases/tag/"
-        "DAKE_PDF_OverviewRename_v1.0.2"
+        "DAKE_PDF_OverviewRename_v1.0.3"
     )
     assert meta["show_in_launcher"] is True
     assert meta["show_on_site"] is True
@@ -86,12 +86,12 @@ def test_booth_views_set_price_and_github_release_url() -> None:
     assert canonical == ready
     price = re.search(r"(?ms)^# 価格案\s*\n(.*?)(?=^# |\Z)", canonical)
     assert price
-    assert price.group(1).strip() == "500円"
+    assert price.group(1).strip() == "1480円"
     release = re.search(r"(?ms)^# GitHub Release\s*\n(.*?)(?=^# |\Z)", canonical)
     assert release
     assert release.group(1).strip() == (
         "https://github.com/yukiPHZ/dake-series/releases/tag/"
-        "DAKE_PDF_OverviewRename_v1.0.2"
+        "DAKE_PDF_OverviewRename_v1.0.3"
     )
     booth_url = re.search(r"(?ms)^# URL\s*\n(.*?)(?=^# |\Z)", canonical)
     assert booth_url

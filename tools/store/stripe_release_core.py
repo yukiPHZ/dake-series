@@ -56,6 +56,8 @@ REQUIRED_PRIVATE_R2_DELIVERY_PRODUCT_IDS = frozenset(
         "dake_mansion_schedule",
         "dake_mail_attachmentextract",
         "dake_folder_overviewrename",
+        "dake_pdf_overview_rename",
+        "dake_pdf_splitselect",
     }
 )
 MANUAL_DELIVERY_CHECKOUT_NOTICE = (

@@ -14,20 +14,19 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示、実�
 - category: `PDF`
 - status: `available`
 - version: `1.0.3`
-- published_version: `1.0.2`（正式配布・BOOTHはHuman Review PASS後に更新）
+- published_version: `1.0.3`（2026-12-31 本人実機Human Review PASS・正式出荷承認済み）
 - app_type: `market`
 - completion_goal: `formal_release`
-- price: `500円`
+- price: 1480円
 - distribution: GitHub Release / BOOTH / dakeapp.com / Store
 - target_platform: Windows
 - folder_name: `DAKE_PDF_OverviewRename`
 - exe_name: `DakePDF_OverviewRename.exe`
 - booth_url: https://peakheadz.booth.pm/items/8798555
 - store_url: https://store.dakeapp.com/product/?id=dake_pdf_overview_rename
-- stripe_payment_link: https://buy.stripe.com/28E28r8jTfIHc4M6zD0gw0R
+- stripe_payment_link: https://buy.stripe.com/28EbJ143D5439WEgad0gw1r
 - payment_status: stripe_ready
-
-## v1.0.3 開発候補（正式出荷HOLD）
+## v1.0.3 正式出荷（2026-12-31 Human Review PASS）
 
 正式v1.0.2を基点に、(1) Windows Explorerのフォルダ1件のDnD読み込み、(2) カードごとの「不要」チェックで一覧順に `不要.pdf`、`不要1.pdf`…を割り当てる一括リネーム、(3) Tab/Shift+Tabで次/前の編集可能な名前欄と、開いている大プレビューを連動させる。チェックだけではPDFを削除・移動・改変しない。手動入力と同一の安全なリネームバッチ・Undoを使う。
 
@@ -37,7 +36,7 @@ DnDはフォルダ直下のみを読み込み、複数フォルダ・ファイ�
 
 Tab/Shift+Tabはチェック済みの編集不可欄を飛ばし、画面外の次の欄も表示してフォーカスする。プレビューが開いている場合のみその内容を1ページ目・100% fitへ切り替え、ウインドウをliftせず入力フォーカスを奪わない。Latest Jobで旧結果を拒否する。プレビューを閉じているときは自動で開かない。
 
-400/800件の仮想表示、サイズ切替、名前入力、rename/Undo、PDFium排他、ページ数・容量、再読み込みを回帰対象とする。v1.0.3の公開・価格・配布先の変更はHuman Review合格後の別工程とし、現在の公開派生ビュー（READMEのDAKE_META、release_body、booth_product、Store）はv1.0.2を指し続ける。
+400/800件の仮想表示、サイズ切替、名前入力、rename/Undo、PDFium排他、ページ数・容量、再読み込みを回帰対象とする。2026-12-31、自動回帰・800件合成PDF計測・R2実配布ZIP（SHA-256: `b213070cf15a96a8948a900454724ddc51bd6e840ee9db63db0469a9c76a156d` / EXE SHA-256: `d4959b8eb3a7a82f104db649ce90fefec6e381c2d71e58f02bb29e672d8f3948`）の照合に加え、菊田本人のWindows実機操作確認でHuman Review PASSとなり正式出荷および1,480円への価格改定を承認済み。
 ## 目的
 
 フォルダ内のPDFを1件ずつ開かなくても、1ページ目のサムネイルを俯瞰しながら、その場でPDFごとのファイル名を変更できるようにする。
@@ -486,7 +485,7 @@ PDFを開かず、見ながら名前を変える。
   "folder_name": "DAKE_PDF_OverviewRename",
   "exe_name": "DakePDF_OverviewRename.exe",
   "version": "1.0.3",
-  "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_OverviewRename_v1.0.2",
+  "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_OverviewRename_v1.0.3",
   "app_type": "market",
   "completion_goal": "formal_release",
   "screenshot_path": "assets/screenshot.webp",
@@ -499,7 +498,7 @@ PDFを開かず、見ながら名前を変える。
 ## booth_product生成用情報
 
 - 商品名: DakePDF俯瞰名前変更
-- 価格案: 500円
+- 価格案: 1480円
 - 商品紹介文: PDFを開いて、閉じて、名前を変える。その往復をなくします。フォルダ内のPDFを1ページ目のサムネイルで俯瞰しながら、変更分だけを安全にまとめて反映するWindows向けアプリです。
 - タグ: PDF
 Windows
@@ -510,7 +509,7 @@ Windows
 - 商品画像: assets/booth_thumbnail.jpg
 - 補助画像: assets/screenshot.jpg
 - 作品ファイル: booth_ready/DakePDF_OverviewRename.zip
-- GitHub Release: https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_OverviewRename_v1.0.2
+- GitHub Release: https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_OverviewRename_v1.0.3
 - BOOTH URL: https://peakheadz.booth.pm/items/8798555
 
 ## Store表示用情報
@@ -518,26 +517,29 @@ Windows
 - 商品名: DakePDF俯瞰名前変更
 - キャッチ: PDFを開かず、1ページ目を見ながら名前を変えます。
 - 説明: フォルダ内のPDFを1ページ目のサムネイルで俯瞰しながら、PDFごとに新しい名前を入力し、変更分だけまとめて反映するWindows向けアプリです。
-- 価格: 500円
+- 価格: 1480円
 - 画像: assets/booth_thumbnail.jpg
 - ダウンロード導線: Stripe決済後にprivate R2から自動ダウンロード
 - サポート方針: DAKE Storeサポート方針（contact@peakheadz.com）に準拠
-- Stripe Payment Link: https://buy.stripe.com/28E28r8jTfIHc4M6zD0gw0R
+- Stripe Payment Link: https://buy.stripe.com/28EbJ143D5439WEgad0gw1r
 - Store販売状態: stripe_ready
+- purchase_delivery_method: stripe_session_private_r2
+- purchase_delivery_ready: yes
+- delivery_object_key: desktop/dake_pdf_overview_rename/current.zip
 - Store URL: https://store.dakeapp.com/product/?id=dake_pdf_overview_rename
 
 ## 価格・販売方針
 
-- 正式販売価格: 500円
+- 正式販売価格: 1480円
 - Store販売: DAKE Store（Stripe決済＋private R2自動配信）一本化
 
 ## 配布・ダウンロード方針
 
 dakeapp.com（案内）および DAKE Store（Stripe決済＋private R2自動配信）を正式販売・配布経路とします。
 
-- GitHub Release: https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_OverviewRename_v1.0.2（タグ・履歴のみ）
+- GitHub Release: https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_OverviewRename_v1.0.3（タグ・履歴のみ）
 - Store URL: https://store.dakeapp.com/product/?id=dake_pdf_overview_rename
-- Store決済導線: https://buy.stripe.com/28E28r8jTfIHc4M6zD0gw0R
+- Store決済導線: https://buy.stripe.com/28EbJ143D5439WEgad0gw1r
 - Store配布導線: Stripe決済後にprivate R2（`desktop/dake_pdf_overview_rename/current.zip`）から自動ダウンロード
 
 ## 免責・注意事項

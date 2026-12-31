@@ -2,7 +2,7 @@
 DakePDF俯瞰名前変更
 
 # 価格案
-500円
+1480円
 
 # 商品紹介文
 PDFを開いて、閉じて、名前を変える。その往復をなくします。
@@ -35,7 +35,7 @@ assets/screenshot.jpg
 booth_ready/DakePDF_OverviewRename.zip
 
 # GitHub Release
-https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_OverviewRename_v1.0.2
+https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_OverviewRename_v1.0.3
 
 # 注意事項
 Windows向けアプリです。

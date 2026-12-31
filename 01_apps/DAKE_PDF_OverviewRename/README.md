@@ -65,15 +65,13 @@ build.bat
 
 Windows配布版で使う pypdfium2 5.13.0 / PDFium 153.0.7999.0（pdfium-binaries）のwheelに記録されたライセンス文書を、`third_party_licenses/pypdfium2-5.13.0/` に収録しています。配布zipには `THIRD_PARTY_NOTICES.txt` とこのフォルダを含めます。
 
-## v1.0.3 RC1（未公開・Human Review待ち）
-
-正式v1.0.2から、フォルダのドラッグ＆ドロップ読み込み、「不要」チェックによる一覧順の自動連番リネーム、名前入力欄のTab/Shift+Tab移動と開いている大プレビューの連動を追加しています。画面外も含む入力状態を保持し、変更の反映とUndoは従来の安全な一括処理を使います。候補exeは実機確認用であり、GitHub Release・BOOTH・dakeapp.com・Storeの正式配布物は引き続きv1.0.2です。
-
 ## 正式版情報
 
-v1.0.2では可視範囲だけの表示部品・画像適用へ改修しました。入力と全PDFデータは保持し、サイズ変更だけでPDFを再読み込みしません。2026-09-30、利用者のWindows実機で合成PDF800件の順次表示・末尾到達・連続サイズ切替・入力保持・rename/Undo・再読み込みを確認し、Human Review PASSとなりました。
+v1.0.3では正式v1.0.2を基点に、フォルダのドラッグ＆ドロップ読み込み、「不要」チェックによる一覧順の自動連番リネーム、名前入力欄のTab/Shift+Tab移動と開いている大プレビューの連動を追加しました。画面外も含む入力状態を保持し、変更の反映とUndoは従来の安全な一括処理を使います。
 
-バージョン1.0.2、販売価格500円です。配布zipは[GitHub Release](https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_OverviewRename_v1.0.2)と[BOOTHの既存商品](https://peakheadz.booth.pm/items/8798555)で提供します。
+2026-12-31、自動回帰・800件合成PDF試験・R2配布実体の照合に加え、菊田本人のWindows実機操作確認でHuman Review PASSとなり正式出荷を承認しました。
+
+バージョン1.0.3、販売価格1,480円です。正式販売・自動配信は[DAKE Store](https://store.dakeapp.com/product/?id=dake_pdf_overview_rename)（Stripe決済＋private R2自動配信）で行い、[GitHub Release](https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_OverviewRename_v1.0.3)にはタグ・更新履歴を掲載しています。
 
 ## DAKE_META
 
@@ -89,7 +87,7 @@ v1.0.2では可視範囲だけの表示部品・画像適用へ改修しまし�
   "folder_name": "DAKE_PDF_OverviewRename",
   "exe_name": "DakePDF_OverviewRename.exe",
   "version": "1.0.3",
-  "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_OverviewRename_v1.0.2",
+  "release_url": "https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_PDF_OverviewRename_v1.0.3",
   "app_type": "market",
   "completion_goal": "formal_release",
   "screenshot_path": "assets/screenshot.webp",
@@ -101,10 +99,10 @@ v1.0.2では可視範囲だけの表示部品・画像適用へ改修しまし�
 
 ## RELEASE_BODY
 
-- PDFの1ページ目サムネイルをフォルダ単位で俯瞰表示
-- PDFごとに入力した名前を変更分だけ安全に一括反映
-- 衝突事前検証、ロールバック、直前の一括変更のUndoに対応
-- 固定worker・PDFium排他制御と可視範囲の部品・画像更新で一覧操作の応答性を維持
+- Windows Explorerからのフォルダドラッグ＆ドロップ読み込みに対応
+- カードごとの「不要」チェックによる一覧順の自動連番（不要.pdf / 不要1.pdf…）とUndoに対応
+- 名前入力欄のTab/Shift+Tab移動と、開いている大プレビューの連動に対応
+- 衝突事前検証、ロールバック、直前の一括変更のUndoと800件仮想表示性能を維持
 - 再読み込み、特大表示、プレビューzoom・pan、ページ数・容量・失敗数表示に対応
 
-合成PDF800件でWindows実機Human Review PASS。初回表示、末尾到達、連続サイズ切替、名前入力保持、rename/Undo、再読み込みを確認。
+2026-12-31 Windows実機Human Review PASS（正式出荷版 v1.0.3）。有料商品の正式配布はDAKE Store（Stripe決済＋private R2自動配信）へ一本化しており、本Releaseはタグ・更新履歴のみ掲載。

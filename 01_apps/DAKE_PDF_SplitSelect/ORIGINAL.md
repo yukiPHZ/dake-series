@@ -14,7 +14,7 @@ README.md、DAKE_META、release_body.md、booth_product.txt、Store表示など�
 - category: PDF
 - status: available
 - version: 1.0.3
-- price: 500円
+- price: 980円
 - distribution: GitHub Release / BOOTH / dakeapp.com / Store
 - target_platform: Windows
 
@@ -194,19 +194,22 @@ PDFの必要ページだけをサムネイルや範囲入力で選び、1つのP
 
 実務の流れを、
 少し静かにするための道具です。
-- 価格: 500円
+- 価格: 980円
 - 画像: assets/booth_thumbnail.jpg
-- ダウンロード導線: 未確定
-- サポート方針: 未確定
-- Stripe Payment Link: https://buy.stripe.com/3cI00j6bL8gf8SAcY10gw0A
-- Store販売状態: stripe_ready
+- ダウンロード導線: Stripe Checkout Session検証後にprivate R2から自動ダウンロード
+- サポート方針: `DAKE_STORE_OPERATION_RULE.md` に準拠
+- Stripe Payment Link: https://buy.stripe.com/bJe8wP7fP2VV2uc0bf0gw1s
+- payment_status: stripe_ready
+- purchase_delivery_method: stripe_session_private_r2
+- purchase_delivery_ready: yes
+- delivery_object_key: desktop/dake_pdf_splitselect/current.zip
 
 ## 価格・販売方針
 
-- BOOTH価格案: 500円
+- BOOTH価格案（旧BOOTH記録）: 500円
 - BOOTH URL: https://peakheadz.booth.pm/items/8448213
-- Store価格: 未確定
-- Store販売方針: 未確定
+- Store価格: 980円
+- Store販売方針: DAKE Store（Stripe決済＋private R2自動配信）一本化
 
 ## 配布・ダウンロード方針
 

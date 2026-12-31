@@ -1,0 +1,24 @@
+{
+  "mode": "dry-run",
+  "created_at": "2026-12-31T17:34:32+09:00",
+  "product_id": "dake_pdf_overview_rename",
+  "source_original": "01_apps/DAKE_PDF_OverviewRename/ORIGINAL.md",
+  "title": "DakePDF俯瞰名前変更",
+  "amount": 1480,
+  "currency": "jpy",
+  "ready": true,
+  "secret_read": "no",
+  "live_api_called": "no",
+  "operations": {
+    "product": "create_if_missing_else_reuse_exact",
+    "price": "create_if_no_exact_match_else_reuse_exact",
+    "payment_link": "create_if_no_exact_match_else_reuse_exact",
+    "original": "update_only_after_verified_read_back"
+  },
+  "idempotency_keys": {
+    "product": "dake-release-product-v1-dake_pdf_overview_rename-b99380feb5f5",
+    "price": "dake-release-price-v1-dake_pdf_overview_rename-49d64ef8cd8a",
+    "payment_link": "dake-release-link-v1-dake_pdf_overview_rename-e1e2f88887f9"
+  },
+  "errors": []
+}

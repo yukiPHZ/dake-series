@@ -1,0 +1,22 @@
+{
+  "mode": "live",
+  "status": "completed",
+  "completed_at": "2026-12-31T17:34:48+09:00",
+  "product_id": "dake_pdf_overview_rename",
+  "title": "DakePDF俯瞰名前変更",
+  "amount": 1480,
+  "currency": "jpy",
+  "product_id_on_stripe": "prod_VBbAdnHXBZVPjN",
+  "price_id": "price_1UseohHrsJubFuDOZtoAtgPm",
+  "payment_link_id": "plink_1UseouHrsJubFuDOWo5Wl7Ek",
+  "payment_link_url": "https://buy.stripe.com/28EbJ143D5439WEgad0gw1r",
+  "actions": {
+    "product": "reused",
+    "price": "created",
+    "payment_link": "created",
+    "original": "updated"
+  },
+  "original_verified": true,
+  "commerce_status": "READY",
+  "errors": []
+}

@@ -1,0 +1,22 @@
+{
+  "mode": "live",
+  "status": "completed",
+  "completed_at": "2026-12-31T17:35:03+09:00",
+  "product_id": "dake_pdf_splitselect",
+  "title": "DakePDF分割Select",
+  "amount": 980,
+  "currency": "jpy",
+  "product_id_on_stripe": "prod_Uhd6VsNbMERVh0",
+  "price_id": "price_1UseowHrsJubFuDOB4CpDarS",
+  "payment_link_id": "plink_1Usep8HrsJubFuDORzAjBHvT",
+  "payment_link_url": "https://buy.stripe.com/bJe8wP7fP2VV2uc0bf0gw1s",
+  "actions": {
+    "product": "reused",
+    "price": "created",
+    "payment_link": "created",
+    "original": "updated"
+  },
+  "original_verified": true,
+  "commerce_status": "READY",
+  "errors": []
+}

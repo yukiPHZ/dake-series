@@ -1,0 +1,19 @@
+{
+  "mode": "live",
+  "product_id": "dake_pdf_overview_rename",
+  "source_original": "01_apps/DAKE_PDF_OverviewRename/ORIGINAL.md",
+  "started_at": "2026-12-31T17:34:32+09:00",
+  "status": "completed",
+  "actions": {
+    "product": "reused",
+    "price": "created",
+    "payment_link": "created",
+    "original": "updated"
+  },
+  "product_id_on_stripe": "prod_VBbAdnHXBZVPjN",
+  "price_id": "price_1UseohHrsJubFuDOZtoAtgPm",
+  "payment_link_id": "plink_1UseouHrsJubFuDOWo5Wl7Ek",
+  "payment_link_url": "https://buy.stripe.com/28EbJ143D5439WEgad0gw1r",
+  "error": null,
+  "updated_at": "2026-12-31T17:34:48+09:00"
+}
