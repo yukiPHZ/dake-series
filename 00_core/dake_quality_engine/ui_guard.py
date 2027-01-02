@@ -75,7 +75,7 @@ def _find_footer_shimarisu_lines(lines: list[str]) -> list[int]:
     return hits
 
 
-def check_source(source: str) -> list[UiGuardIssue]:
+def check_source(source: str, *, allow_kaitori: bool = False) -> list[UiGuardIssue]:
     issues: list[UiGuardIssue] = []
     lines = source.splitlines()
 
@@ -102,22 +102,32 @@ def check_source(source: str) -> list[UiGuardIssue]:
         issues.append(UiGuardIssue("FAIL", "forbidden footer string detected: しまりす不動産", line_no))
         break
 
-    # 3. Canonical new footer elements must ALL be present, otherwise FAIL
-    if CANONICAL_FOOTER_LINK_TEXT not in source:
-        issues.append(
-            UiGuardIssue("FAIL", f"canonical footer link text missing: {CANONICAL_FOOTER_LINK_TEXT}")
-        )
+    # 3. Canonical footer policy:
+    #    - Free flagship app (DAKE_PDF_Merge): allow_kaitori=True (must keep kaitori link + author)
+    #    - Paid apps: allow_kaitori=False (must NOT contain kaitori link; author only)
     if CANONICAL_FOOTER_AUTHOR_TEXT not in source:
         issues.append(
             UiGuardIssue("FAIL", f"canonical footer author text missing: {CANONICAL_FOOTER_AUTHOR_TEXT}")
         )
-    if not CANONICAL_KAITORI_URL_RE.search(source):
-        issues.append(
-            UiGuardIssue(
-                "FAIL",
-                "canonical footer kaitori URL missing: https://dakeapp.com/go/kaitori?app=<app_id>",
+    if allow_kaitori:
+        if CANONICAL_FOOTER_LINK_TEXT not in source:
+            issues.append(
+                UiGuardIssue("FAIL", f"canonical footer link text missing: {CANONICAL_FOOTER_LINK_TEXT}")
             )
-        )
+        if not CANONICAL_KAITORI_URL_RE.search(source):
+            issues.append(
+                UiGuardIssue(
+                    "FAIL",
+                    "canonical footer kaitori URL missing: https://dakeapp.com/go/kaitori?app=<app_id>",
+                )
+            )
+    else:
+        for index, line in enumerate(lines, start=1):
+            if CANONICAL_FOOTER_LINK_TEXT in line or "dakeapp.com/go/kaitori" in line.lower() or "footer_kaitori" in line:
+                issues.append(
+                    UiGuardIssue("FAIL", "paid app must not include kaitori footer link", index)
+                )
+                break
 
     # 4. Direct Japanese text= hardcoded outside UI_TEXT must FAIL
     for index, line in enumerate(lines, start=1):
@@ -134,8 +144,10 @@ def check_source(source: str) -> list[UiGuardIssue]:
     return issues
 
 
-def check_file(path: str | Path) -> list[UiGuardIssue]:
+def check_file(path: str | Path, *, allow_kaitori: bool | None = None) -> list[UiGuardIssue]:
     file_path = Path(path)
     if not file_path.exists():
         return [UiGuardIssue("FAIL", f"main.py not found: {file_path}")]
-    return check_source(file_path.read_text(encoding="utf-8"))
+    if allow_kaitori is None:
+        allow_kaitori = any(part.lower() == "dake_pdf_merge" for part in file_path.parts)
+    return check_source(file_path.read_text(encoding="utf-8"), allow_kaitori=allow_kaitori)

@@ -20,12 +20,12 @@ PDFと画像の書類整理でよく使う10本のDAKE単体アプリをひと�
 
 ### できること
 
-- 複数PDFをひとつにまとめる（DakePDF結合）
+- 複数PDFをひとつにまとめる（DakePDF結合 v1.1.1）
 - 画像ファイルをPDFにする（DakeImageToPDF）
 - 画像サイズをまとめて調整する（Dake画像リサイズ）
 - 画像をA4用紙に配置して印刷しやすくする（貼る）
 - サムネイルを見ながら必要なページだけ選んでPDF分割する（DakePDF分割Select）
-- 画質を保ちながらPDFを軽くする（DakePDF圧縮）
+- 画質を保ちながらPDFを軽くする（DakePDF圧縮 v1.2.0）
 - PDFのページ順を並べ替える（DakePDFページ並べ替え）
 - 元PDFの好きなページ間に別PDFを差し込む（DakePDF差し込み）
 - PDFの中身を一覧しながらファイル名を整理する（DakePDF俯瞰名前変更）
@@ -57,27 +57,28 @@ PDFと画像の書類整理でよく使う10本のDAKE単体アプリをひと�
 ・Dake名前フォルダ中身見ながら変更 / 未公開
 
 # 使い方
-1. パックZIPを解凍します。
-2. appsフォルダ内の各アプリZIPを解凍します。
+1. パックZIPを展開（解凍）します。
+2. apps/<アプリフォルダ>/ を開きます（二重ZIPはありません）。
 3. 使いたいアプリのexeを起動します。
 
 # 注意事項
-Windows向けです。大切なファイルは事前にバックアップしてください。収録アプリの詳しい使い方は各アプリのREADMEを確認してください。
+対応OS: Windows 11（64bit）です。大切なファイルは事前にバックアップしてください。収録アプリの詳しい使い方は各アプリのREADMEを確認してください。SmartScreen等の警告時はセキュリティ機能を無効化せず、公式配布元・整合性・組織ITポリシーを確認してください。
+再ダウンロード・更新案内: https://dakeapp.com/update/ / https://dakeapp.com/support/ / contact@peakheadz.com
 
 # 対象
 日常業務で小さな作業をまとめて処理したい方。
 
 # 配布物
-・apps/DAKE_PDF_Merge/DakePDF_Merge.zip
-・apps/DAKE_Image_ToPDF/DakeImageToPDF.zip
-・apps/DAKE_Image_Resize/Dake_Image_Resize.zip
-・apps/DAKE_Image_PasteA4/DakeImage_PasteA4.zip
-・apps/DAKE_PDF_SplitSelect/DakePDF_Split_Select.zip
-・apps/DAKE_PDF_Compress/DakePDF_Compress.zip
-・apps/DAKE_PDF_Reorder/DakePDF_Reorder.zip
-・apps/DAKE_PDF_Insert/DakePDF_Insert.zip
-・apps/DAKE_PDF_OverviewRename/DakePDF_OverviewRename.zip
-・apps/DAKE_Folder_OverviewRename/DakeFolder_OverviewRename.zip
+・apps/DAKE_PDF_Merge/
+・apps/DAKE_Image_ToPDF/
+・apps/DAKE_Image_Resize/
+・apps/DAKE_Image_PasteA4/
+・apps/DAKE_PDF_SplitSelect/
+・apps/DAKE_PDF_Compress/
+・apps/DAKE_PDF_Reorder/
+・apps/DAKE_PDF_Insert/
+・apps/DAKE_PDF_OverviewRename/
+・apps/DAKE_Folder_OverviewRename/
 ・README.txt
 ・注意事項.txt
 

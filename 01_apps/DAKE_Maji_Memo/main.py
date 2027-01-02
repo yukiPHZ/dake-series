@@ -5,7 +5,6 @@ import ctypes
 import json
 import re
 import sys
-import webbrowser
 from datetime import datetime
 from pathlib import Path
 from ctypes import wintypes
@@ -13,8 +12,6 @@ from ctypes import wintypes
 
 APP_NAME = "Dakeマジでメモ"
 WINDOW_TITLE = "Dakeマジでメモ"
-KAITORI_APP_ID = "dake_maji_memo"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_maji_memo"
 
 UI_TEXT = {
     "main_title": "メモを置く",
@@ -26,13 +23,7 @@ UI_TEXT = {
     "status_idle": "そのまま残ります",
     "status_refreshed_main": "メインをリフレッシュしました",
     "status_refreshed_sub": "補助をリフレッシュしました",
-    "footer_kaitori": "戸建買取査定",
-    "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
-}
-
-LINK_URLS = {
-    "footer_kaitori": KAITORI_URL,
 }
 
 THEME = {
@@ -66,8 +57,6 @@ ID_REFRESH_MAIN = 107
 ID_EDIT_MAIN = 201
 ID_EDIT_SUB = 202
 ID_STATUS = 301
-ID_FOOTER_KAITORI = 303
-ID_FOOTER_DIVIDER = 304
 ID_FOOTER_AUTHOR = 305
 
 WS_OVERLAPPEDWINDOW = 0x00CF0000
@@ -543,19 +532,6 @@ class MajiMemoApp:
             self.fonts["input"],
         )
         self.controls[ID_STATUS] = self._static(hwnd, ID_STATUS, UI_TEXT["status_idle"], self.fonts["status"])
-        self.controls[ID_FOOTER_KAITORI] = self._static(
-            hwnd,
-            ID_FOOTER_KAITORI,
-            UI_TEXT["footer_kaitori"],
-            self.fonts["footer_link"],
-            notify=True,
-        )
-        self.controls[ID_FOOTER_DIVIDER] = self._static(
-            hwnd,
-            ID_FOOTER_DIVIDER,
-            UI_TEXT["footer_divider"],
-            self.fonts["footer"],
-        )
         self.controls[ID_FOOTER_AUTHOR] = self._static(
             hwnd,
             ID_FOOTER_AUTHOR,
@@ -567,11 +543,6 @@ class MajiMemoApp:
             {
                 self.controls[ID_LABEL_MAIN],
                 self.controls[ID_LABEL_SUB],
-            }
-        )
-        self.link_controls.update(
-            {
-                self.controls[ID_FOOTER_KAITORI],
             }
         )
 
@@ -681,11 +652,9 @@ class MajiMemoApp:
         self._move(ID_EDIT_MAIN, right_x + left_pad, body_top + 38, right_w - left_pad * 2, body_h - 48)
         self._move(ID_STATUS, margin_x, status_y, content_w, status_h)
 
-        right_total_w = 248
+        right_total_w = 130
         footer_x = max(width - margin_x - right_total_w, margin_x)
-        self._move(ID_FOOTER_KAITORI, footer_x, footer_y, 92, 18)
-        self._move(ID_FOOTER_DIVIDER, footer_x + 92, footer_y, 26, 18)
-        self._move(ID_FOOTER_AUTHOR, footer_x + 118, footer_y, 130, 18)
+        self._move(ID_FOOTER_AUTHOR, footer_x, footer_y, 130, 18)
         user32.InvalidateRect(self.hwnd, None, True)
 
     def _move(self, control_id: int, x: int, y: int, width: int, height: int) -> None:
@@ -765,9 +734,6 @@ class MajiMemoApp:
             return 0
         if control_id == ID_REFRESH_MAIN and notification == BN_CLICKED:
             self._refresh_one(ID_EDIT_MAIN, "status_refreshed_main")
-            return 0
-        if control_id == ID_FOOTER_KAITORI and notification == STN_CLICKED:
-            webbrowser.open(LINK_URLS["footer_kaitori"])
             return 0
         return 0
 

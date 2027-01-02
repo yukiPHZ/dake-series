@@ -38,11 +38,18 @@ FONT_CANDIDATES = {
 NOTICE_TEXT = """【注意事項】
 
 ・このZIPはDAKEシリーズのパック商品です
-・収録アプリは、それぞれのZIPを解凍してから起動してください
-・Windows向けアプリです
+・収録アプリはすべて apps/<アプリ名>/ フォルダ内に展開済みで配置されています（二重ZIPはありません）
+・対応OS: Windows 11（64bit）
 ・大切なファイルは事前にバックアップしてください
-・本パックおよび収録アプリの無断転載・再配布を禁止します
-・環境によっては起動時にWindowsの警告が表示される場合があります
+・本パックおよび収録アプリの無断転載・再配布・改変物の配布を禁止します
+・起動時に Windows SmartScreen 等の保護画面が表示される場合があります。
+  セキュリティ機能を無効化したり、無条件に警告を回避したりはせず、
+  公式の DAKE Store（https://store.dakeapp.com/）から入手したファイルであること、
+  ファイル整合性（サイズ・SHA-256）、および組織のITポリシーをご確認ください。
+
+再ダウンロード・更新案内: https://dakeapp.com/update/
+サポート案内: https://dakeapp.com/support/
+お問い合わせ: contact@peakheadz.com
 
 PEAKHEADZ
 https://peakheadz.com
@@ -349,9 +356,13 @@ def make_readme_txt(meta: dict[str, Any], sources: list[SourceApp]) -> str:
 {lines}
 
 使い方:
-1. このパックZIPを解凍します。
-2. appsフォルダ内の各アプリZIPを解凍します。
+1. このパックZIPを任意のフォルダへすべて展開（解凍）します。
+2. apps/<アプリフォルダ>/ 内に各アプリのexeが直接入っています（二重ZIPなし）。
 3. 使いたいアプリのexeを起動します。
+
+再ダウンロード・更新案内: https://dakeapp.com/update/
+サポート案内: https://dakeapp.com/support/
+お問い合わせ: contact@peakheadz.com
 
 PEAKHEADZ
 https://peakheadz.com
@@ -365,7 +376,7 @@ def make_product_text(meta: dict[str, Any], body: str, sources: list[SourceApp],
     price = as_int(meta.get("price"))
     summary = str(meta.get("summary") or "").strip()
     source_lines = "\n".join(f"・{source.display_name or source.folder} / {source.booth_url or 'BOOTH URL未設定'}" for source in sources)
-    distribution_lines = "\n".join(f"・apps/{source.folder}/{source.zip_path.name if source.zip_path else source.folder + '.zip'}" for source in sources)
+    distribution_lines = "\n".join(f"・apps/{source.folder}/" for source in sources)
     return f"""# 商品名
 {display_name}
 
@@ -387,12 +398,13 @@ pack_ready/booth_thumbnail.jpg
 {source_lines}
 
 # 使い方
-1. パックZIPを解凍します。
-2. appsフォルダ内の各アプリZIPを解凍します。
+1. パックZIPを展開（解凍）します。
+2. apps/<アプリフォルダ>/ を開きます（二重ZIPはありません）。
 3. 使いたいアプリのexeを起動します。
 
 # 注意事項
-Windows向けです。大切なファイルは事前にバックアップしてください。収録アプリの詳しい使い方は各アプリのREADMEを確認してください。
+対応OS: Windows 11（64bit）です。大切なファイルは事前にバックアップしてください。収録アプリの詳しい使い方は各アプリのREADMEを確認してください。SmartScreen等の警告時はセキュリティ機能を無効化せず、公式配布元・整合性・組織ITポリシーを確認してください。
+再ダウンロード・更新案内: https://dakeapp.com/update/ / https://dakeapp.com/support/ / contact@peakheadz.com
 
 # 対象
 日常業務で小さな作業をまとめて処理したい方。
@@ -497,7 +509,14 @@ def make_pack_zip(pack_dir: Path, sources: list[SourceApp], dry_run: bool, gener
         for source in sources:
             if source.zip_path is None:
                 continue
-            archive.write(source.zip_path, f"apps/{source.folder}/{source.zip_path.name}")
+            with zipfile.ZipFile(source.zip_path, "r") as src_zip:
+                for info in src_zip.infolist():
+                    if info.is_dir():
+                        continue
+                    arc_name = f"apps/{source.folder}/{info.filename.lstrip('/')}"
+                    if arc_name.lower().endswith(".zip"):
+                        raise ValueError(f"Refusing to nest zip inside flat pack: {arc_name}")
+                    archive.writestr(arc_name, src_zip.read(info.filename))
     return zip_path
 
 

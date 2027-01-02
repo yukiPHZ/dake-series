@@ -35,8 +35,6 @@ except Exception:
 
 APP_NAME = "Dake画像iPhoneToPC"
 WINDOW_TITLE = "iPhone画像をPCに送る"
-KAITORI_APP_ID = "dake_image_iphonetopc"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_image_iphonetopc"
 
 UI_TEXT = {
     "brand_series": "シンプルそれDAKEシリーズ",
@@ -164,13 +162,11 @@ UI_TEXT = {
     "mobile_restart_required": "PC側で「受信を再開」を押してから、もう一度QRを読み取ってください。",
     "mobile_close_page": "画面を閉じる",
     "mobile_reload": "再読み込み",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
 }
 
 LINK_URLS = {
-    "footer_kaitori": KAITORI_URL,
 }
 
 THEME = {
@@ -1382,8 +1378,6 @@ class DakeImageIPhoneToPCApp:
 
         right = tk.Frame(footer, bg=THEME["background"])
         right.pack(side="right", anchor="e")
-        self._footer_link(right, "footer_kaitori").pack(side="left")
-        self._footer_divider(right).pack(side="left")
         tk.Label(
             right,
             text=UI_TEXT["footer_author"],

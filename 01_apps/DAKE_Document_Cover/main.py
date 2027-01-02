@@ -38,8 +38,6 @@ except Exception as exc:
 
 APP_NAME = "Dake書類送付状"
 WINDOW_TITLE = "書類送付状"
-KAITORI_APP_ID = "dake_document_cover"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_document_cover"
 
 UI_TEXT = {
     "brand_series": "シンプルそれDAKEシリーズ",
@@ -81,7 +79,6 @@ UI_TEXT = {
     "message_busy_title": "処理中",
     "message_busy_body": "PDF作成が終わるまでお待ちください。",
     "message_open_folder_body": "OK後に保存先フォルダを開きます。",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
     "honorific_company": "御中",
@@ -141,7 +138,6 @@ COLORS = {
 }
 
 LINK_URLS = {
-    "footer_kaitori": KAITORI_URL,
 }
 
 CONFIG_NAME = "document_cover_config.json"
@@ -898,8 +894,6 @@ class DocumentCoverApp:
         self.status_label.grid(row=0, column=0, sticky="w")
 
         self.footer_links_frame = tk.Frame(lower, bg=COLORS["background"])
-        self.add_footer_link(self.footer_links_frame, "footer_kaitori")
-        self.add_footer_label(self.footer_links_frame, UI_TEXT["footer_divider"])
         self.add_footer_label(self.footer_links_frame, UI_TEXT["footer_author"])
         self.update_footer_layout(self.root.winfo_width())
         self.root.bind("<Configure>", self.handle_root_configure, add="+")

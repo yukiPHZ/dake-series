@@ -15,8 +15,6 @@ from tkinter import ttk
 
 APP_NAME = "Dakeずっとメモ"
 WINDOW_TITLE = "Dakeずっとメモ"
-KAITORI_APP_ID = "dake_column_memo"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_column_memo"
 
 UI_TEXT = {
     "main_title": "ずっとメモ",
@@ -39,13 +37,11 @@ UI_TEXT = {
     "status_refreshed": "表示を更新しました",
     "status_copied": "コピーしました",
     "status_copy_empty": "コピーするメモがありません",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
 }
 
 LINK_URLS = {
-    "footer_kaitori": KAITORI_URL,
 }
 
 COLORS = {
@@ -558,8 +554,6 @@ class ColumnMemoApp:
         self._footer_link_line(right)
 
     def _footer_link_line(self, parent: tk.Widget) -> None:
-        self._footer_link(parent, "footer_kaitori")
-        self._footer_text(parent, UI_TEXT["footer_divider"])
         self._footer_text(parent, UI_TEXT["footer_author"])
 
     def _footer_text(self, parent: tk.Widget, value: str) -> None:

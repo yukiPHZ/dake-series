@@ -57,8 +57,6 @@ except Exception:
 APP_NAME = "Dake画像まとめPDF"
 WINDOW_TITLE = "画像まとめPDF"
 EXE_NAME = "DakeImage_BatchPDF.exe"
-KAITORI_APP_ID = "dake_image_batchpdf"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_image_batchpdf"
 
 UI_TEXT = {
     "main_title": "画像をまとめてPDFにする",
@@ -127,7 +125,6 @@ UI_TEXT = {
     "output_name_one": "Dake_画像まとめ_1枚配置_{timestamp}.pdf",
     "output_name_four": "Dake_画像まとめ_4枚配置_{timestamp}.pdf",
     "output_name_date_format": "%Y%m%d_%H%M%S",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
 }
@@ -152,7 +149,6 @@ THEME = {
 }
 
 FOOTER_URLS = {
-    "footer_kaitori": KAITORI_URL,
 }
 
 SUPPORTED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".webp", ".heic", ".heif"}
@@ -905,8 +901,6 @@ class DakeImageBatchPdfApp:
 
         self.footer_right = tk.Frame(self.footer, bg=THEME["background"])
 
-        self.make_footer_link(self.footer_right, "footer_kaitori").pack(side="left")
-        self.make_footer_text(self.footer_right, "footer_divider").pack(side="left")
         self.make_footer_text(self.footer_right, "footer_author").pack(side="left")
 
         self.root.bind("<Configure>", lambda event: self.layout_footer(event.width), add="+")

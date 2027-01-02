@@ -19,8 +19,6 @@ import jpholiday
 
 APP_NAME = "Dakeマンション工程表"
 WINDOW_TITLE = "Dakeマンション工程表"
-KAITORI_APP_ID = "dake_mansion_schedule"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_mansion_schedule"
 
 UI_TEXT = {
     "main_title": "マンション工程表を作る",
@@ -85,7 +83,6 @@ UI_TEXT = {
     "launch_check_free_rows": "free_rows=OK",
     "launch_check_output_filename": "timestamped_output_filename=OK",
     "launch_check_checkbox_display": "checkbox_display=OK",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
 }
@@ -121,7 +118,6 @@ CHECK_SYMBOL_ON = "✓"
 CHECK_SYMBOL_OFF = ""
 
 LINKS = {
-    "footer_kaitori": KAITORI_URL,
 }
 
 WORK_ITEMS: tuple[tuple[str, int], ...] = (
@@ -946,8 +942,6 @@ class MansionScheduleApp:
 
         self.footer_right = tk.Frame(self.footer, bg=THEME["background"])
         self.footer_right.pack(side="right")
-        self._make_footer_link(self.footer_right, UI_TEXT["footer_kaitori"], LINKS["footer_kaitori"])
-        self._make_footer_text(self.footer_right, UI_TEXT["footer_divider"])
         self._make_footer_text(self.footer_right, UI_TEXT["footer_author"])
 
     def _make_footer_link(self, parent: tk.Frame, label: str, url: str) -> None:

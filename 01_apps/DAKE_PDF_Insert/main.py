@@ -44,8 +44,6 @@ def _ensure_dnd() -> None:
 
 APP_NAME = "DakePDF差し込み"
 WINDOW_TITLE = "DakePDF差し込み"
-KAITORI_APP_ID = "dake_pdf_insert"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_pdf_insert"
 
 UI_TEXT = {
     "brand_series": "シンプルそれDAKEシリーズ",
@@ -144,7 +142,6 @@ UI_TEXT = {
     "error_detail": "{message}\n\n詳細：{detail}",
     "output_suffix": "_差し込み済み",
     "fallback_output_base": "差し込み済みPDF",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
     "window_geometry": "1080x780",
@@ -152,7 +149,6 @@ UI_TEXT = {
 }
 
 LINKS = {
-    "assessment": KAITORI_URL,
 }
 
 THEME = {
@@ -759,8 +755,6 @@ class DakePdfInsertApp:
 
         self.footer_right = tk.Frame(self.footer, bg=THEME["background"])
         self.footer_right.grid(row=0, column=0, sticky="e")
-        self._make_footer_link(self.footer_right, UI_TEXT["footer_kaitori"], LINKS["assessment"]).pack(side="left")
-        self._make_footer_text(self.footer_right, UI_TEXT["footer_divider"]).pack(side="left")
         self._make_footer_text(self.footer_right, UI_TEXT["footer_author"]).pack(side="left")
 
     def _make_button(self, parent: tk.Misc, text: str, command: Any, primary: bool) -> tk.Button:

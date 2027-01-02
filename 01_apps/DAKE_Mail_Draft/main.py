@@ -34,8 +34,6 @@ from dake_quality_engine.logging import write_debug_log
 APP_KEY = "DAKE_Mail_Draft"
 APP_NAME = "Dakeメール下書き"
 WINDOW_TITLE = APP_NAME
-KAITORI_APP_ID = "dake_mail_draft"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_mail_draft"
 APP_USER_MODEL_ID = "PEAKHEADZ.DAKE.MailDraft"
 
 UI_TEXT = {
@@ -93,7 +91,6 @@ UI_TEXT = {
     "error_pywin32_missing": "pywin32 が見つかりません。requirements.txt を確認してください。",
     "error_outlook_connect": "Microsoft Outlook Classic に接続できませんでした。",
     "error_outlook_not_initialized": "Outlook が初期化されていません。",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
 }
@@ -686,26 +683,6 @@ class MailDraftApp:
         self.footer_frame = footer
         self.footer_right_frame = tk.Frame(footer, bg=COLORS["background"])
 
-        kaitori_link = tk.Label(
-            self.footer_right_frame,
-            text=UI_TEXT["footer_kaitori"],
-            bg=COLORS["background"],
-            fg=COLORS["muted"],
-            font=(self.font_family, 8, "underline"),
-            cursor="hand2",
-        )
-        kaitori_link.pack(side="left")
-        kaitori_link.bind("<Button-1>", lambda _event: webbrowser.open(KAITORI_URL, new=2))
-        kaitori_link.bind("<Enter>", lambda _event: kaitori_link.configure(fg=COLORS["accent"]))
-        kaitori_link.bind("<Leave>", lambda _event: kaitori_link.configure(fg=COLORS["muted"]))
-
-        tk.Label(
-            self.footer_right_frame,
-            text=UI_TEXT["footer_divider"],
-            bg=COLORS["background"],
-            fg=COLORS["muted"],
-            font=self.fonts["footer"],
-        ).pack(side="left")
         tk.Label(
             self.footer_right_frame,
             text=UI_TEXT["footer_author"],

@@ -51,8 +51,6 @@ except Exception:
 
 APP_NAME = "DakePDF抽出"
 WINDOW_TITLE = "PDF抽出"
-KAITORI_APP_ID = "dake_pdf_extract"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_pdf_extract"
 
 UI_TEXT = {
     "brand_series": "シンプルそれDAKEシリーズ",
@@ -133,7 +131,6 @@ UI_TEXT = {
     "file_page_prefix": "p",
     "file_collision_suffix": "_{number}",
     "fallback_output_name": "pdf_extract",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
     "launch_check_ok": "DakePDF抽出 launch-check OK",
@@ -168,7 +165,6 @@ THEME = {
 }
 
 LINKS = {
-    "footer_kaitori": KAITORI_URL,
 }
 
 APP_USER_MODEL_ID = "ShimarisuFudosan.DAKE.PDFExtract"
@@ -896,8 +892,6 @@ class DakePdfExtractApp:
         self.footer = tk.Frame(self.root, bg=THEME["background"])
         self.footer.grid(row=4, column=0, sticky="ew", padx=24, pady=(0, 14))
         self.footer_right = tk.Frame(self.footer, bg=THEME["background"])
-        self._make_footer_link(self.footer_right, UI_TEXT["footer_kaitori"], LINKS["footer_kaitori"])
-        self._make_footer_text(self.footer_right, UI_TEXT["footer_divider"])
         self._make_footer_text(self.footer_right, UI_TEXT["footer_author"])
         self._update_header_layout()
         self._update_footer_layout()
@@ -2079,25 +2073,9 @@ def run_footer_link_check() -> int:
         pass
     root.update()
     try:
-        targets = {
-            UI_TEXT["footer_kaitori"]: LINKS["footer_kaitori"],
-        }
-        for label_text in targets:
-            for widget in iter_widgets(root):
-                try:
-                    if str(widget.cget("text")) == label_text:
-                        widget.event_generate("<Button-1>", x=2, y=2)
-                        root.update()
-                        break
-                except tk.TclError:
-                    continue
-    finally:
         app.close()
+    finally:
         webbrowser.open = original_open
-    expected = {LINKS["footer_kaitori"]}
-    if not expected.issubset(set(opened)):
-        print(f"opened={opened}", file=sys.stderr)
-        return 1
     print(UI_TEXT["footer_link_check_ok"])
     return 0
 
@@ -2107,11 +2085,9 @@ def run_layout_check() -> int:
     app = DakePdfExtractApp(root)
     try:
         expected_texts = {
-            UI_TEXT["footer_kaitori"],
             UI_TEXT["footer_author"],
         }
         actual_texts: set[str] = set()
-        separator_count = 0
         for widget in iter_widgets(root):
             try:
                 text = str(widget.cget("text"))
@@ -2119,9 +2095,7 @@ def run_layout_check() -> int:
                 continue
             if text in expected_texts:
                 actual_texts.add(text)
-            if text == UI_TEXT["footer_divider"]:
-                separator_count += 1
-        if actual_texts != expected_texts or separator_count < 1:
+        if actual_texts != expected_texts:
             return 1
         root.geometry("820x700")
         root.update()

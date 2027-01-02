@@ -17,8 +17,6 @@ from tkinter import font as tkfont
 APP_NAME = "Dake全社員メール起動"
 WINDOW_TITLE = "Dake全社員メール起動"
 DISPLAY_NAME = "全社員メール"
-KAITORI_APP_ID = "dake_mail_allstaff"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_mail_allstaff"
 
 UI_TEXT = {
     "main_title": "全社員宛メールを開く",
@@ -47,7 +45,6 @@ UI_TEXT = {
     "error_no_to": "宛先が未設定です。宛先設定を確認してください。",
     "error_save_no_to": "TOを1件以上入力してから保存してください。",
     "launch_check_ok": "DAKE_Mail_AllStaff launch-check OK",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
 }
@@ -66,7 +63,6 @@ COLORS = {
 }
 
 LINK_URLS = {
-    "footer_kaitori": KAITORI_URL,
 }
 
 CONFIG_FILE_NAME = "Dake_AllStaff_Mail_config.json"
@@ -510,8 +506,6 @@ class AllStaffMailApp:
         footer_links = tk.Frame(footer, bg=COLORS["background"])
         footer_links.pack(side="right")
 
-        self.create_footer_link(footer_links, "footer_kaitori")
-        self.create_footer_text(footer_links, "footer_divider")
         self.create_footer_text(footer_links, "footer_author")
 
     def create_footer_link(self, parent: tk.Widget, text_key: str) -> None:

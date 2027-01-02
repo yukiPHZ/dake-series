@@ -57,9 +57,21 @@ def runtime_files(exe_path: Path) -> list[tuple[Path, str]]:
     return [(path, (Path(root.name) / path.relative_to(root)).as_posix()) for path in files]
 
 
-def write_verified_zip(zip_path: Path, exe_path: Path, readme: Path, notice: Path) -> None:
+def write_verified_zip(
+    zip_path: Path,
+    exe_path: Path,
+    readme: Path,
+    notice: Path,
+    extra_files: list[tuple[Path, str]] | None = None,
+) -> None:
     payload = runtime_files(exe_path)
-    expected = payload + [(readme, "README.txt"), (notice, "注意事項.txt")]
+    existing_names = {name for _, name in payload}
+    extras = [
+        (src, arc)
+        for src, arc in (extra_files or [])
+        if arc not in existing_names and src.is_file()
+    ]
+    expected = payload + extras + [(readme, "README.txt"), (notice, "注意事項.txt")]
     names = [name for _, name in expected]
     if len(names) != len(set(names)):
         raise ValueError("Duplicate archive paths")

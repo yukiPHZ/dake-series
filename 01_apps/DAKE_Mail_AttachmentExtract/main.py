@@ -5,7 +5,6 @@ import queue
 import sys
 import threading
 import tkinter as tk
-import webbrowser
 from pathlib import Path
 from tkinter import filedialog, font, ttk
 from tkinter.scrolledtext import ScrolledText
@@ -17,8 +16,6 @@ from extract import UI_TEXT, process
 from native_ole_drop import NativeOleDropRegistration, OleDropPayload
 
 APP_NAME = "Dakeメール添付抽出"
-KAITORI_APP_ID = "dake_mail_attachmentextract"
-KAITORI_URL = f"https://dakeapp.com/go/kaitori?app={KAITORI_APP_ID}"
 CONFIG = Path(os.getenv("LOCALAPPDATA", Path.home())) / "PEAKHEADZ" / "DakeMail_AttachmentExtract" / "settings.json"
 UI_TEXT.update({
     "title": APP_NAME, "drop": "ここにメールをドロップ",
@@ -32,7 +29,7 @@ UI_TEXT.update({
     "failed": "処理を完了できません。保存先の空き容量や権限を確認してください。",
     "config": "設定を保存できませんでした。", "ole": "ドロップを利用できません。メールを選んでください。",
     "open_error": "フォルダを開けませんでした。{}", "drop_error": "ドロップを読み取れません。{}",
-    "footer_kaitori": "戸建買取査定", "footer_author": " ｜ by Yukihiko Kikuta",
+    "footer_author": "by Yukihiko Kikuta",
 })
 BG, BLUE, MUTED, INK = "#f4f6f9", "#185bc1", "#576579", "#18283e"
 
@@ -127,10 +124,6 @@ class App:
         foot = tk.Frame(outer, bg=BG)
         foot.pack(side="bottom", fill="x", pady=(12, 0))
         label(foot, "footer_author", 8, MUTED).pack(side="right")
-        link = label(foot, "footer_kaitori", 8, MUTED)
-        link.configure(cursor="hand2")
-        link.bind("<Button-1>", lambda _: webbrowser.open(KAITORI_URL))
-        link.pack(side="right")
         self.log = ScrolledText(outer, height=6, width=55, wrap="char", state="disabled", relief="flat",
                                 bg="white", fg=INK, padx=10, pady=8, font=normal)
         self.log.pack(fill="both", expand=True, pady=(7, 0))

@@ -22,8 +22,6 @@ from tkinter import filedialog, font as tkfont, messagebox, ttk
 APP_NAME = "Dakeリフォーム進捗管理"
 WINDOW_TITLE = "Dakeリフォーム進捗管理"
 COPYRIGHT = "© Yukihiko Kikuta / PEAKHEADZ"
-KAITORI_APP_ID = "dake_reform_progress"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_reform_progress"
 
 UI_TEXT = {
     "main_title": "リフォーム進捗カレンダーを作る",
@@ -85,7 +83,6 @@ UI_TEXT = {
     "error_save_folder": "保存先フォルダを選択してください。",
     "error_no_work": "PDFに出力できる工程がありません。",
     "error_reportlab_missing": "PDF生成に必要な reportlab が見つかりません。",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
     "pdf_title": "リフォーム進捗カレンダー",
@@ -185,7 +182,6 @@ FREE_WORK_COUNT = 3
 DAYS_PER_ROW = 7
 FOOTER_COMPACT_WIDTH = 1280
 LINKS = {
-    "footer_kaitori": KAITORI_URL,
 }
 
 THEME = {
@@ -1608,8 +1604,6 @@ class ReformProgressApp:
         for child in self.footer.winfo_children():
             child.destroy()
         right = tk.Frame(self.footer, bg=THEME["background"])
-        self.make_footer_link(right, UI_TEXT["footer_kaitori"], LINKS["footer_kaitori"])
-        self.make_footer_text(right, UI_TEXT["footer_divider"])
         self.make_footer_text(right, UI_TEXT["footer_author"])
         right.pack(side="right")
 

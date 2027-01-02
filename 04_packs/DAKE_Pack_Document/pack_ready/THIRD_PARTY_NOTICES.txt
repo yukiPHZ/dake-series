@@ -45,6 +45,54 @@ EXE単体をコピーした場合の起動に隣接するライセンスフォ�
 各文書の条件は同梱した原文を参照してください。
 参照: https://github.com/pypdfium2-team/pypdfium2
 
+=== DakeImageToPDF (DAKE_Image_ToPDF) ===
+DakeImageToPDF (DAKE_Image_ToPDF) — サードパーティ製ソフトウェア表記
+
+本製品に AGPL / GPL / LGPL ライセンスのランタイムライブラリは同梱されていません。
+（PyInstaller ブートローダーのみ PyInstaller Bootloader Exception 付き GPL-2.0 が適用されます。）
+
+使用ライブラリ:
+- Pillow 12.3.0 (MIT-CMU) — https://github.com/python-pillow/Pillow
+- tkinterdnd2 0.4.3 (MIT License) — https://github.com/pmgagne/tkinterdnd2
+
+ランタイム・パッケージャ:
+- CPython (PSF-2.0 License) — https://www.python.org/
+- PyInstaller Bootloader (GPL-2.0 with PyInstaller Bootloader Exception) — https://github.com/pyinstaller/pyinstaller
+
+お問い合わせ: PEAKHEADZ / contact@peakheadz.com
+
+=== Dake画像リサイズ (DAKE_Image_Resize) ===
+Dake画像リサイズ (DAKE_Image_Resize) — サードパーティ製ソフトウェア表記
+
+本製品に AGPL / GPL / LGPL ライセンスのランタイムライブラリは同梱されていません。
+（PyInstaller ブートローダーのみ PyInstaller Bootloader Exception 付き GPL-2.0 が適用されます。）
+
+使用ライブラリ:
+- Pillow 12.3.0 (MIT-CMU) — https://github.com/python-pillow/Pillow
+- tkinterdnd2 0.4.3 (MIT License) — https://github.com/pmgagne/tkinterdnd2
+
+ランタイム・パッケージャ:
+- CPython (PSF-2.0 License) — https://www.python.org/
+- PyInstaller Bootloader (GPL-2.0 with PyInstaller Bootloader Exception) — https://github.com/pyinstaller/pyinstaller
+
+お問い合わせ: PEAKHEADZ / contact@peakheadz.com
+
+=== 貼る (DAKE_Image_PasteA4) ===
+貼る (DAKE_Image_PasteA4) — サードパーティ製ソフトウェア表記
+
+本製品に AGPL / GPL / LGPL ライセンスのランタイムライブラリは同梱されていません。
+（PyInstaller ブートローダーのみ PyInstaller Bootloader Exception 付き GPL-2.0 が適用されます。）
+
+使用ライブラリ:
+- Pillow 12.3.0 (MIT-CMU) — https://github.com/python-pillow/Pillow
+- mss (MIT License) — https://github.com/BoboTiG/python-mss
+
+ランタイム・パッケージャ:
+- CPython (PSF-2.0 License) — https://www.python.org/
+- PyInstaller Bootloader (GPL-2.0 with PyInstaller Bootloader Exception) — https://github.com/pyinstaller/pyinstaller
+
+お問い合わせ: PEAKHEADZ / contact@peakheadz.com
+
 === DakePDF分割Select (DAKE_PDF_SplitSelect) ===
 DakePDF分割Select - Third-Party Notices
 

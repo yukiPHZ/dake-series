@@ -17,8 +17,6 @@ from PIL import Image, ImageGrab, ImageOps, ImageTk
 
 APP_NAME = "Dakeスクショ印刷"
 WINDOW_TITLE = "Dakeスクショ印刷"
-KAITORI_APP_ID = "dake_screenshot_print"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_screenshot_print"
 
 UI_TEXT = {
     "main_title": "スクショをA4縦で印刷する",
@@ -51,7 +49,6 @@ UI_TEXT = {
     "error_start_page": "印刷ページを開始できません。",
     "error_end_page": "印刷ページを完了できません。",
     "error_end_doc": "印刷ジョブを完了できません。",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
 }
@@ -75,7 +72,6 @@ THEME = {
 }
 
 LINKS = {
-    "footer_kaitori": KAITORI_URL,
 }
 
 STATUS_THEME = {
@@ -564,8 +560,6 @@ class ScreenshotPrintApp:
         self.footer_right = tk.Frame(self.footer, bg=THEME["background"])
         self.footer_right.pack(side="right")
 
-        self._make_footer_link(self.footer_right, UI_TEXT["footer_kaitori"], LINKS["footer_kaitori"])
-        self._make_footer_text(self.footer_right, UI_TEXT["footer_divider"])
         self._make_footer_text(self.footer_right, UI_TEXT["footer_author"])
 
     def _make_footer_link(self, parent: tk.Frame, label: str, url: str) -> None:

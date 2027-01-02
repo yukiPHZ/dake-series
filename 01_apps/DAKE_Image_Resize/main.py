@@ -28,8 +28,6 @@ except ImportError:
 
 APP_NAME = "画像リサイズ"
 WINDOW_TITLE = "画像リサイズ"
-KAITORI_APP_ID = "dake_image_resize"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_image_resize"
 
 UI_TEXT = {
     "main_title": "画像をリサイズする",
@@ -49,7 +47,6 @@ UI_TEXT = {
     "status_saving": "保存中",
     "status_complete": "保存完了",
     "status_error": "エラー",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
     "dialog_complete_title": "保存完了",
@@ -97,7 +94,6 @@ COLORS = {
 }
 
 LINK_URLS = {
-    "footer_kaitori": KAITORI_URL,
 }
 
 SUPPORTED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff"}
@@ -665,8 +661,6 @@ class ImageResizeApp:
         right = tk.Frame(footer, bg=COLORS["base_bg"])
         right.pack(side="right")
 
-        self.create_footer_link(right, "footer_kaitori")
-        self.create_footer_text(right, "footer_divider")
         self.create_footer_text(right, "footer_author")
 
     def create_footer_link(self, parent: tk.Frame, text_key: str) -> None:

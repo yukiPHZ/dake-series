@@ -16,8 +16,6 @@ from tkinter import font as tkfont
 APP_NAME = "Dake築年数"
 WINDOW_TITLE = "築年数"
 DISPLAY_NAME = "築年数"
-KAITORI_APP_ID = "dake_year_age"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_year_age"
 
 UI_TEXT = {
     "main_title": "築年数を調べる",
@@ -35,13 +33,11 @@ UI_TEXT = {
     "error_future": "未来の年は築年数を計算できません",
     "error_era": "対応している元号は 令和 / 平成 / 昭和 です",
     "era_first_year": "元",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
 }
 
 URLS = {
-    "footer_kaitori": KAITORI_URL,
 }
 
 COLORS = {
@@ -363,12 +359,6 @@ class DakeYearAgeApp:
         line2 = tk.Frame(footer, bg=COLORS["base_bg"])
         line2.pack(anchor=tk.CENTER, pady=(4, 6))
 
-        self.add_footer_link(
-            line2,
-            UI_TEXT["footer_kaitori"],
-            URLS["footer_kaitori"],
-        )
-        self.add_footer_text(line2, UI_TEXT["footer_divider"])
         self.add_footer_text(line2, UI_TEXT["footer_author"])
 
     def add_footer_text(self, parent: tk.Frame, text: str) -> None:

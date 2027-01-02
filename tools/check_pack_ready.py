@@ -273,8 +273,18 @@ def check_pack(pack_dir: Path) -> PackCheck:
         manifest_pack_zip = str(manifest.get("pack_zip") or "")
         if manifest_pack_zip:
             manifest_pack_path = ROOT / manifest_pack_zip
-            if manifest_pack_path.exists() and str(manifest.get("pack_zip_sha256") or "") != sha256(manifest_pack_path):
-                result.stale.append("pack_zip_sha256")
+            if manifest_pack_path.exists():
+                if str(manifest.get("pack_zip_sha256") or "") != sha256(manifest_pack_path):
+                    result.stale.append("pack_zip_sha256")
+                try:
+                    import zipfile
+                    with zipfile.ZipFile(manifest_pack_path, "r") as zf:
+                        nested = [n for n in zf.namelist() if n.lower().endswith(".zip")]
+                        if nested:
+                            result.warnings.append(f"nested_zip:{len(nested)}")
+                            result.stale.append("nested_zip_present")
+                except zipfile.BadZipFile:
+                    result.missing.append("pack_zip_corrupt")
         if str(manifest.get("booth_url") or "").strip() != result.booth_url:
             result.stale.append("pack_booth_url")
     return result

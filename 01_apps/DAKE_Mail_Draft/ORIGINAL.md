@@ -211,7 +211,7 @@ Windows
 - BOOTH価格案: 500円
 - BOOTH URL: https://peakheadz.booth.pm/items/8448001
 - GitHub Release: 履歴ページのみ。無料配布assetは2026-11-22に終了
-- Store販売: Stripe Payment Link（300円）
+- Store販売: Stripe Payment Link（500円・税込買い切り）
 
 ## 配布・ダウンロード方針
 

@@ -18,8 +18,6 @@ from tkinter import messagebox
 
 APP_NAME = "DakeGitメモ"
 WINDOW_TITLE = "DakeGitメモ"
-KAITORI_APP_ID = "dake_git_memo"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_git_memo"
 
 UI_TEXT = {
     "app_title": APP_NAME,
@@ -46,13 +44,11 @@ UI_TEXT = {
     "changes_description": "選んだ時点から現在までの変更です。",
     "changes_empty": "変更はありません",
     "empty_line": "（空行）",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
 }
 
 LINK_URLS = {
-    "footer_kaitori": KAITORI_URL,
 }
 
 COLORS = {
@@ -567,8 +563,6 @@ class DakeGitMemoApp:
         self._footer_link_line(right)
 
     def _footer_link_line(self, parent: tk.Widget) -> None:
-        self._footer_link(parent, "footer_kaitori")
-        self._footer_text(parent, UI_TEXT["footer_divider"])
         self._footer_text(parent, UI_TEXT["footer_author"])
 
     def _load_initial_text(self) -> None:

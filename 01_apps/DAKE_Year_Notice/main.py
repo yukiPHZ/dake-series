@@ -12,8 +12,6 @@ from tkinter import font as tkfont
 
 APP_NAME = "Dake今年の注意点"
 WINDOW_TITLE = "今年の注意点"
-KAITORI_APP_ID = "dake_year_notice"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_year_notice"
 
 UI_TEXT = {
     "main_title": "今年の注意点",
@@ -28,13 +26,11 @@ UI_TEXT = {
     "year_with_era_format": "{year}年（{era}）",
     "reiwa_first_year": "令和元年",
     "reiwa_year_format": "令和{year}年",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
 }
 
 LINK_URLS = {
-    "footer_kaitori": KAITORI_URL,
 }
 
 FONT_FALLBACKS = ("BIZ UDPGothic", "Yu Gothic UI", "Meiryo", "TkDefaultFont")
@@ -262,8 +258,6 @@ class YearNoticeApp(tk.Tk):
         footer_row = tk.Frame(footer, bg=COLORS["background"])
         footer_row.pack(anchor="center")
 
-        self._add_footer_link(footer_row, "footer_kaitori")
-        self._add_footer_label(footer_row, UI_TEXT["footer_divider"])
         self._add_footer_label(footer_row, UI_TEXT["footer_author"])
 
     def _add_footer_label(self, parent: tk.Widget, text: str) -> None:

@@ -1,11 +1,18 @@
 【注意事項】
 
 ・このZIPはDAKEシリーズのパック商品です
-・収録アプリは、それぞれのZIPを解凍してから起動してください
-・Windows向けアプリです
+・収録アプリはすべて apps/<アプリ名>/ フォルダ内に展開済みで配置されています（二重ZIPはありません）
+・対応OS: Windows 11（64bit）
 ・大切なファイルは事前にバックアップしてください
-・本パックおよび収録アプリの無断転載・再配布を禁止します
-・環境によっては起動時にWindowsの警告が表示される場合があります
+・本パックおよび収録アプリの無断転載・再配布・改変物の配布を禁止します
+・起動時に Windows SmartScreen 等の保護画面が表示される場合があります。
+  セキュリティ機能を無効化したり、無条件に警告を回避したりはせず、
+  公式の DAKE Store（https://store.dakeapp.com/）から入手したファイルであること、
+  ファイル整合性（サイズ・SHA-256）、および組織のITポリシーをご確認ください。
+
+再ダウンロード・更新案内: https://dakeapp.com/update/
+サポート案内: https://dakeapp.com/support/
+お問い合わせ: contact@peakheadz.com
 
 PEAKHEADZ
 https://peakheadz.com

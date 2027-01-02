@@ -17,8 +17,6 @@ from tkinter import filedialog, font as tkfont, messagebox
 
 APP_NAME = "Dakeフォルダ一覧"
 WINDOW_TITLE = "フォルダ一覧"
-KAITORI_APP_ID = "dake_folder_list"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_folder_list"
 
 UI_TEXT = {
     "main_title": "フォルダ構成を見る",
@@ -35,7 +33,6 @@ UI_TEXT = {
     "status_copied": "コピーしました",
     "status_saved": "保存しました",
     "status_error": "エラーが発生しました",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
     "dialog_select_folder": "一覧化するフォルダを選んでください",
@@ -89,7 +86,6 @@ COLORS = {
 }
 
 LINK_URLS = {
-    "footer_kaitori": KAITORI_URL,
 }
 
 FONT_CANDIDATES = ("BIZ UDPGothic", "Yu Gothic UI", "Meiryo")
@@ -542,8 +538,6 @@ class FolderListApp:
         self._footer_link_line(right)
 
     def _footer_link_line(self, parent: tk.Widget) -> None:
-        self._footer_link(parent, UI_TEXT["footer_kaitori"], LINK_URLS["footer_kaitori"])
-        self._footer_label(parent, UI_TEXT["footer_divider"])
         self._footer_label(parent, UI_TEXT["footer_author"])
 
     def _footer_label(self, parent: tk.Widget, text: str) -> None:

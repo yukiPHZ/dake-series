@@ -27,8 +27,6 @@ except Exception:
 
 APP_NAME = "DakePDFここ見て"
 WINDOW_TITLE = "PDFここ見て"
-KAITORI_APP_ID = "dake_pdf_lookhere"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_pdf_lookhere"
 
 UI_TEXT = {
     "brand_series": "シンプルそれDAKEシリーズ",
@@ -68,7 +66,6 @@ UI_TEXT = {
     "message_same_file": "元PDFとは別名で保存してください。",
     "message_unknown_error": "原因を特定できませんでした。",
     "save_suffix": "_ここ見て",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
 }
@@ -109,7 +106,6 @@ FOOTER_BREAKPOINT = 960
 _FITZ_MODULE: object | None = None
 
 LINKS = {
-    "footer_kaitori": KAITORI_URL,
 }
 
 
@@ -483,13 +479,6 @@ class LookHereApp:
         self.footer_container.columnconfigure(0, weight=1)
 
         self.footer_right_line = tk.Frame(self.footer_container, bg=THEME["background"])
-        self.footer_kaitori_link = self._make_footer_link(
-            self.footer_right_line,
-            UI_TEXT["footer_kaitori"],
-            LINKS["footer_kaitori"],
-        )
-        self.footer_kaitori_link.pack(side="left")
-        self._make_footer_divider(self.footer_right_line).pack(side="left")
         tk.Label(
             self.footer_right_line,
             text=UI_TEXT["footer_author"],

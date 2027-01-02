@@ -39,8 +39,6 @@ APP_NAME = "HEIC→JPG変換"
 WINDOW_TITLE = APP_NAME
 EXE_NAME = "DakeHEIC_JPG.exe"
 INTERNAL_NAME = "DakeHEIC_JPG"
-KAITORI_APP_ID = "dake_image_heictojpg"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_image_heictojpg"
 BRAND_SERIES = "シンプルそれDAKEシリーズ"
 MAIN_DESCRIPTION = "HEIC画像をドロップするだけでJPGに変換します。"
 
@@ -71,13 +69,11 @@ UI_TEXT = {
     "dialog_select_title": "HEIC画像を選択してください",
     "file_type_heic": "HEIC画像",
     "file_type_all": "すべてのファイル",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
 }
 
 FOOTER_URLS = {
-    "footer_kaitori": KAITORI_URL,
 }
 
 COLORS = {
@@ -285,8 +281,6 @@ class DakeHeicJpgApp:
         right = tk.Frame(footer, bg=COLORS["base_bg"])
         right.pack(side="right")
 
-        self.create_footer_link(right, "footer_kaitori")
-        self.create_footer_text(right, "footer_divider")
         self.create_footer_text(right, "footer_author")
 
     def create_footer_text(self, parent: tk.Frame, text_key: str) -> None:

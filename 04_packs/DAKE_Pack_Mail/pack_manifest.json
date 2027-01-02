@@ -1,6 +1,6 @@
 {
   "schema": "dake_pack_manifest_v1",
-  "generated_at": "2026-11-29T08:06:23+09:00",
+  "generated_at": "2027-01-02T21:13:16+09:00",
   "folder_name": "DAKE_Pack_Mail",
   "display_name": "DAKE メール準備パック",
   "status": "available",
@@ -15,8 +15,8 @@
       "booth_url": "https://peakheadz.booth.pm/items/8448014",
       "source_zip": "01_apps/DAKE_Mail_List/booth_ready/DakeMail_List.zip",
       "source_zip_name": "DakeMail_List.zip",
-      "source_zip_size": 17383156,
-      "source_zip_sha256": "98348b13f4f94026a94ad20d5bd903399a1ab70475f9b595b1f05cf40f7c2c99"
+      "source_zip_size": 41919389,
+      "source_zip_sha256": "7392f97e00cb99cc82bf67281c6bcd29b4cbd5e79a53f1ca81a18482c9418488"
     },
     {
       "folder": "DAKE_Mail_Address_Format",
@@ -26,8 +26,8 @@
       "booth_url": "https://peakheadz.booth.pm/items/8447996",
       "source_zip": "01_apps/DAKE_Mail_Address_Format/booth_ready/DakeMail_Address_Format.zip",
       "source_zip_name": "DakeMail_Address_Format.zip",
-      "source_zip_size": 10135087,
-      "source_zip_sha256": "93688ce33c563acb5b402a9b4dea584d030c02bf4d73ef4d4188aad8567715d4"
+      "source_zip_size": 10134005,
+      "source_zip_sha256": "c6a6e99b126343c8ee568702279e5094a03351e472d5ad92becaee4bad343a2c"
     },
     {
       "folder": "DAKE_Mail_Draft",
@@ -37,13 +37,13 @@
       "booth_url": "https://peakheadz.booth.pm/items/8448001",
       "source_zip": "01_apps/DAKE_Mail_Draft/booth_ready/DakeMail_Draft.zip",
       "source_zip_name": "DakeMail_Draft.zip",
-      "source_zip_size": 14026298,
-      "source_zip_sha256": "01279373a1173f356310040a796d428ea056c15625bfd41bf00a3d3611a80b1a"
+      "source_zip_size": 14027114,
+      "source_zip_sha256": "dab57da090f6ec7aa184662172dde3a901ca5cd869ce048d44c2cfce4a441eee"
     }
   ],
   "pack_zip": "04_packs/DAKE_Pack_Mail/pack_ready/DAKE_Pack_Mail.zip",
-  "pack_zip_size": 41556459,
+  "pack_zip_size": 66083427,
   "thumbnail": "assets/booth_thumbnail.jpg",
   "ready_thumbnail": "pack_ready/booth_thumbnail.jpg",
-  "pack_zip_sha256": "64473d1454acbecaed9376ed4b9b2fef9fc3b69054cc654fde92629fd0aaf1a9"
+  "pack_zip_sha256": "e662ef26b957d2181317ca31fdbd0f172a976483ec8ea0f83e48c029ebaa3479"
 }

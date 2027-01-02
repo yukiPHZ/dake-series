@@ -32,3 +32,5 @@ playwright_profile/
 
 # Local sync reports & temp files
 tmp/
+.wrangler/
+**/.wrangler/

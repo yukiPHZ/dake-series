@@ -1,0 +1,17 @@
+Dakeメール添付抽出 (DAKE_Mail_AttachmentExtract) — サードパーティ製ソフトウェア表記
+
+本製品に AGPL / GPL / LGPL ライセンスのランタイムライブラリは同梱されていません。
+（PyInstaller ブートローダーのみ PyInstaller Bootloader Exception 付き GPL-2.0 が適用されます。）
+
+使用ライブラリ:
+- pywin32 311 (PSF-2.0 License) — https://github.com/mhammond/pywin32
+- olefile 0.47 (BSD-2-Clause License) — https://github.com/decalage2/olefile
+- pypdfium2 5.13.0 (Apache-2.0 OR BSD-3-Clause) / PDFium (BSD-3-Clause) — https://github.com/pypdfium2-team/pypdfium2
+- Pillow 12.3.0 (MIT-CMU) — https://github.com/python-pillow/Pillow
+- reportlab 4.2.2 (BSD-3-Clause) — https://github.com/reportlab/reportlab（未使用 DarkGarden フォント群除外対象）
+
+ランタイム・パッケージャ:
+- CPython (PSF-2.0 License) — https://www.python.org/
+- PyInstaller Bootloader (GPL-2.0 with PyInstaller Bootloader Exception) — https://github.com/pyinstaller/pyinstaller
+
+お問い合わせ: PEAKHEADZ / contact@peakheadz.com

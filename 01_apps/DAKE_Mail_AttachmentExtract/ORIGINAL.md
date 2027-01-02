@@ -107,7 +107,7 @@ PDF全ページを300dpi（標準）または600dpiで直接描画し、AI解析
 - ダウンロード導線: Stripe決済後にprivate R2から配布。
 - payment_status: stripe_ready
 ## 価格・販売方針
-税込1,980円の買い切り（2026-12-30改定予定／発売時2026-12-19は税込500円）。販売先はDAKE Store。
+税込1,980円の買い切り（発売時2026-12-19は税込500円）。販売先はDAKE Store。
 
 ## 配布・ダウンロード方針
 GitHub Releaseにリリース履歴を掲載。配布ZIPは決済後にDAKE Store経由で提供。

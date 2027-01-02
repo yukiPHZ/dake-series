@@ -13,8 +13,6 @@ from tkinter import font as tkfont, messagebox
 
 APP_NAME = "Dake昨日タスクメモ"
 WINDOW_TITLE = "昨日タスクメモ"
-KAITORI_APP_ID = "dake_yesterday_task_memo"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_yesterday_task_memo"
 
 UI_TEXT = {
     "main_title": "昨日を見る。今日を書く。",
@@ -37,13 +35,11 @@ UI_TEXT = {
     "dialog_clear_title": "確認",
     "dialog_clear_body": "今日のメモを空にします。よろしいですか？",
     "dialog_error_title": "確認してください",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
 }
 
 LINK_URLS = {
-    "footer_kaitori": KAITORI_URL,
 }
 
 COLORS = {
@@ -462,8 +458,6 @@ class YesterdayTaskMemoApp:
         self._footer_link_line(links)
 
     def _footer_link_line(self, parent: tk.Widget) -> None:
-        self._footer_link(parent, UI_TEXT["footer_kaitori"], LINK_URLS["footer_kaitori"])
-        self._footer_label(parent, UI_TEXT["footer_divider"])
         self._footer_label(parent, UI_TEXT["footer_author"])
 
     def _footer_label(self, parent: tk.Widget, text: str) -> None:

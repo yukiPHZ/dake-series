@@ -26,8 +26,6 @@ except Exception:
 
 APP_NAME = "PDFマーカー"
 WINDOW_TITLE = "PDFマーカー"
-KAITORI_APP_ID = "dake_pdf_marker"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_pdf_marker"
 
 UI_TEXT = {
     "brand_series": "シンプルそれDAKEシリーズ",
@@ -47,7 +45,6 @@ UI_TEXT = {
     "status_error": "エラー",
     "empty_title": "PDFを追加してください",
     "empty_subtitle": "表示されたページ上をドラッグします。",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
     "dialog_open_title": "PDFを選択",
@@ -90,7 +87,6 @@ THEME = {
 }
 
 LINKS = {
-    "footer_kaitori": KAITORI_URL,
 }
 
 FONT_CANDIDATES = ("BIZ UDPGothic", "Yu Gothic UI", "Meiryo")
@@ -485,8 +481,6 @@ class PDFMarkerApp:
 
         self.right_footer = tk.Frame(self.footer, bg=THEME["background"])
         self.right_footer.grid(row=0, column=0, sticky="e")
-        self._make_footer_link(self.right_footer, "footer_kaitori").grid(row=0, column=0, sticky="e")
-        self._make_footer_divider(self.right_footer).grid(row=0, column=1, sticky="e")
         self.footer_author_label = tk.Label(
             self.right_footer,
             text=UI_TEXT["footer_author"],
@@ -495,7 +489,7 @@ class PDFMarkerApp:
             font=self.small_font,
             anchor="e",
         )
-        self.footer_author_label.grid(row=0, column=2, sticky="e")
+        self.footer_author_label.grid(row=0, column=0, sticky="e")
         self._update_responsive_layout()
 
     def _make_button(self, parent: tk.Misc, text_key: str, command: object, primary: bool = False) -> tk.Button:

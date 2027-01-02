@@ -26,8 +26,6 @@ except Exception:
 
 APP_NAME = "Dake貼る"
 WINDOW_TITLE = "Dake貼る"
-KAITORI_APP_ID = "dake_image_pastea4"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_image_pastea4"
 
 UI_TEXT = {
     "main_title": "ウインドウを貼る",
@@ -50,7 +48,6 @@ UI_TEXT = {
     "status_exporting": "画像を出力中",
     "status_complete": "完了しました",
     "status_error": "処理できませんでした",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
     "window_list_title": "起動中のウインドウ",
@@ -99,7 +96,6 @@ THEME = {
 }
 
 LINK_URLS = {
-    "footer_kaitori": KAITORI_URL,
 }
 
 STATUS_THEME = {
@@ -818,8 +814,6 @@ class DakePasteA4App:
         self.footer.grid_columnconfigure(0, weight=1)
 
         self.footer_right = tk.Frame(self.footer, bg=THEME["background"])
-        self._make_footer_link(self.footer_right, UI_TEXT["footer_kaitori"], LINK_URLS["footer_kaitori"])
-        self._make_footer_text(self.footer_right, UI_TEXT["footer_divider"])
         self._make_footer_text(self.footer_right, UI_TEXT["footer_author"])
 
         self.footer.bind("<Configure>", lambda event: self._layout_footer(event.width))

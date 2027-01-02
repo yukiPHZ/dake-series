@@ -41,8 +41,6 @@ def _ensure_dnd() -> None:
 
 APP_NAME = "DakePDF分割One"
 WINDOW_TITLE = "PDF分割One"
-KAITORI_APP_ID = "dake_pdf_splitone"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_pdf_splitone"
 CONFIG_NAME = "dake_pdf_split_one_config.json"
 FONT_NAME = "Yu Gothic UI"
 WINDOW_WIDTH = 860
@@ -103,7 +101,6 @@ UI_TEXT = {
     "complete_detail": "保存フォルダを開きます。",
     "save_folder_prefix": "保存先",
     "output_folder_prefix": "出力フォルダ",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
 }
@@ -939,12 +936,6 @@ class SplitOneApp:
         right_block = tk.Frame(footer, bg=THEME["bg"])
         right_block.pack(side="right")
 
-        self._create_footer_link(
-            right_block,
-            UI_TEXT["footer_kaitori"],
-            KAITORI_URL,
-        ).pack(side="left")
-        self._create_footer_text(right_block, UI_TEXT["footer_divider"]).pack(side="left")
         self._create_footer_text(right_block, UI_TEXT["footer_author"]).pack(side="left")
 
     def _create_footer_text(self, parent, text: str) -> tk.Label:

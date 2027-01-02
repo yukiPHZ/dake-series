@@ -21,8 +21,6 @@ from tkinter import filedialog, font as tkfont, messagebox, ttk
 APP_NAME = "Dake工程カレンダー"
 WINDOW_TITLE = "工程カレンダー"
 COPYRIGHT = "© Yukihiko Kikuta / PEAKHEADZ"
-KAITORI_APP_ID = "dake_work_calendar"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_work_calendar"
 
 UI_TEXT = {
     "display_name": "工程カレンダー",
@@ -57,7 +55,6 @@ UI_TEXT = {
     "error_date_order": "終了日は開始日以降の日付にしてください。",
     "error_save_folder": "保存先フォルダを選択してください。",
     "error_reportlab_missing": "PDF生成に必要な reportlab が見つかりません。reportlab をインストールしてください。",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
     "pdf_site_placeholder": "現場名未入力",
@@ -107,7 +104,6 @@ HEADER_BREAKPOINT = 920
 DAYS_PER_ROW = 7
 
 LINK_TARGETS = {
-    "footer_kaitori": KAITORI_URL,
 }
 
 COLORS = {
@@ -813,8 +809,6 @@ class WorkCalendarApp:
 
     def footer_link_row(self, parent: tk.Misc) -> tk.Frame:
         row = tk.Frame(parent, bg=COLORS["background"])
-        self.link_label(row, UI_TEXT["footer_kaitori"], LINK_TARGETS["footer_kaitori"]).pack(side="left")
-        self.plain_footer_label(row, UI_TEXT["footer_divider"]).pack(side="left")
         self.plain_footer_label(row, UI_TEXT["footer_author"]).pack(side="left")
         return row
 

@@ -108,18 +108,20 @@ Checkout目視は必要時のsmoke check、Store本番確認はDISTRIBUTION側�
 
 ## UI
 
-新規アプリと次回更新対象の基本フッターは次の2要素だけです。
+フッター構成は有料・無料で分けます（2027-01-02 オーナー決定）。
+
+- **有料アプリ（およびしまりすくん v2.0）**: 戸建買取査定リンクを含めず、非リンクの `by Yukihiko Kikuta` のみとします。
+- **無料看板アプリ（`DAKE_PDF_Merge` のみ）**: 左端に `すべてのDAKE` リンク（`https://dakeapp.com/go/all/?app=dake_pdf_merge`）、右寄せに `戸建買取査定 ｜ by Yukihiko Kikuta` を維持します。
 
 ```text
-戸建買取査定 ｜ by Yukihiko Kikuta
+有料アプリ:   by Yukihiko Kikuta
+無料看板のみ: すべてのDAKE   戸建買取査定 ｜ by Yukihiko Kikuta
 ```
 
-- `戸建買取査定`: リンク。
+- `戸建買取査定`: 無料アプリ（`DAKE_PDF_Merge`）のみリンクとして維持。
 - `by Yukihiko Kikuta`: 非リンク。
 - Instagram、長いコピーライト、Vibe-Coded表記、しまりす不動産の長いブランド表記、不要な外部リンクを新仕様へ入れない。
 - フッターは主機能より目立たせず、About画面を新設しない。
-- 既存全アプリを一括変更せず、次回更新時に移行する。
-- **正式例外（無料看板アプリ）**: 無料配布の玄関口である `DAKE_PDF_Merge` のみ、既存の右寄せフッターを維持したうえで、フッター左端に `すべてのDAKE` リンク（`https://dakeapp.com/go/all/?app=dake_pdf_merge`）を配置することを許可する。有料アプリには適用しない。
 
 戸建買取査定は各exeへ実ページURLを固定せず、DAKE側の恒久入口を使います。
 

@@ -18,8 +18,6 @@ from tkinter import font as tkfont
 
 APP_NAME = "Dake二人メモ"
 WINDOW_TITLE = APP_NAME
-KAITORI_APP_ID = "dake_two_person_memo"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_two_person_memo"
 
 UI_TEXT = {
     "main_title": APP_NAME,
@@ -60,13 +58,11 @@ UI_TEXT = {
     "action_done": "完了",
     "action_hold": "保留",
     "action_clear": "取消",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
 }
 
 LINK_URLS = {
-    "footer_kaitori": KAITORI_URL,
 }
 
 COLORS = {
@@ -551,8 +547,6 @@ class TwoPersonMemoApp:
         self._footer_link_line(right)
 
     def _footer_link_line(self, parent: tk.Widget) -> None:
-        self._footer_link(parent, "footer_kaitori")
-        self._footer_text(parent, UI_TEXT["footer_divider"])
         self._footer_text(parent, UI_TEXT["footer_author"])
 
     def _footer_text(self, parent: tk.Widget, value: str) -> None:

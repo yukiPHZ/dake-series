@@ -1,0 +1,47 @@
+# 商品名
+Dakeメール添付抽出
+
+# 価格案
+1980円
+
+# 商品紹介文
+複数メールから添付をまとめて保存
+
+・Outlookクラシックのドロップ、MSG・EMLに対応
+・送信者名の付加、メール情報の保存、PDFのPNG出力
+・Windows向け単独exe
+
+実務の流れを、
+少し静かにするための道具です。
+
+# タグ
+PDF
+メール
+Windows
+実務
+ツール
+仕事効率化
+軽量
+シンプル
+
+# BOOTH商品画像
+assets/booth_thumbnail.jpg
+
+# 補助画像
+assets/screenshot.jpg
+
+# 作品ファイル
+booth_ready/DakeMail_AttachmentExtract.zip
+
+# GitHub Release
+https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_Mail_AttachmentExtract_v1.0.0
+
+# 注意事項
+対応OS: Windows 11（64bit）です。
+大切なファイルは事前にバックアップを推奨します。
+本ソフトウェアの無断転載・再配布・改変物の配布を禁止します。
+SmartScreen等の警告時はセキュリティ機能を無効化せず、公式配布元・ファイル整合性・組織のITポリシーを確認してください。
+再ダウンロード・更新案内: https://dakeapp.com/update/ / https://dakeapp.com/support/
+お問い合わせ: contact@peakheadz.com
+
+# URL

@@ -13,8 +13,6 @@ from typing import Any, Dict, Optional, Tuple
 
 APP_NAME = "Dake固都税計算"
 WINDOW_TITLE = "固都税計算"
-KAITORI_APP_ID = "dake_price_fixedtax"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_price_fixedtax"
 
 UI_TEXT = {
     "main_title": "固定資産税・都市計画税を概算する",
@@ -51,7 +49,6 @@ UI_TEXT = {
     "error_invalid_number": "{field}は数字で入力してください",
     "error_negative": "{field}は0以上の数値を入力してください",
     "disclaimer": "入力値に基づく参考計算です。税務上の適正性を保証するものではありません。最終判断は税理士等の専門家に確認してください。",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
     "button_copy_result": "計算結果をコピー",
@@ -72,7 +69,6 @@ UI_TEXT = {
 }
 
 LINK_URLS = {
-    "footer_kaitori": KAITORI_URL,
 }
 
 BG_COLOR = "#F6F7F9"
@@ -596,8 +592,6 @@ class FixedTaxApp(tk.Tk):
         link_row = tk.Frame(footer, bg=BG_COLOR)
         link_row.pack(anchor="center")
 
-        self.add_footer_link(link_row, "footer_kaitori")
-        self.add_footer_text(link_row, UI_TEXT["footer_divider"], font_size=8)
         self.add_footer_text(link_row, UI_TEXT["footer_author"], font_size=8)
 
     def add_footer_text(self, parent: tk.Widget, text: str, *, font_size: int) -> None:

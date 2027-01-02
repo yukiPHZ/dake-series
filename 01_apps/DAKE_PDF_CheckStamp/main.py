@@ -30,8 +30,6 @@ except Exception:
 
 APP_NAME = "Dake確認印"
 WINDOW_TITLE = "Dake確認印"
-KAITORI_APP_ID = "dake_pdf_checkstamp"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_pdf_checkstamp"
 
 UI_TEXT = {
     "brand_series": "シンプルそれDAKEシリーズ",
@@ -79,7 +77,6 @@ UI_TEXT = {
     "page_format": "{current} / {total}",
     "file_none": "未選択",
     "file_name_template": "{name}",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
 }
@@ -103,7 +100,6 @@ THEME = {
 }
 
 LINKS = {
-    "footer_kaitori": KAITORI_URL,
 }
 
 STATUS_COLORS = {
@@ -617,8 +613,6 @@ class CheckStampApp:
         self.create_footer_link_row(right)
 
     def create_footer_link_row(self, parent: tk.Widget) -> None:
-        self.create_footer_link(parent, "footer_kaitori")
-        self.create_footer_text(parent, "footer_divider")
         self.create_footer_text(parent, "footer_author")
 
     def create_card(self, parent: tk.Widget) -> tk.Frame:

@@ -1,10 +1,17 @@
 【注意事項】
 
-・Windows向けアプリです
-・ご利用は自己責任でお願いいたします
+・対応OS: Windows 11（64bit）
 ・大切なファイルは事前にバックアップを推奨します
-・本ソフトウェアの無断転載・再配布を禁止します
-・環境によっては起動時にWindowsの警告が表示される場合があります
+・本ソフトウェアの無断転載・再配布・改変物の配布を禁止します
+・起動時に Windows SmartScreen 等の保護画面が表示される場合があります。
+  セキュリティ機能を無効化したり、無条件に警告を回避したりはせず、
+  公式の DAKE Store（https://store.dakeapp.com/）から入手したファイルであること、
+  ファイル整合性（サイズ・SHA-256）、および組織のITポリシーをご確認ください。
+・本製品は実務補助ツールです。業務上の最終確認・判断は利用者ご自身で行ってください。
+
+再ダウンロード・更新案内: https://dakeapp.com/update/
+サポート案内: https://dakeapp.com/support/
+お問い合わせ: contact@peakheadz.com
 
 PEAKHEADZ
 https://peakheadz.com

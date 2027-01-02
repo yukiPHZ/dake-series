@@ -30,8 +30,6 @@ except Exception:
 APP_NAME = "PDF→画像"
 APP_NAME_EN = "DakePDF to Images"
 WINDOW_TITLE = "PDF→画像"
-KAITORI_APP_ID = "dake_pdf_toimages"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_pdf_toimages"
 INTERNAL_FOLDER_NAME = "DAKE_PDF_ToImages"
 CONFIG_FILE_NAME = "dake_pdf_to_images_config.json"
 
@@ -91,7 +89,6 @@ UI_TEXT = {
     "message_complete": "{success_count}件のPDFを画像に変換しました。\n保存先: {folder}",
     "message_complete_partial": "{success_count}件のPDFを画像に変換しました。\n保存先: {folder}\n\n保存できなかったPDF:\n{errors}",
     "message_complete_error": "画像への変換を完了できませんでした。\n\n対象:\n{errors}",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
 }
@@ -114,7 +111,6 @@ THEME = {
 }
 
 LINKS = {
-    "footer_kaitori": KAITORI_URL,
 }
 
 STATUS_COLORS = {
@@ -656,13 +652,6 @@ class App:
         self.footer_mode = None
 
         self.footer_right = tk.Frame(self.footer, bg=THEME["background"])
-        self.footer_kaitori = self._make_footer_link(
-            self.footer_right,
-            UI_TEXT["footer_kaitori"],
-            LINKS["footer_kaitori"],
-        )
-        self.footer_kaitori.pack(side="left")
-        self._make_footer_divider(self.footer_right).pack(side="left")
         tk.Label(
             self.footer_right,
             text=UI_TEXT["footer_author"],

@@ -15,8 +15,6 @@ from tkinter import font as tkfont
 APP_NAME = "Dake価格按分"
 WINDOW_TITLE = "価格按分"
 DISPLAY_NAME = "価格按分"
-KAITORI_APP_ID = "dake_price_apportionment"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_price_apportionment"
 
 UI_TEXT = {
     "main_heading": "売買価格を按分する",
@@ -75,14 +73,12 @@ UI_TEXT = {
         "{building_price_net_label}\t{building_price_net}\n"
         "{building_tax_label}\t{building_tax}"
     ),
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
     "print_title": "参考計算結果",
 }
 
 LINK_TARGETS = {
-    "footer_kaitori": KAITORI_URL,
 }
 
 COLORS = {
@@ -242,12 +238,6 @@ class PriceApportionmentApp:
 
         footer_right = tk.Frame(footer, bg=COLORS["background"])
         footer_right.pack(side="right")
-        self._create_link_label(
-            footer_right,
-            UI_TEXT["footer_kaitori"],
-            LINK_TARGETS["footer_kaitori"],
-        ).pack(side="left")
-        self._create_footer_label(footer_right, UI_TEXT["footer_divider"]).pack(side="left")
         self._create_footer_label(footer_right, UI_TEXT["footer_author"]).pack(side="left")
 
     def _build_input_section(self, parent: tk.Frame) -> None:

@@ -197,7 +197,7 @@ class Regression(unittest.TestCase):
                 self.assertFalse(any(ord(c)>127 for c in node.value.value))
         self.assertFalse(missing)
         self.assertEqual(main.WINDOW_SIZE,'860x740');self.assertEqual(main.WINDOW_MIN_SIZE,(760,720))
-        self.assertEqual(main.UI_TEXT['footer_kaitori'], '戸建買取査定')
+        self.assertNotIn('footer_kaitori', main.UI_TEXT)
         self.assertEqual(main.UI_TEXT['footer_author'], 'by Yukihiko Kikuta')
 
 

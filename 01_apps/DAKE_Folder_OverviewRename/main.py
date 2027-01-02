@@ -11,8 +11,6 @@ from rename_core import Change, Journal, validate, execute
 
 APP_NAME = 'Dake名前フォルダ中身見ながら変更'
 WINDOW_TITLE = APP_NAME + ' v1.0.0'
-KAITORI_APP_ID = 'dake_folder_overviewrename'
-KAITORI_URL = 'https://dakeapp.com/go/kaitori?app=dake_folder_overviewrename'
 UI_TEXT = {
  'title':APP_NAME,'description':'親フォルダを選ぶ → 中身を見る → 名前を入力 → まとめて変更',
  'parent':'親フォルダを選ぶ','drop_parent':'親フォルダをここへドロップ',
@@ -37,7 +35,7 @@ UI_TEXT = {
  'validation':'名前・衝突・外部変更を確認できませんでした。再読み込みして確認してください。\n{error}',
  'success':'変更済み','failed':'失敗・要確認','skipped':'未実行',
  'checkbox_on':'✓ ','checkbox_off':'— ', 'files_count':'{files} / {dirs}', 'sample':'内容の手がかり', 'preview_names':'{names}',
- 'footer_kaitori':'戸建買取査定','footer_divider':' ｜ ','footer_author':'by Yukihiko Kikuta',
+ 'footer_author':'by Yukihiko Kikuta',
 }
 
 class App:
@@ -109,12 +107,6 @@ class App:
         self.status=tk.StringVar(value=UI_TEXT['empty']); ttk.Label(outer,textvariable=self.status).pack(anchor='w',pady=(10,6))
         footer=tk.Frame(outer,bg='#f4f5f7'); footer.pack(fill='x',pady=(4,0))
         footer_right=tk.Frame(footer,bg='#f4f5f7'); footer_right.pack(side='right')
-        kaitori=tk.Label(footer_right,text=UI_TEXT['footer_kaitori'],bg='#f4f5f7',fg='#667085',font=(chosen,8),cursor='hand2')
-        kaitori.pack(side='left')
-        kaitori.bind('<Button-1>',lambda _e:webbrowser.open_new_tab(KAITORI_URL))
-        kaitori.bind('<Enter>',lambda _e:kaitori.configure(fg='#245da8'))
-        kaitori.bind('<Leave>',lambda _e:kaitori.configure(fg='#667085'))
-        tk.Label(footer_right,text=UI_TEXT['footer_divider'],bg='#f4f5f7',fg='#667085',font=(chosen,8)).pack(side='left')
         tk.Label(footer_right,text=UI_TEXT['footer_author'],bg='#f4f5f7',fg='#667085',font=(chosen,8)).pack(side='left')
         root.protocol('WM_DELETE_WINDOW',self.close)
         self.timer=root.after(40,self.poll)

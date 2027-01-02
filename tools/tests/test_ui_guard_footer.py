@@ -14,7 +14,19 @@ from dake_quality_engine.quality_check import (
 from dake_quality_engine.ui_guard import check_source
 
 
-def test_current_footer_is_accepted() -> None:
+def test_paid_footer_without_kaitori_is_accepted() -> None:
+    source = """
+APP_NAME = "A"
+WINDOW_TITLE = "A"
+UI_TEXT = {
+    "footer_author": "by Yukihiko Kikuta",
+}
+"""
+
+    assert check_source(source) == []
+
+
+def test_paid_footer_with_kaitori_fails() -> None:
     source = """
 APP_NAME = "A"
 WINDOW_TITLE = "A"
@@ -25,7 +37,22 @@ UI_TEXT = {
 }
 """
 
-    assert check_source(source) == []
+    fails = [issue.message for issue in check_source(source) if issue.level == "FAIL"]
+    assert any("paid app must not include kaitori" in m for m in fails)
+
+
+def test_free_footer_with_kaitori_is_accepted() -> None:
+    source = """
+APP_NAME = "A"
+WINDOW_TITLE = "A"
+KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_pdf_merge"
+UI_TEXT = {
+    "footer_kaitori": "戸建買取査定",
+    "footer_author": "by Yukihiko Kikuta",
+}
+"""
+
+    assert check_source(source, allow_kaitori=True) == []
 
 
 def test_legacy_footer_keys_fail() -> None:
@@ -40,7 +67,7 @@ UI_TEXT = {
 }
 """
 
-    fails = [issue for issue in check_source(source) if issue.level == "FAIL"]
+    fails = [issue for issue in check_source(source, allow_kaitori=True) if issue.level == "FAIL"]
     assert any("footer_left" in issue.message for issue in fails)
     assert any("footer_link_1" in issue.message for issue in fails)
 
@@ -59,7 +86,7 @@ UI_TEXT = {
 }
 """
 
-    fails = [issue.message for issue in check_source(source) if issue.level == "FAIL"]
+    fails = [issue.message for issue in check_source(source, allow_kaitori=True) if issue.level == "FAIL"]
     assert any("Vibe-Coded" in m for m in fails)
     assert any("Instagram" in m for m in fails)
     assert any("sakurayk.notion.site" in m for m in fails)
@@ -75,7 +102,7 @@ UI_TEXT = {
 }
 """
 
-    fails = [issue.message for issue in check_source(source) if issue.level == "FAIL"]
+    fails = [issue.message for issue in check_source(source, allow_kaitori=True) if issue.level == "FAIL"]
     assert any("戸建買取査定" in m for m in fails)
     assert any("by Yukihiko Kikuta" in m for m in fails)
     assert any("https://dakeapp.com/go/kaitori?app=<app_id>" in m for m in fails)

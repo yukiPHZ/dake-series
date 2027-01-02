@@ -43,8 +43,6 @@ WINDOW_TITLE = "DakePDFトリミング"
 DISPLAY_NAME = "PDFトリミング"
 INTERNAL_FOLDER_NAME = "DAKE_PDF_Crop"
 EXE_NAME = "DakePDF_Crop.exe"
-KAITORI_APP_ID = "dake_pdf_crop"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_pdf_crop"
 COMMON_ICON_RELATIVE = Path("..") / ".." / "02_assets" / "dake_icon.ico"
 COMMON_ICON_FILENAME = "dake_icon.ico"
 
@@ -100,7 +98,6 @@ UI_TEXT = {
     "error_open_folder_failed": "保存フォルダを開けませんでした。手動で確認してください。",
     "error_unknown_detail": "詳細: {detail}",
     "output_suffix": "_crop",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
 }
@@ -123,7 +120,6 @@ THEME = {
 }
 
 LINKS = {
-    "footer_kaitori": KAITORI_URL,
 }
 
 WINDOW_SIZE = "920x680"
@@ -494,8 +490,6 @@ class PdfCropApp:
 
         right_block = tk.Frame(footer, bg=THEME["background"])
         right_block.grid(row=0, column=0, sticky="e")
-        self.make_footer_link(right_block, UI_TEXT["footer_kaitori"], LINKS["footer_kaitori"]).pack(side="left")
-        self.make_footer_text(right_block, UI_TEXT["footer_divider"]).pack(side="left")
         self.make_footer_text(right_block, UI_TEXT["footer_author"]).pack(side="left")
 
     def make_button(self, parent: tk.Misc, text: str, command: Any, variant: str) -> tk.Button:

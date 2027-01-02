@@ -31,8 +31,6 @@ DND_IMPORT_ATTEMPTED = False
 APP_NAME = "DakePDF圧縮"
 APP_VERSION = "1.2.0"
 WINDOW_TITLE = "DakePDF圧縮"
-KAITORI_APP_ID = "dake_pdf_compress"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_pdf_compress"
 
 UI_TEXT = {
     "header_subtitle": "止まらない、迷わない、すぐ終わる。",
@@ -89,7 +87,6 @@ UI_TEXT = {
     "error_no_file": "先にPDFを追加してください。",
     "error_no_reduction": "このPDFは、すでにかなり軽いようです。元PDFをご利用ください。",
     "error_unknown": "処理中に問題が発生しました。",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
 }
@@ -114,7 +111,6 @@ COLORS = {
 }
 
 LINK_URLS = {
-    "footer_kaitori": KAITORI_URL,
 }
 
 FONT_CANDIDATES = ["BIZ UDPGothic", "Yu Gothic UI", "Meiryo"]
@@ -840,8 +836,6 @@ class DakePdfCompressApp:
         label.bind("<Leave>", lambda _event, widget=label: widget.configure(fg=COLORS["muted"]))
 
     def add_footer_link_line(self, parent: tk.Frame) -> None:
-        self.add_footer_link(parent, "footer_kaitori")
-        self.add_footer_text(parent, UI_TEXT["footer_divider"])
         self.add_footer_text(parent, UI_TEXT["footer_author"])
 
     def update_footer_layout(self, width: int | None = None) -> None:

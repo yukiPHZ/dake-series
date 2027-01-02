@@ -20,8 +20,6 @@ from core.settings import ensure_data_files, load_settings, save_settings, setti
 
 APP_NAME = "DAKE_Backup"
 WINDOW_TITLE = "DAKE Backup"
-KAITORI_APP_ID = "dake_backup"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_backup"
 ICON_PATH = (Path(__file__).resolve().parent / ".." / ".." / "02_assets" / "dake_icon.ico").resolve()
 
 UI_TEXT = {
@@ -56,7 +54,6 @@ UI_TEXT = {
     "log_backup_done": "保存完了: コピー {copied} / 退避 {archived} / 削除予定 0",
     "log_file": "ログ: {path}",
     "log_error": "ERROR: {message}",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
 }
@@ -265,26 +262,6 @@ class BackupApp:
         footer_right = tk.Frame(footer, bg=COLORS["bg"])
         footer_right.pack(side="right")
 
-        kaitori_link = tk.Label(
-            footer_right,
-            text=UI_TEXT["footer_kaitori"],
-            bg=COLORS["bg"],
-            fg=COLORS["muted"],
-            cursor="hand2",
-            font=("Yu Gothic UI", 9, "underline"),
-        )
-        kaitori_link.pack(side="left")
-        kaitori_link.bind("<Button-1>", lambda _event: webbrowser.open(KAITORI_URL))
-        kaitori_link.bind("<Enter>", lambda _event: kaitori_link.configure(fg=COLORS["accent"]))
-        kaitori_link.bind("<Leave>", lambda _event: kaitori_link.configure(fg=COLORS["muted"]))
-
-        tk.Label(
-            footer_right,
-            text=UI_TEXT["footer_divider"],
-            bg=COLORS["bg"],
-            fg=COLORS["weak"],
-            font=("Yu Gothic UI", 9),
-        ).pack(side="left")
         tk.Label(
             footer_right,
             text=UI_TEXT["footer_author"],

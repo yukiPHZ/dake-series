@@ -1,0 +1,18 @@
+Dake確認印 (DAKE_PDF_CheckStamp) — サードパーティ製ソフトウェア表記（要ライセンス判断・R2上書き保留中）
+
+【重要】本アプリの現行実装は AGPL-3.0 対象コンポーネントを含みます。
+2027-01-02 監査是正により、本アプリのR2配布物上書きはオーナーの法務・依存置換判断まで保留されています。
+
+主なコピーレフト対象ライブラリ:
+- PyMuPDF / fitz 1.24.10 (AGPL-3.0) — https://github.com/pymupdf/PyMuPDF
+
+その他の使用ライブラリ:
+- Pillow 12.3.0 (MIT-CMU)
+- tkinterdnd2 0.4.3 (MIT License)
+
+ランタイム・パッケージャ:
+- CPython (PSF-2.0 License) — https://www.python.org/
+- PyInstaller Bootloader (GPL-2.0 with PyInstaller Bootloader Exception) — https://github.com/pyinstaller/pyinstaller
+
+ソース公開／依存置換方針の判断待ち（オーナー確認事項）。
+お問い合わせ: PEAKHEADZ / contact@peakheadz.com

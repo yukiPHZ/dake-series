@@ -77,7 +77,9 @@ def source_label(path: Path, source_repo: str) -> str:
     if source_repo == "DAKE_series":
         rel = path.resolve().relative_to(ROOT.resolve()).as_posix()
         return canonical_git_relative_path(ROOT, rel)
-    return path.as_posix()
+    if source_repo == "SHIMARISU":
+        return f"SHIMARISU/{path.name}"
+    return path.name
 
 
 def normalize_value(value: Any) -> Any:
@@ -384,7 +386,7 @@ def discover_originals() -> tuple[list[Path], list[dict[str, str]]]:
     else:
         skipped.append(
             {
-                "source_original": SHIMARISU_ORIGINAL.as_posix(),
+                "source_original": f"SHIMARISU/{SHIMARISU_ORIGINAL.name}",
                 "reason": "missing SHIMARISU ORIGINAL",
             }
         )
@@ -393,7 +395,7 @@ def discover_originals() -> tuple[list[Path], list[dict[str, str]]]:
     else:
         skipped.append(
             {
-                "source_original": SHIMARISU_V2_ORIGINAL.as_posix(),
+                "source_original": f"SHIMARISU/{SHIMARISU_V2_ORIGINAL.name}",
                 "reason": "missing SHIMARISU_v2 ORIGINAL",
             }
         )

@@ -19,7 +19,7 @@
 
 ## 生成対象件数
 
-- generated_at: 2026-12-30T22:21:43+09:00
+- generated_at: 2027-01-02T21:13:30+09:00
 - items: 50
 
 ## type別件数
@@ -44,7 +44,7 @@
 | `01_apps/DAKE_PDF_Merge_Mini/ORIGINAL.md` | status=discontinued |
 | `01_apps/DAKE_Video_Shorts_Cut/ORIGINAL.md` | status=discontinued |
 | `04_packs/DAKE_Pack_Memo/ORIGINAL.md` | status=discontinued |
-| `C:/Users/yukiz/devlop/SHIMARISU/ORIGINAL.md` | status=discontinued |
+| `SHIMARISU/ORIGINAL.md` | status=discontinued |
 
 ## payment_status別件数
 
@@ -58,7 +58,7 @@
 
 - download_url: 50
 - store_url: 46
-- support_policy: 38
+- support_policy: 37
 - stripe_price_id: 50
 
 ## SHIMARISU Pack参照結果

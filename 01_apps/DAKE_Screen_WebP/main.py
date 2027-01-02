@@ -25,8 +25,6 @@ except ImportError:
 
 APP_NAME = "DakeScreen_WebP"
 WINDOW_TITLE = "スクショ→WebP"
-KAITORI_APP_ID = "dake_screen_webp"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_screen_webp"
 
 UI_TEXT = {
     "main_title": "スクショしてWebP保存",
@@ -54,7 +52,6 @@ UI_TEXT = {
     "error_invalid_size": "撮影できる大きさのウインドウが見つかりませんでした。前面に出してから、もう一度実行してください。",
     "error_capture_failed": "ウインドウを撮影できませんでした。前面に出してから、もう一度実行してください。",
     "error_save_failed": "画像を保存できませんでした。保存先フォルダを確認してください。",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
 }
@@ -76,7 +73,6 @@ THEME = {
 }
 
 LINK_URLS = {
-    "footer_kaitori": KAITORI_URL,
 }
 
 STATUS_THEME = {
@@ -596,8 +592,6 @@ class ScreenWebPApp:
         self.footer_right = tk.Frame(self.footer, bg=THEME["background"])
         self.footer_right.pack(side="right", pady=(2, 2))
 
-        self._make_footer_link(self.footer_right, UI_TEXT["footer_kaitori"], LINK_URLS["footer_kaitori"])
-        self._make_footer_text(self.footer_right, UI_TEXT["footer_divider"])
         self._make_footer_text(self.footer_right, UI_TEXT["footer_author"])
 
     def _make_footer_link(self, parent: tk.Frame, label: str, url: str) -> None:

@@ -1,0 +1,13 @@
+DakePDFファイル名整理 (DAKE_PDF_Rename) — サードパーティ製ソフトウェア表記
+
+本製品に AGPL / GPL / LGPL ライセンスのランタイムライブラリは同梱されていません。
+（PyInstaller ブートローダーのみ PyInstaller Bootloader Exception 付き GPL-2.0 が適用されます。）
+
+使用ライブラリ:
+- tkinterdnd2 0.4.3 (MIT License) — https://github.com/pmgagne/tkinterdnd2
+
+ランタイム・パッケージャ:
+- CPython (PSF-2.0 License) — https://www.python.org/
+- PyInstaller Bootloader (GPL-2.0 with PyInstaller Bootloader Exception) — https://github.com/pyinstaller/pyinstaller
+
+お問い合わせ: PEAKHEADZ / contact@peakheadz.com

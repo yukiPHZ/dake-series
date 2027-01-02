@@ -40,8 +40,6 @@ except Exception:
 
 APP_NAME = "DakePDF見る"
 WINDOW_TITLE = "DakePDF見る"
-KAITORI_APP_ID = "dake_pdf_viewer"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_pdf_viewer"
 
 UI_TEXT = {
     "brand_series": "シンプルそれDAKEシリーズ",
@@ -95,13 +93,11 @@ UI_TEXT = {
     "page_count_format": "{count}",
     "modified_unknown": "-",
     "text_empty": "",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
 }
 
 LINK_URLS = {
-    "footer_kaitori": KAITORI_URL,
 }
 
 THEME = {
@@ -553,17 +549,6 @@ class DakePdfViewerApp:
         self.footer_container.pack(fill=tk.X, pady=(5, 0))
         self.footer_right_frame = ttk.Frame(self.footer_container, style="TFrame")
 
-        self.footer_kaitori = self.create_footer_link(
-            self.footer_right_frame,
-            UI_TEXT["footer_kaitori"],
-            LINK_URLS["footer_kaitori"],
-        )
-        self.footer_divider = ttk.Label(
-            self.footer_right_frame,
-            text=UI_TEXT["footer_divider"],
-            style="Muted.TLabel",
-            font=(self.font_family, 9),
-        )
         self.footer_author = ttk.Label(
             self.footer_right_frame,
             text=UI_TEXT["footer_author"],
@@ -571,8 +556,6 @@ class DakePdfViewerApp:
             font=(self.font_family, 9),
         )
         for widget in (
-            self.footer_kaitori,
-            self.footer_divider,
             self.footer_author,
         ):
             widget.pack(side=tk.LEFT)

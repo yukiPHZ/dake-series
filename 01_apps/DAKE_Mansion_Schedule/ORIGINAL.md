@@ -221,7 +221,7 @@ Windows
 - payment_status: stripe_ready
 ## 価格・販売方針
 
-- Store現行販売価格: 1,980円（税込・買い切り、2026-12-30改定予定／旧価格は980円）
+- Store現行販売価格: 1,980円（税込・買い切り／旧価格は980円）
 - BOOTH価格案（旧販路履歴・販売終了）: 980円
 - BOOTH URL: https://peakheadz.booth.pm/items/8448169
 - GitHub Release: https://github.com/yukiPHZ/dake-series/releases/tag/DAKE_Mansion_Schedule_v1.0.1

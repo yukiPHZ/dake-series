@@ -13,8 +13,6 @@ from tkinter import font as tkfont
 
 APP_NAME = "付箋メモ"
 WINDOW_TITLE = APP_NAME
-KAITORI_APP_ID = "dake_sticky_memo"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_sticky_memo"
 
 UI_TEXT = {
     "app_title": APP_NAME,
@@ -24,13 +22,11 @@ UI_TEXT = {
     "button_clear_all": "全部消す",
     "button_delete_note": "×",
     "empty_state": "付箋を追加してください",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
 }
 
 LINK_URLS = {
-    "footer_kaitori": KAITORI_URL,
 }
 
 COLORS = {
@@ -266,8 +262,6 @@ class StickyMemoApp:
         self._footer_link_line(right)
 
     def _footer_link_line(self, parent: tk.Widget) -> None:
-        self._footer_link(parent, "footer_kaitori")
-        self._footer_text(parent, UI_TEXT["footer_divider"])
         self._footer_text(parent, UI_TEXT["footer_author"])
 
     def _make_button(self, parent: tk.Widget, label: str, command, primary: bool) -> tk.Button:

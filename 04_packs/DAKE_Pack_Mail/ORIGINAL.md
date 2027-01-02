@@ -90,13 +90,11 @@ CSVからOutlookの個別下書きを作る
 DAKE_Pack_Mail.zip
 ├─ README.txt
 ├─ 注意事項.txt
+├─ THIRD_PARTY_NOTICES.txt
 └─ apps/
    ├─ DAKE_Mail_List/
-   │  └─ DakeMail_List.zip
    ├─ DAKE_Mail_Address_Format/
-   │  └─ DakeMail_Address_Format.zip
    └─ DAKE_Mail_Draft/
-      └─ DakeMail_Draft.zip
 ```
 
 - zip名: `DAKE_Pack_Mail.zip`

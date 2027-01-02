@@ -13,8 +13,6 @@ from tkinter import font as tkfont, messagebox
 
 APP_NAME = "Dakeメールアドレス整形"
 WINDOW_TITLE = "Dakeメールアドレス整形"
-KAITORI_APP_ID = "dake_mail_address_format"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_mail_address_format"
 
 UI_TEXT = {
     "main_title": "Dakeメールアドレス整形",
@@ -33,7 +31,6 @@ UI_TEXT = {
     "dialog_no_address": "メールアドレスが見つかりませんでした。貼り付け内容を確認してください。",
     "dialog_copy_error": "コピーできませんでした。もう一度お試しください。",
     "launch_check_ok": "DAKE_Mail_Address_Format launch-check OK",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
 }
@@ -232,26 +229,6 @@ class MailAddressFormatApp:
         footer_right = tk.Frame(footer, bg=COLORS["background"])
         footer_right.pack(side="right")
 
-        kaitori_link = tk.Label(
-            footer_right,
-            text=UI_TEXT["footer_kaitori"],
-            font=(self.font_family, 8, "underline"),
-            fg=COLORS["muted"],
-            bg=COLORS["background"],
-            cursor="hand2",
-        )
-        kaitori_link.pack(side="left")
-        kaitori_link.bind("<Button-1>", lambda _event: webbrowser.open(KAITORI_URL, new=2))
-        kaitori_link.bind("<Enter>", lambda _event: kaitori_link.configure(fg=COLORS["accent"]))
-        kaitori_link.bind("<Leave>", lambda _event: kaitori_link.configure(fg=COLORS["muted"]))
-
-        tk.Label(
-            footer_right,
-            text=UI_TEXT["footer_divider"],
-            font=(self.font_family, 8),
-            fg=COLORS["muted"],
-            bg=COLORS["background"],
-        ).pack(side="left")
         tk.Label(
             footer_right,
             text=UI_TEXT["footer_author"],

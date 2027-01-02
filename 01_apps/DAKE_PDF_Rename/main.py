@@ -41,8 +41,6 @@ def _ensure_dnd() -> None:
 
 APP_NAME = "DakePDFファイル名整理"
 WINDOW_TITLE = "DakePDFファイル名整理"
-KAITORI_APP_ID = "dake_pdf_rename"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_pdf_rename"
 
 UI_TEXT = {
     "main_title": "PDFのファイル名に足す",
@@ -77,7 +75,6 @@ UI_TEXT = {
     "filetype_pdf": "PDFファイル",
     "filetype_all": "すべてのファイル",
     "list_empty": "PDFが追加されていません。",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
     "position_prefix": "先頭に追加",
@@ -102,7 +99,6 @@ COLORS = {
 }
 
 LINK_URLS = {
-    "footer_kaitori": KAITORI_URL,
 }
 
 COMMON_ICON_RELATIVE = Path("..") / ".." / "02_assets" / "dake_icon.ico"
@@ -615,9 +611,6 @@ class PdfRenameApp:
         self.footer_right_block = tk.Frame(self.footer_container, bg=COLORS["base_bg"])
         self.footer_right_block.grid(row=0, column=0, sticky="e")
 
-        kaitori_link = self._create_footer_link(self.footer_right_block, "footer_kaitori")
-        kaitori_link.pack(side="left")
-        self._create_footer_divider(self.footer_right_block).pack(side="left")
         author_label = tk.Label(
             self.footer_right_block,
             text=UI_TEXT["footer_author"],

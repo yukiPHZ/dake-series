@@ -31,8 +31,6 @@ from rename_core import (
 APP_NAME = "DakePDF俯瞰名前変更"
 APP_VERSION = "1.0.3"
 WINDOW_TITLE = f"{APP_NAME} v{APP_VERSION}"
-KAITORI_APP_ID = "dake_pdf_overview_rename"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_pdf_overview_rename"
 APP_USER_MODEL_ID = "Shimarisu.DakePDFOverviewRename"
 
 UI_TEXT = {
@@ -106,13 +104,11 @@ UI_TEXT = {
     "preview_error": "プレビューできませんでした。",
     "preview_zoom": "{percent}%",
     "preview_zoom_hint": "ホイール: 拡大・縮小 / 左ドラッグ: 移動",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
 }
 
 LINK_URLS = {
-    "footer_kaitori": KAITORI_URL,
 }
 
 THEME = {
@@ -723,8 +719,6 @@ class OverviewRenameApp:
         self.footer.pack(fill="x", side="bottom")
         self.footer_right = tk.Frame(self.footer, bg=THEME["card"])
         self.footer_right.pack(side="right")
-        self._link(self.footer_right, "footer_kaitori").pack(side="left")
-        tk.Label(self.footer_right, text=UI_TEXT["footer_divider"], bg=THEME["card"], fg=THEME["muted"], font=(self.font, 8)).pack(side="left")
         tk.Label(self.footer_right, text=UI_TEXT["footer_author"], bg=THEME["card"], fg=THEME["muted"], font=(self.font, 8)).pack(side="left")
         self.root.bind("<Configure>", self._responsive_layout, add="+")
         self._sync_controls()

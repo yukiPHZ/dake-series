@@ -29,11 +29,18 @@ ROOT = Path(__file__).resolve().parents[1]
 APPS_DIR = ROOT / "01_apps"
 NOTICE_TEXT = """【注意事項】
 
-・Windows向けアプリです
-・ご利用は自己責任でお願いいたします
+・対応OS: Windows 11（64bit）
 ・大切なファイルは事前にバックアップを推奨します
-・本ソフトウェアの無断転載・再配布を禁止します
-・環境によっては起動時にWindowsの警告が表示される場合があります
+・本ソフトウェアの無断転載・再配布・改変物の配布を禁止します
+・起動時に Windows SmartScreen 等の保護画面が表示される場合があります。
+  セキュリティ機能を無効化したり、無条件に警告を回避したりはせず、
+  公式の DAKE Store（https://store.dakeapp.com/）から入手したファイルであること、
+  ファイル整合性（サイズ・SHA-256）、および組織のITポリシーをご確認ください。
+・本製品は実務補助ツールです。業務上の最終確認・判断は利用者ご自身で行ってください。
+
+再ダウンロード・更新案内: https://dakeapp.com/update/
+サポート案内: https://dakeapp.com/support/
+お問い合わせ: contact@peakheadz.com
 
 PEAKHEADZ
 https://peakheadz.com
@@ -68,7 +75,7 @@ class AppResult:
     warnings: list[str] = field(default_factory=list)
     zip_name: str = ""
     product_title: str = ""
-    price: int = 300
+    price: int = 500
     price_source: str = ""
     thumbnail_error: str = ""
     product_updated: bool = False
@@ -199,14 +206,36 @@ def tags_for(folder: str, title: str, features: list[str]) -> list[str]:
     return unique
 
 
-def make_readme_txt(title: str, description: str, features: list[str]) -> str:
+def make_readme_txt(title: str, description: str, features: list[str], exe_name: str = "") -> str:
     feature_lines = "\n".join(f"・{feature}" for feature in features[:5])
+    launch_label = exe_name or "アプリ本体のexeファイル"
     return f"""{title}
 
 {description}
 
 主な特徴：
 {feature_lines}
+
+対応OS：
+Windows 11（64bit）
+
+使い方（3ステップ）：
+1. 配布ZIPを任意のフォルダへすべて展開（解凍）します。
+2. 展開したフォルダ内の「{launch_label}」を起動します。
+3. 大切なファイルは事前にバックアップしたうえで操作してください。
+
+セキュリティ警告（Windows SmartScreen 等）が表示された場合：
+セキュリティ機能の無効化や無条件の警告回避は行わず、
+1) 公式の DAKE Store（https://store.dakeapp.com/）から入手したファイルであること
+2) ファイル整合性（サイズ・ハッシュ値）に問題がないこと
+3) 社内PCの場合は組織のITポリシー・管理者の許可に従うこと
+をご確認ください。
+
+再ダウンロード・アップデート・サポート：
+・更新案内・変更履歴: https://dakeapp.com/update/
+・再ダウンロード・サポート案内: https://dakeapp.com/support/
+・お問い合わせ: contact@peakheadz.com
+（再ダウンロード時は決済時のStripe領収書メールアドレスまたは決済日時・氏名をご連絡ください）
 
 PEAKHEADZ
 https://peakheadz.com
@@ -272,10 +301,12 @@ booth_ready/{zip_name}
 {release_url}
 
 # 注意事項
-Windows向けアプリです。
-ご利用は自己責任でお願いいたします。
+対応OS: Windows 11（64bit）です。
 大切なファイルは事前にバックアップを推奨します。
-本ソフトウェアの無断転載・再配布を禁止します。
+本ソフトウェアの無断転載・再配布・改変物の配布を禁止します。
+SmartScreen等の警告時はセキュリティ機能を無効化せず、公式配布元・ファイル整合性・組織のITポリシーを確認してください。
+再ダウンロード・更新案内: https://dakeapp.com/update/ / https://dakeapp.com/support/
+お問い合わせ: contact@peakheadz.com
 
 # URL
 {booth_url}
@@ -424,8 +455,38 @@ def create_booth_thumbnail(src: Path, dst: Path, title: str, description: str) -
     canvas.save(dst, "JPEG", quality=94, optimize=True)
 
 
-def create_zip(zip_path: Path, exe_path: Path, readme_path: Path, notice_path: Path) -> None:
-    write_verified_zip(zip_path, exe_path, readme_path, notice_path)
+def collect_app_license_extras(app_dir: Path, exe_path: Path) -> list[tuple[Path, str]]:
+    """Fallback to app-root THIRD_PARTY_NOTICES.txt and third_party_licenses/ if not next to exe."""
+    extras: list[tuple[Path, str]] = []
+    from shipping_artifacts import is_onedir
+
+    prefix = f"{exe_path.parent.name}/" if is_onedir(exe_path) else ""
+    notice_candidates = [exe_path.parent / "THIRD_PARTY_NOTICES.txt", app_dir / "THIRD_PARTY_NOTICES.txt"]
+    for candidate in notice_candidates:
+        if candidate.is_file() and not candidate.is_symlink():
+            if candidate.parent == app_dir:
+                extras.append((candidate, f"{prefix}THIRD_PARTY_NOTICES.txt"))
+            break
+    lic_candidates = [exe_path.parent / "third_party_licenses", app_dir / "third_party_licenses"]
+    for lic_dir in lic_candidates:
+        if lic_dir.is_dir() and not lic_dir.is_symlink():
+            if lic_dir.parent == app_dir:
+                for p in sorted(lic_dir.rglob("*")):
+                    if p.is_file() and not p.is_symlink():
+                        rel = p.relative_to(lic_dir).as_posix()
+                        extras.append((p, f"{prefix}third_party_licenses/{rel}"))
+            break
+    return extras
+
+
+def create_zip(
+    zip_path: Path,
+    exe_path: Path,
+    readme_path: Path,
+    notice_path: Path,
+    extra_files: list[tuple[Path, str]] | None = None,
+) -> None:
+    write_verified_zip(zip_path, exe_path, readme_path, notice_path, extra_files=extra_files)
 
 
 def find_exe(app_dir: Path, meta: dict | None) -> Path | None:
@@ -561,7 +622,7 @@ def process_app(app_dir: Path, *, dry_run: bool = False) -> AppResult:
         booth_url=result.booth_url,
     )
     if not dry_run:
-        write_text(readme_txt, make_readme_txt(title, description, features))
+        write_text(readme_txt, make_readme_txt(title, description, features, exe_name=exe_path.name if exe_path else ""))
         write_text(notice_txt, NOTICE_TEXT)
         write_text(product_txt, product)
     result.product_updated = True
@@ -581,7 +642,8 @@ def process_app(app_dir: Path, *, dry_run: bool = False) -> AppResult:
             result.generated.append(f"booth_ready/{zip_name} (dry-run)")
         else:
             try:
-                create_zip(booth_dir / zip_name, exe_path, readme_txt, notice_txt)
+                extras = collect_app_license_extras(app_dir, exe_path)
+                create_zip(booth_dir / zip_name, exe_path, readme_txt, notice_txt, extra_files=extras)
                 result.generated.append(f"booth_ready/{zip_name}")
             except (OSError, ValueError) as exc:
                 result.missing.append(f"runtime ZIP verification failed: {exc}")

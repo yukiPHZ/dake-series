@@ -94,18 +94,18 @@ PDFの結合・選択分割・圧縮・ページ並べ替え・差し込み・�
 - ライセンス表記: `THIRD_PARTY_NOTICES.txt` / `third_party_licenses/`
 - 入れないもの: ソースコード、build、dist、spec、個人設定ファイル、APIキー、個人情報
 
-### 収録アプリZIP
+### 収録アプリ構成（フラット配置・二重ZIPなし）
 
-- `apps/DAKE_PDF_Merge/DakePDF_Merge.zip`
-- `apps/DAKE_Image_ToPDF/DakeImageToPDF.zip`
-- `apps/DAKE_Image_Resize/Dake_Image_Resize.zip`
-- `apps/DAKE_Image_PasteA4/DakeImage_PasteA4.zip`
-- `apps/DAKE_PDF_SplitSelect/DakePDF_Split_Select.zip`
-- `apps/DAKE_PDF_Compress/DakePDF_Compress.zip`
-- `apps/DAKE_PDF_Reorder/DakePDF_Reorder.zip`
-- `apps/DAKE_PDF_Insert/DakePDF_Insert.zip`
-- `apps/DAKE_PDF_OverviewRename/DakePDF_OverviewRename.zip`
-- `apps/DAKE_Folder_OverviewRename/DakeFolder_OverviewRename.zip`
+- `apps/DAKE_PDF_Merge/`
+- `apps/DAKE_Image_ToPDF/`
+- `apps/DAKE_Image_Resize/`
+- `apps/DAKE_Image_PasteA4/`
+- `apps/DAKE_PDF_SplitSelect/`
+- `apps/DAKE_PDF_Compress/`
+- `apps/DAKE_PDF_Reorder/`
+- `apps/DAKE_PDF_Insert/`
+- `apps/DAKE_PDF_OverviewRename/`
+- `apps/DAKE_Folder_OverviewRename/`
 
 ## 公開用説明の元情報
 

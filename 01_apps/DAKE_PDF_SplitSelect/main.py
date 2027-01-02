@@ -32,8 +32,6 @@ except ImportError:
 
 APP_NAME = "PDF分割Select"
 WINDOW_TITLE = "PDF分割Select"
-KAITORI_APP_ID = "dake_pdf_splitselect"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_pdf_splitselect"
 
 UI_TEXT = {
     "button_add_pdf": "PDF追加",
@@ -92,7 +90,6 @@ UI_TEXT = {
     "reason_with_detail": "{reason} {detail}",
     "output_merged_suffix": "_selected",
     "output_single_suffix": "_page",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
     "thumbnail_size": "表示サイズ",
@@ -125,7 +122,6 @@ UI_TEXT = {
 }
 
 FOOTER_URLS = {
-    "assessment": KAITORI_URL,
 }
 
 COLORS = {
@@ -1216,8 +1212,6 @@ class DakePdfSplitSelectApp(BASE_WINDOW):
 
     def _build_footer_links(self, parent) -> None:
         parts = [
-            ("assessment", UI_TEXT["footer_kaitori"], True),
-            ("sep1", UI_TEXT["footer_divider"], False),
             ("author", UI_TEXT["footer_author"], False),
         ]
 

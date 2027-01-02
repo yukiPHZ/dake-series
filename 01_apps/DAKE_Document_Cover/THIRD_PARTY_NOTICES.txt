@@ -1,0 +1,13 @@
+Dake書類送付状 (DAKE_Document_Cover) — サードパーティ製ソフトウェア表記
+
+本製品に AGPL / GPL / LGPL ライセンスのランタイムライブラリは同梱されていません。
+（PyInstaller ブートローダーのみ PyInstaller Bootloader Exception 付き GPL-2.0 が適用されます。）
+
+使用ライブラリ:
+- reportlab 4.2.2 (BSD-3-Clause) — https://github.com/reportlab/reportlab（未使用 DarkGarden フォント群除外対象）
+
+ランタイム・パッケージャ:
+- CPython (PSF-2.0 License) — https://www.python.org/
+- PyInstaller Bootloader (GPL-2.0 with PyInstaller Bootloader Exception) — https://github.com/pyinstaller/pyinstaller
+
+お問い合わせ: PEAKHEADZ / contact@peakheadz.com

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T17:36:04+09:00",
+  "generated_at": "2027-01-02T21:13:30+09:00",
   "source_policy": "ORIGINAL.md is the source of truth. This file is generated and must not be edited manually.",
   "schema_version": "1.0.0",
   "do_not_edit": true,
@@ -2005,7 +2005,7 @@
       "id": "SHIMARISU_v2",
       "type": "shimarisu_pack",
       "source_repo": "SHIMARISU",
-      "source_original": "C:/Users/yukiz/devlop/SHIMARISU/ORIGINAL_v2.md",
+      "source_original": "SHIMARISU/ORIGINAL_v2.md",
       "title": "しまりすくん v2.0",
       "short_title": "しまりすくん v2.0",
       "version": "2.0.0",
@@ -2035,7 +2035,7 @@
       "github_release_url": null,
       "store_url": "https://store.dakeapp.com/product/?id=SHIMARISU_v2",
       "support_policy": "`DAKE_STORE_OPERATION_RULE.md` に準拠",
-      "disclaimer": "注意事項\n\n本製品は Windows 11 向け製品版インストーラー（ShimarisuKun_Setup.exe）です。\n管理者権限不要でインストールできます。アンインストールは Windows の「インストールされているアプリ」から行えます。\n\n初回起動時・インストール時に Windows SmartScreen などの保護画面が表示される場合があります。\nDAKE Store公式のダウンロードページから入手したファイルであることを確認のうえ、画面内の「詳細情報」→「実行」で進めてください。\n\n完全オフラインで動作し、ファイル内容や連絡先情報を外部サーバーやAI等へ自動送信しません。\nAGPL/GPLライセンスのライブラリは使用していません。\n\nメール準備機能は下書き作成までを行い、自動でメールを送信しない安心設計です。最終確認・送信は利用者ご自身で行ってください。\n\n元ファイルは残す設計ですが、重要なファイルは必ず事前にバックアップしてください。\nファイル破損、作業遅延、業務損害、その他利用に伴う損害について、販売者は責任を負いません。\n\n本製品は実務補助ツールです。業務上の判断、法的判断、税務判断、不動産判断、内容の正確性や結果を保証するものではありません。\n\n無断転載・再配布・改変物の配布は禁止です。\n\nサポート・返金について\nデジタルコンテンツの性質上、決済完了後の返金には原則対応しておりません。\nダウンロードや起動でお困りの場合は contact@peakheadz.com までご連絡ください。",
+      "disclaimer": "注意事項\n\n本製品は Windows 11 向け製品版インストーラー（ShimarisuKun_Setup.exe）です。\n管理者権限不要でインストールできます。アンインストールは Windows の「インストールされているアプリ」から行えます。\n\n初回起動時・インストール時に Windows SmartScreen などの保護画面が表示される場合があります。\nセキュリティ機能の無効化や無条件の警告回避は行わず、DAKE Store公式ダウンロードページから入手したファイルであること、ファイル整合性（サイズ・SHA-256）、および組織のITポリシーをご確認のうえご利用ください。\n\n完全オフラインで動作し、ファイル内容や連絡先情報を外部サーバーやAI等へ自動送信しません。\nAGPL/GPLライセンスのライブラリは使用していません。\n\nメール準備機能は下書き作成までを行い、自動でメールを送信しない安心設計です。最終確認・送信は利用者ご自身で行ってください。\n\n元ファイルは残す設計ですが、重要なファイルは必ず事前にバックアップしてください。\nファイル破損、作業遅延、業務損害、その他利用に伴う損害について、販売者は責任を負いません。\n\n本製品は実務補助ツールです。業務上の判断、法的判断、税務判断、不動産判断、内容の正確性や結果を保証するものではありません。\n\n無断転載・再配布・改変物の配布は禁止です。\n\nサポート・返金について\nデジタルコンテンツの性質上、決済完了後の返金には原則対応しておりません。\nダウンロードや起動でお困りの場合は contact@peakheadz.com までご連絡ください。",
       "included_items": [
         {
           "item": "ShimarisuKun_Setup.exe",
@@ -2122,7 +2122,7 @@
       "reason": "status=discontinued"
     },
     {
-      "source_original": "C:/Users/yukiz/devlop/SHIMARISU/ORIGINAL.md",
+      "source_original": "SHIMARISU/ORIGINAL.md",
       "reason": "status=discontinued"
     }
   ]

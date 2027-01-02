@@ -1,0 +1,14 @@
+DakeScreen_WebP (DAKE_Screen_WebP) — サードパーティ製ソフトウェア表記
+
+本製品に AGPL / GPL / LGPL ライセンスのランタイムライブラリは同梱されていません。
+（PyInstaller ブートローダーのみ PyInstaller Bootloader Exception 付き GPL-2.0 が適用されます。）
+
+使用ライブラリ:
+- Pillow 12.3.0 (MIT-CMU) — https://github.com/python-pillow/Pillow
+- mss (MIT License) — https://github.com/BoboTiG/python-mss
+
+ランタイム・パッケージャ:
+- CPython (PSF-2.0 License) — https://www.python.org/
+- PyInstaller Bootloader (GPL-2.0 with PyInstaller Bootloader Exception) — https://github.com/pyinstaller/pyinstaller
+
+お問い合わせ: PEAKHEADZ / contact@peakheadz.com

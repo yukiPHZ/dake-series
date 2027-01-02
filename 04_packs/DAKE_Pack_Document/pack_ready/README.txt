@@ -15,9 +15,13 @@ PDF結合・分割・圧縮・並べ替え・差し込み・俯瞰リネーム�
 ・Dake名前フォルダ中身見ながら変更 (DAKE_Folder_OverviewRename)
 
 使い方:
-1. このパックZIPを解凍します。
-2. appsフォルダ内の各アプリZIPを解凍します。
+1. このパックZIPを任意のフォルダへすべて展開（解凍）します。
+2. apps/<アプリフォルダ>/ 内に各アプリのexeが直接入っています（二重ZIPなし）。
 3. 使いたいアプリのexeを起動します。
+
+再ダウンロード・更新案内: https://dakeapp.com/update/
+サポート案内: https://dakeapp.com/support/
+お問い合わせ: contact@peakheadz.com
 
 PEAKHEADZ
 https://peakheadz.com

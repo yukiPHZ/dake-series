@@ -10,8 +10,6 @@ from tkinter import font as tkfont
 
 APP_NAME = "DakeAdvancedTimer"
 WINDOW_TITLE = "アドバンスドタイマー"
-KAITORI_APP_ID = "time_advanced_timer"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=time_advanced_timer"
 
 UI_TEXT = {
     "main_title": "時間を始める",
@@ -37,13 +35,11 @@ UI_TEXT = {
     "status_error": "入力を確認してください。",
     "error_custom_required": "1〜180分の数字を入力してください。",
     "error_custom_range": "カスタム分数は1〜180分で入力してください。",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
 }
 
 LINK_URLS = {
-    "footer_kaitori": KAITORI_URL,
 }
 
 STATE_IDLE = "idle"
@@ -330,27 +326,6 @@ class AdvancedTimerApp(tk.Tk):
 
         footer_row = tk.Frame(footer, bg=COLORS["background"])
         footer_row.pack(anchor="center")
-
-        link = tk.Label(
-            footer_row,
-            text=UI_TEXT["footer_kaitori"],
-            bg=COLORS["background"],
-            fg=COLORS["muted"],
-            font=(self.font_family, 8),
-            cursor="hand2",
-        )
-        link.pack(side="left")
-        link.bind("<Button-1>", lambda _event: webbrowser.open(LINK_URLS["footer_kaitori"]))
-        link.bind("<Enter>", lambda _event: link.configure(fg=COLORS["accent"]))
-        link.bind("<Leave>", lambda _event: link.configure(fg=COLORS["muted"]))
-
-        tk.Label(
-            footer_row,
-            text=UI_TEXT["footer_divider"],
-            bg=COLORS["background"],
-            fg=COLORS["muted"],
-            font=(self.font_family, 8),
-        ).pack(side="left")
 
         tk.Label(
             footer_row,

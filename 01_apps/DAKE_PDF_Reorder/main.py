@@ -74,8 +74,6 @@ WINDOW_TITLE = "PDFページ並べ替え"
 INTERNAL_FOLDER_NAME = "DAKE_PDF_Reorder"
 EXE_NAME = "DakePDF_Reorder.exe"
 CONFIG_FILE_NAME = "dake_pdf_reorder_config.json"
-KAITORI_APP_ID = "dake_pdf_reorder"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_pdf_reorder"
 COMMON_ICON_RELATIVE = Path("..") / ".." / "02_assets" / "dake_icon.ico"
 COMMON_ICON_FILENAME = "dake_icon.ico"
 
@@ -138,7 +136,6 @@ UI_TEXT = {
     "message_unknown_error": "原因を特定できませんでした。",
     "message_detail": "詳細: {detail}",
     "output_suffix": "_reordered",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
 }
@@ -161,7 +158,6 @@ THEME = {
 }
 
 LINKS = {
-    "assessment": KAITORI_URL,
 }
 
 WINDOW_SIZE = "980x740"
@@ -568,14 +564,6 @@ class PdfReorderApp:
         self.footer_right = tk.Frame(self.footer, bg=THEME["background"])
         self.footer_right.grid(row=0, column=0, sticky="e")
 
-        self.make_footer_link(self.footer_right, UI_TEXT["footer_kaitori"], LINKS["assessment"]).pack(side="left")
-        tk.Label(
-            self.footer_right,
-            text=UI_TEXT["footer_divider"],
-            bg=THEME["background"],
-            fg=THEME["muted"],
-            font=(self.font_family, 8),
-        ).pack(side="left")
         tk.Label(
             self.footer_right,
             text=UI_TEXT["footer_author"],

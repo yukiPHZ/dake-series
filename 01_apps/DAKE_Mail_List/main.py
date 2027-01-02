@@ -27,8 +27,6 @@ from native_ole_drop import APP_DATA_DIR, NativeOleDropRegistration, OleDropPayl
 
 APP_NAME = "Dakeメールリスト"
 WINDOW_TITLE = APP_NAME
-KAITORI_APP_ID = "dake_mail_list"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_mail_list"
 
 UI_TEXT = {
     "main_title": "メールをCSVにする",
@@ -45,7 +43,6 @@ UI_TEXT = {
     "dialog_drop_error": ".msg ファイルをドロップしてください。",
     "dialog_dependency_error": "Windowsのドラッグ＆ドロップを初期化できませんでした。",
     "dialog_open_error": "保存フォルダを開けませんでした。",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
 }
@@ -924,27 +921,6 @@ class MailListApp:
 
         right = tk.Frame(footer, bg=COLORS["base_bg"])
         right.pack(side="right")
-
-        kaitori_label = tk.Label(
-            right,
-            text=UI_TEXT["footer_kaitori"],
-            font=self.fonts["footer"],
-            fg=COLORS["muted"],
-            bg=COLORS["base_bg"],
-            cursor="hand2",
-        )
-        kaitori_label.pack(side="left")
-        kaitori_label.bind("<Button-1>", lambda _event: webbrowser.open(KAITORI_URL))
-        kaitori_label.bind("<Enter>", lambda _event: kaitori_label.configure(fg=COLORS["accent"]))
-        kaitori_label.bind("<Leave>", lambda _event: kaitori_label.configure(fg=COLORS["muted"]))
-
-        tk.Label(
-            right,
-            text=UI_TEXT["footer_divider"],
-            font=self.fonts["footer"],
-            fg=COLORS["muted"],
-            bg=COLORS["base_bg"],
-        ).pack(side="left")
 
         tk.Label(
             right,

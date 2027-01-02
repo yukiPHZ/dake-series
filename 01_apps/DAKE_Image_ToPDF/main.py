@@ -32,8 +32,6 @@ except Exception:
 APP_NAME = "画像→PDF"
 WINDOW_TITLE = "画像→PDF"
 EXE_NAME = "DakeImageToPDF.exe"
-KAITORI_APP_ID = "dake_image_topdf"
-KAITORI_URL = "https://dakeapp.com/go/kaitori?app=dake_image_topdf"
 FONT_NAME = "Yu Gothic UI"
 WINDOW_SIZE = "960x560"
 WINDOW_MIN_WIDTH = 960
@@ -47,7 +45,6 @@ CLI_SUPPORTED_EXTENSIONS = SUPPORTED_EXTENSIONS | {".tif", ".tiff"}
 RESET_DELAY_MS = 4500
 
 FOOTER_URLS = {
-    "footer_kaitori": KAITORI_URL,
 }
 
 THEME = {
@@ -106,7 +103,6 @@ UI_TEXT = {
     "file_type_all": "すべてのファイル",
     "save_folder_prefix": "保存先",
     "output_file_prefix": "出力ファイル",
-    "footer_kaitori": "戸建買取査定",
     "footer_divider": " ｜ ",
     "footer_author": "by Yukihiko Kikuta",
 }
@@ -433,8 +429,6 @@ class DakeImageToPdfApp:
         footer_right = tk.Frame(footer, bg=THEME["bg"])
         footer_right.pack(side="right")
 
-        self._make_footer_label(footer_right, UI_TEXT["footer_kaitori"], FOOTER_URLS["footer_kaitori"], True)
-        self._make_footer_label(footer_right, UI_TEXT["footer_divider"])
         self._make_footer_label(footer_right, UI_TEXT["footer_author"])
 
         click_targets = [
